@@ -21,7 +21,9 @@ function git(args) {
 
 function commitExists(rev) {
   try {
-    git(["cat-file", "-e", `${rev}^{commit}`]);
+    execFileSync("git", ["cat-file", "-e", `${rev}^{commit}`], {
+      stdio: "ignore",
+    });
     return true;
   } catch {
     return false;

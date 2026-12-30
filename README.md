@@ -123,10 +123,8 @@ pluginManager.getHiddenGroups(); // ["chart", "3d"]
 - 基础图形直接继承 `CommonComponentPlugin`，通过 `nodeShape` 使用 X6 原生 shape，
   不需要注册 React shape。
 
-各组件文件只保留 `id / name / icon / size / render` 等必要信息，不再重复手写
-`displayMetaData`、`realMetaData` 和 shape 注册代码，同时共享注册与显示开关。
 内置组件通过 `import.meta.glob` 自动扫描 `src/plugins/**/index.{ts,tsx}`，
-新增组件文件不需要再维护手写注册清单；文件内通过 `registered` 和 `visible` 控制注册与显示。
+新增组件通过 `registered` 和 `visible` 控制注册与显示。
 新增图表组件时，字段直接写在组件文件中；`chartTitleFields`、`chartLegendField`、
 `chartTooltipFields` 等公共字段 helper 也可以从 `lwdesgin` 直接导入。
 

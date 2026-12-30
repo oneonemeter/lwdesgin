@@ -32,6 +32,8 @@ export default defineConfig({
     },
   },
   build: {
+    // 组件库产物不复制 public 下的演示资源
+    copyPublicDir: false,
     lib: {
       entry: path.resolve(import.meta.dirname, "src/index.ts"),
       name: "LWDesign",

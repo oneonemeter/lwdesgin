@@ -8,10 +8,10 @@
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/src/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/src/index.d.ts",
       "import": "./dist/index.js"
     },
     "./vite-plugin": "./src/plugin/vitePluginScan.ts",
@@ -24,6 +24,7 @@
     "dev": "vite",
     "dev:example": "vite --config examples/simple-component/vite.config.ts",
     "build": "vite build --config vite.lib.config.ts",
+    "pack:lib": "npm run build && node scripts/pack-lib.mjs",
     "build:playground": "vite build",
     "test": "vitest run",
     "lint": "eslint .",

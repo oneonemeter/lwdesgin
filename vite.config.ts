@@ -3,7 +3,10 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { lwDesignPluginScan } from "./src/plugin/vitePluginScan.ts";
 
+const base = process.env.VITE_BASE || "/";
+
 export default defineConfig({
+  base,
   publicDir: path.resolve(import.meta.dirname, "playground/public"),
   plugins: [
     react(),
@@ -29,5 +32,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+  },
+  build: {
+    // 演示站点产物独立目录，避免覆盖组件库的 dist
+    outDir: "dist-demo",
   },
 });

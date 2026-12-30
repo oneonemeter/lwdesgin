@@ -34,7 +34,7 @@ jobs:
 
       - name: Build playground
         env:
-          VITE_BASE: /LWDesgin/
+          VITE_BASE: /lwdesgin/
         run: pnpm build:playground
 
       - uses: actions/configure-pages@v5

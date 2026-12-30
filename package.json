@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "title": "LW Design",
   "description": "轻量组态设计器",
+  "homepage": "https://oneonemeter.github.io/lwdesgin/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oneonemeter/lwdesgin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/oneonemeter/lwdesgin/issues"
+  },
   "private": false,
   "license": "Apache-2.0",
   "type": "module",

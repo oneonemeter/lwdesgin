@@ -1,0 +1,281 @@
+import { useEffect, useState } from "react";
+import { Button, Layout, message } from "antd";
+import { CloseOutlined } from "@ant-design/icons";
+import { Cell, Node } from "@antv/x6";
+import { cloneDeep } from "lodash";
+import locale from "/@/locale";
+import { defaultConfig, type AppConfig } from "/@/options/appOptions";
+import EditorGraph from "/@/components/editor/graph";
+import { ToolBarEx } from "/@/components/editor/ToolBar";
+import { ConfigPanel } from "/@/components/editor/ConfigPanel";
+import { MenuEx } from "/@/components/editor/Menu";
+import { ControlBar } from "/@/components/editor/ControlBar";
+import Viewer from "/@/components/viewer";
+import { useDesignerHost } from "/@/host/DesignerHost";
+import StencilEx from "/@/plugins/index";
+import { Canvas3DStage } from "/@/components/canvas3d/Canvas3DStage";
+import { Operate } from "/@/components/editor/graph/operate";
+import {
+  Command,
+  GraphCellEvent,
+  GraphEdgeEvent,
+  GraphEvent,
+  GraphNodeEvent,
+  SelectType,
+} from "/@/common/constants";
+import { dismissGroup } from "/@/components/editor/Menu/groupComponent";
+import editorStyles from "/@/components/editor/index.module.less";
+import styles from "./designer.module.less";
+import { translate } from "/@/utils/translate";
+
+
+const { Content, Sider } = Layout;
+
+/**
+ * 单体组态页：中间画布与右侧属性
+ */
+export function DesignerPage() {
+  const [ready, setReady] = useState(false);
+  const [selectType, setSelectType] = useState(SelectType.Page);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const [canPaste, setCanPaste] = useState(false);
+  const [canDismiss, setCanDismiss] = useState(false);
+  const [canGroup, setCanGroup] = useState(false);
+  const [parentNode, setParentNode] = useState<Cell>();
+  const [currentNode, setCurrentNode] = useState<Node | null>(null);
+  const [selectedNodes, setSelectedNodes] = useState<Cell[] | null>(null);
+  const [previewConfig, setPreviewConfig] = useState<AppConfig | null>(null);
+  const operate = Operate.getInstance();
+  const designerHost = useDesignerHost();
+
+  const openPreview = () => {
+    const graph = EditorGraph.graph;
+    const appConfig = EditorGraph.appConfig;
+    if (!graph || !appConfig) return;
+    const nextConfig = cloneDeep(appConfig);
+    const pageData = graph.toJSON();
+    if (nextConfig.pages?.length) {
+      nextConfig.pages = nextConfig.pages.map((page, index) =>
+        index === 0 ? { ...page, pageData } : page
+      );
+    } else {
+      nextConfig.pages = [{ title: "default", pageData }];
+    }
+    if (designerHost.onPreview) {
+      designerHost.onPreview(nextConfig, 0);
+      return;
+    }
+    setPreviewConfig(nextConfig);
+  };
+
+  const closePreview = () => setPreviewConfig(null);
+
+  useEffect(() => {
+    if (!previewConfig) return undefined;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPreviewConfig(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [previewConfig]);
+
+  const handleClick = (name: string) => {
+    if (!EditorGraph.graph) return;
+    if (name === Command.Preview) {
+      openPreview();
+      return;
+    }
+    operate.handleClick(name);
+    const graph = EditorGraph.graph;
+    switch (name) {
+      case Command.dismissGroup: {
+        const cells = graph.getSelectedCells();
+        if (cells.length > 0) {
+          cells.forEach((cell) => {
+            if (cell.getChildren()) dismissGroup(cell);
+          });
+        } else if (parentNode) {
+          dismissGroup(parentNode);
+        }
+        break;
+      }
+      case Command.ToFront:
+        graph.getSelectedCells().forEach((cell) => cell.toFront());
+        break;
+      case Command.ToBack:
+        graph.getSelectedCells().forEach((cell) => cell.toBack());
+        break;
+      case Command.Copy:
+      case Command.Cut:
+        setCanPaste(!graph.isClipboardEmpty());
+        break;
+      default:
+        break;
+    }
+  };
+
+  useEffect(() => {
+    locale.intl();
+    const appConfig = defaultConfig();
+    appConfig.title = translate("shell.designerTitle");
+    const stencilEx = new StencilEx();
+    let disposed = false;
+
+    stencilEx.register().then(() => {
+      if (disposed) return;
+      if (!document.getElementById("container")) {
+        throw new Error(translate("shell.containerNotReady"));
+      }
+      const graph = EditorGraph.init(appConfig);
+      EditorGraph.bindEvent();
+      const stencilElement = stencilEx.load(graph);
+      EditorGraph.stencilEx = stencilEx;
+      document.getElementById("stencil")?.appendChild(stencilElement);
+
+      const historyChange = () => {
+        setCanUndo(graph.canUndo());
+        setCanRedo(graph.canRedo());
+        setCanPaste(!graph.isClipboardEmpty());
+      };
+      graph.on("history:change", historyChange);
+
+      graph.on(GraphNodeEvent.onContextMenu, (args) => {
+        setSelectType(SelectType.Node);
+        setCurrentNode(args.node);
+        setSelectedNodes(graph.getSelectedCells());
+        const children = args.node.getChildren();
+        if (children?.length) {
+          setParentNode(args.node);
+          setCanDismiss(true);
+        } else if (args.node.getParent()) {
+          setParentNode(args.node.getParent());
+          setCanDismiss(true);
+        } else {
+          setCanDismiss(false);
+        }
+        setCanGroup(graph.getSelectedCells().length > 1);
+        EditorGraph.showMenu(
+          args.e.clientX,
+          args.e.clientY,
+          args.node.getZIndex() || 1
+        );
+      });
+      graph.on(GraphEdgeEvent.onContextMenu, (args) => {
+        setCurrentNode(null);
+        setSelectType(SelectType.Edge);
+        setCanGroup(graph.getSelectedCells().length > 1);
+        setCanDismiss(graph.getSelectedCellCount() > 0);
+        EditorGraph.showMenu(args.e.clientX, args.e.clientY, args.edge.getZIndex() || 1);
+      });
+      graph.on(GraphEvent.onContextMenu, (args) => {
+        setCurrentNode(null);
+        setSelectType(SelectType.Page);
+        setCanGroup(graph.getSelectedCells().length > 1);
+        setCanDismiss(graph.getSelectedCellCount() > 0);
+        EditorGraph.showMenu(args.e.clientX, args.e.clientY);
+      });
+      graph.on(GraphCellEvent.onMouseDown, (args) => {
+        const cells = graph.getSelectedCells();
+        if (cells.findIndex((cell) => cell === args.cell) === -1 && !args.e.ctrlKey) {
+          graph.resetSelection(args.cell);
+        }
+      });
+
+      setReady(true);
+      requestAnimationFrame(() => {
+        const wrap = document.getElementById("pannel");
+        if (wrap) graph.resize(wrap.clientWidth, wrap.clientHeight);
+      });
+    }).catch((err) => {
+      console.error(err);
+      message.error(String((err as Error)?.message || err || translate("shell.initFailed")));
+    });
+
+    return () => {
+      disposed = true;
+      EditorGraph.stencilEx?.dispose?.();
+      if (EditorGraph.graph) {
+        EditorGraph.unbindEvent();
+        EditorGraph.graph.dispose();
+      }
+    };
+  }, []);
+
+  return (
+    <div className={styles.page}>
+      <div id="minimap" style={{ display: "none" }} />
+      <div id="menu" style={{ display: "none" }}>
+        {ready && (
+          <MenuEx
+            type={selectType}
+            canDismiss={canDismiss}
+            canPaste={canPaste}
+            canRedo={canRedo}
+            canUndo={canUndo}
+            canGroup={canGroup}
+            currentNode={currentNode}
+            selectedNodes={selectedNodes}
+            handleClick={handleClick}
+          />
+        )}
+      </div>
+      <Layout className={editorStyles.layout}>
+        <Layout
+          className={editorStyles.content}
+          style={{ display: "flex", height: "100%" }}
+        >
+          <Sider
+            theme="light"
+            width={260}
+            className={editorStyles.leftSider}
+          >
+            <div id="stencil" className={editorStyles.stencil} />
+          </Sider>
+          <Content className={`${editorStyles.panel} ${styles.centerColumn}`}>
+            <div className={editorStyles.toolbar}>
+              {ready && (
+                <ToolBarEx
+                  canPaste={canPaste}
+                  canRedo={canRedo}
+                  canUndo={canUndo}
+                  handleClick={handleClick}
+                />
+              )}
+            </div>
+            <div id="pannel" className={styles.canvasHost}>
+              {/* 页面整体保持 2D 平面；3D 场景由画布内的「3D 视口」组件独立渲染 */}
+              <Canvas3DStage mode="2d" className={styles.canvas}>
+                <div id="container" className={styles.canvas} />
+              </Canvas3DStage>
+              {ready && <ControlBar />}
+            </div>
+          </Content>
+          <Sider theme="light" className={editorStyles.config} width={330}>
+            {ready && <ConfigPanel pageIndex={0} />}
+          </Sider>
+        </Layout>
+      </Layout>
+      {previewConfig && (
+        <div className={styles.previewOverlay}>
+          <Viewer
+            appConfig={previewConfig}
+            pageIndex={0}
+            runtime
+            containerId="preview-container"
+          />
+          <Button
+            className={styles.previewExit}
+            type="primary"
+            icon={<CloseOutlined />}
+            onClick={closePreview}
+          >
+            {translate("shell.previewExit")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

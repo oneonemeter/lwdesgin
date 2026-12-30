@@ -1,0 +1,137 @@
+.layout {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  .content {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+    .stencil {
+      height: 100%;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      :global {
+        .x6-widget-stencil {
+          position: absolute;
+          inset: 0;
+        }
+        .x6-widget-stencil-content {
+          height: auto !important;
+          bottom: 0;
+        }
+      }
+    }
+
+    .panel {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        height: 38px;
+        flex-shrink: 0;
+        background-color: #f7f9fb;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      }
+    }
+    .config {
+      box-sizing: border-box;
+      height: 100% !important;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      border-left: 1px solid rgba(0, 0, 0, 0.08);
+      background-color: #f0f2f5;
+    }
+  }
+
+  :global(.ant-layout) {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  :global(.ant-layout-sider) {
+    background: transparent;
+    height: 100% !important;
+    overflow: hidden;
+  }
+
+  .leftSider {
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  :global(.ant-layout-sider-children) {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  :global(.ant-layout-content) {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  :global(.ant-layout-header) {
+    display: flex;
+    justify-content: space-between;
+    height: 64px;
+    line-height: 64px;
+    padding-left: 10px;
+    padding-right: 10px;
+    box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.1);
+    position: relative;
+  }
+
+  :global(.ant-switch-checked .ant-switch-handle) {
+    left: calc(~"100% - 20px");
+  }
+
+  :global(.x6-widget-minimap) {
+    background: transparent;
+  }
+
+  :global(.x6-widget-minimap .x6-graph) {
+    box-shadow: 0px 0px 2px 0 #373c43;
+  }
+  :global(.x6-node foreignObject) {
+    overflow: hidden;
+  }
+
+  // 参照 draw.io：悬停/选中组件、组件库与选区时使用普通箭头光标，
+  // 不显示四向移动光标（缩放控制点、连接端口等仍保留各自的提示光标）
+  :global(#container .x6-node),
+  :global(#container .x6-node.x6-node-immovable),
+  :global(#stencil .x6-node),
+  :global(#stencil .x6-node.x6-node-immovable) {
+    cursor: default;
+  }
+
+  :global(#container .x6-widget-selection-inner),
+  :global(#container .x6-widget-selection-box) {
+    // X6 会在选中容器上写入内联 cursor: move，需要 !important 覆盖
+    cursor: default !important;
+  }
+
+  :global(#container .x6-edge .connection-wrap),
+  :global(#container .x6-edge .vertices),
+  :global(#container .x6-edge .arrowheads) {
+    cursor: default;
+  }
+}
+
+// 组件库拖拽时的跟随浮层同样使用普通箭头光标
+:global(.x6-widget-dnd),
+:global(.x6-widget-dnd *) {
+  cursor: default !important;
+}
+
+.commList {
+  :global(.ant-card-body) {
+    margin: 0;
+    padding: 0;
+  }
+}

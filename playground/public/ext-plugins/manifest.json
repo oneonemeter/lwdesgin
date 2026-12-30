@@ -1,0 +1,9 @@
+{
+  "plugins": [
+    {
+      "id": "hello-node",
+      "file": "hello-node.js"
+    }
+  ],
+  "generatedAt": "2026-12-30T05:43:05.354Z"
+}

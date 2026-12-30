@@ -1,0 +1,306 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage3d {
+  background:
+    radial-gradient(
+      ellipse 120% 90% at 50% 42%,
+      #12264a 0%,
+      #0a1730 38%,
+      #050b18 70%,
+      #030711 100%
+    );
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.backdrop3d {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 背景网格与 X6 平面使用同一套 CSS 3D 变换，共面透视，旋转/缩放/平移不会错位 */
+.backdropPlane {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: 50% 48%;
+  will-change: transform;
+}
+
+.backdropGlow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160%;
+  height: 160%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(64, 132, 255, 0.22) 0%,
+    rgba(40, 96, 210, 0.1) 34%,
+    rgba(12, 28, 64, 0) 68%
+  );
+}
+
+.backdropGrid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 320%;
+  height: 320%;
+  transform: translate(-50%, -50%);
+  background-image:
+    linear-gradient(rgba(64, 132, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(64, 132, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(rgba(96, 172, 255, 0.38) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 172, 255, 0.38) 1px, transparent 1px);
+  background-size:
+    32px 32px,
+    32px 32px,
+    128px 128px,
+    128px 128px;
+  background-position: center;
+  mask-image: radial-gradient(
+    ellipse at center,
+    #000 0%,
+    #000 38%,
+    rgba(0, 0, 0, 0.55) 66%,
+    transparent 88%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    #000 0%,
+    #000 38%,
+    rgba(0, 0, 0, 0.55) 66%,
+    transparent 88%
+  );
+}
+
+.plane {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  transform-origin: 50% 48%;
+  will-change: transform;
+}
+
+.modelLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.modelCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.plane3d {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(120, 170, 255, 0.35),
+    0 0 60px rgba(44, 110, 255, 0.18);
+}
+
+.toggle {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  pointer-events: auto;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.hud {
+  position: absolute;
+  top: 54px;
+  left: 12px;
+  z-index: 30;
+  width: 236px;
+  padding: 10px 12px 12px;
+  border-radius: 8px;
+  color: #dce8ff;
+  font-size: 12px;
+  line-height: 1.5;
+  background: rgba(5, 11, 23, 0.82);
+  border: 1px solid rgba(110, 160, 255, 0.28);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.hudHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.hudTitle {
+  font-weight: 600;
+  color: #eef5ff;
+}
+
+.resetBtn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(120, 170, 255, 0.4);
+  background: rgba(40, 80, 160, 0.25);
+  color: #cfe1ff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.resetBtn:hover {
+  background: rgba(60, 110, 210, 0.35);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+
+  input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: #4f9cff;
+  }
+}
+
+.label {
+  width: 34px;
+  flex: none;
+  color: #9fb8de;
+}
+
+.value {
+  width: 44px;
+  flex: none;
+  text-align: right;
+  color: #cfe1ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(110, 160, 255, 0.16);
+  color: #8da6cc;
+  font-size: 11px;
+}
+
+.compass {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(28, 50, 92, 0.85),
+    rgba(5, 11, 23, 0.86)
+  );
+  border: 1px solid rgba(110, 160, 255, 0.3);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  user-select: none;
+}
+
+.compassBtn {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #cfe1ff;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(79, 156, 255, 0.28);
+    color: #ffffff;
+  }
+}
+
+.compassUp {
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.compassDown {
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.compassLeft {
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.compassRight {
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.compassReset {
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  font-size: 15px;
+  border: 1px solid rgba(120, 170, 255, 0.35);
+  background: rgba(40, 80, 160, 0.25);
+}
+
+.error {
+  margin-top: 6px;
+  color: #ffb37a;
+  font-size: 11px;
+  word-break: break-all;
+}

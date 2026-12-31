@@ -7,12 +7,13 @@ import {
 import { useEffect, useRef, useState } from "react"
 import { NodeList } from "./NodeList"
 import { translate } from "/@/utils/translate";
+import { useLocale } from "/@/locale/useLocale";
 
 
 const controlBtns = [
   {
     key: 0,
-    label: translate("editor.nodeList.title"),
+    labelKey: "editor.nodeList.title",
     icon: <DeploymentUnitOutlined />
   }
 ]
@@ -20,6 +21,7 @@ const keyComponentMap = {
   0: <NodeList />
 }
 export const ControlBar = () => {
+  useLocale();
   const [checkBtnKey, setCheckBtnKey] = useState<number | null>(null)
   const handleCheck = (key) => {
     if (checkBtnKey === key) {
@@ -32,7 +34,7 @@ export const ControlBar = () => {
     <div className={styles.btns}>
       {
         controlBtns.map(btn => {
-          return <Tooltip key={btn.key} title={btn.label}>
+          return <Tooltip key={btn.key} title={translate(btn.labelKey)}>
             <Button  type={checkBtnKey === btn.key ? "primary" : 'default'} icon={btn.icon} onClick={() => handleCheck(btn.key)} />
           </Tooltip>
         })

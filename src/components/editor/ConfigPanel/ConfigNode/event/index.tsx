@@ -4,6 +4,7 @@ import { Select, Divider, Button, Input, Modal, List, Popconfirm, Popover, messa
 import { Node } from "@antv/x6";
 import EditorGraph from "../../../graph";
 import { translate } from "/@/utils/translate";
+import { useLocale } from "/@/locale/useLocale";
 import { clone, cloneDeep } from "lodash";
 import {
     ExpandAltOutlined,
@@ -38,6 +39,7 @@ const defaultEventAttr: EventAttr = {
 const { TextArea } = Input;
 const { Option } = Select;
 const EventNode = memo((props: IProps) => {
+    useLocale();
     const { id } = props;
     const [eventAttr, setEventAttr] = useState<EventAttr>(defaultEventAttr);
     const [chooseIng, setChooseIng] = useState<boolean>(false);

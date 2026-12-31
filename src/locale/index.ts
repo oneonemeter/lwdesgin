@@ -18,6 +18,22 @@ class locale {
     name: string =
         (typeof localStorage !== "undefined" && localStorage.lang) || "zh-CN";
 
+    /** 语言变更订阅者集合，供 React 组件通过 useSyncExternalStore 订阅 */
+    private listeners = new Set<() => void>();
+
+    /** 订阅语言切换，返回取消订阅函数（箭头属性保证引用稳定） */
+    subscribe = (listener: () => void) => {
+        this.listeners.add(listener);
+        return () => {
+            this.listeners.delete(listener);
+        };
+    };
+
+    /** 通知所有订阅者界面语言已变化 */
+    private notify() {
+        this.listeners.forEach((listener) => listener());
+    }
+
     private constructor() {
         intl.init({
             currentLocale: this.name,
@@ -53,11 +69,12 @@ class locale {
         if (typeof localStorage !== "undefined") {
             localStorage.setItem("lang", target);
         }
+        this.notify();
     }
 
-    getLang() {
+    getLang = () => {
         return this.name;
-    }
+    };
 
     getAntdLocale(): Locale {
         switch (this.name) {

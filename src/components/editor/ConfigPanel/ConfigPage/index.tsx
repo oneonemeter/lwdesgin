@@ -4,12 +4,14 @@ import intl from "react-intl-universal";
 import { PageAttr } from "./pageAttr";
 import { RuntimePageEditor } from "./RuntimePageEditor";
 import { translate } from "/@/utils/translate";
+import { useLocale } from "/@/locale/useLocale";
 
 interface IndexProps {
     pageIndex: number;
 }
 
 const ConfigPage = memo((props: IndexProps) => {
+    useLocale();
     return (
         <Tabs
             defaultActiveKey="1"

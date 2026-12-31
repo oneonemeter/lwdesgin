@@ -225,6 +225,14 @@
   :global(.x6-widget-stencil-search-text) {
     color: #d9d9d9;
   }
+  /* 组件库图标为黑色描边的 SVG，暗色下反色为浅色，避免与深色底混在一起看不见 */
+  :global(#stencil svg image) {
+    filter: invert(1) brightness(1.05);
+    opacity: 0.92;
+  }
+  :global(#stencil svg text) {
+    fill: #cbd5e1;
+  }
   :global(.x6-toolbar) {
     background: transparent;
   }

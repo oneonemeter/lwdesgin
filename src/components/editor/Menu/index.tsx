@@ -25,6 +25,7 @@ import { groupComponent } from "./groupComponent";
 import { ReactShape } from "@antv/x6-react-shape";
 import { aligns } from "../graph/operate";
 import style from "./index.module.less";
+import { useLocale } from "/@/locale/useLocale";
 
 const Divider = Menu.Divider;
 const SubMenu = Menu.SubMenu;
@@ -55,6 +56,7 @@ const checkCanParing = (node: Node | null): boolean => {
 };
 
 const MenuEx = memo((props: IProps) => {
+    useLocale();
     const selectType = props.type;
     const { canDismiss, canGroup, currentNode, selectedNodes } = props;
     const [moveable, setMoveable] = useState(false);

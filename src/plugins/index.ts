@@ -244,21 +244,37 @@ class StencilEx {
         if (!value) return;
         const nodeAttr = value.attrs || {};
         const name = value?.data?.name || plugin.info.name;
+        // 中文名称按字节截断为 4 字，英文名称优先按单词截断到 10 字符，避免只显示 4 个字母
+        const asciiName = /^[\x20-\x7e]+$/.test(name || "");
+        const labelText = (() => {
+          if (!name) return name;
+          if (asciiName) {
+            if (name.length <= 10) return name;
+            let short = "";
+            for (const word of name.split(/\s+/)) {
+              const candidate = short ? `${short} ${word}` : word;
+              if (candidate.length > 10) break;
+              short = candidate;
+            }
+            if (!short || short.length < 5) {
+              short = name.slice(0, 9).trimEnd();
+            }
+            return `${short}\u2026`;
+          }
+          return getBytes(name) > 7 && name.length > 4
+            ? `${name.slice(0, 4)}\u2026`
+            : name;
+        })();
         const showName = {
           label: {
-            fontSize: 12,
+            fontSize: asciiName ? 11 : 12,
             refX: 0.5,
             refY: 0.99,
             textAnchor: "middle",
             textVerticalAnchor: "top",
             fill: "gray",
             fontFamily: "Arial, helvetica, sans-serif",
-            text:
-              name && getBytes(name) > 7
-                ? name.length > 4
-                  ? name.slice(0, 4) + "..."
-                  : name
-                : name,
+            text: labelText,
           },
         };
         value.attrs = Object.assign(showName, nodeAttr);

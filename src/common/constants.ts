@@ -1,5 +1,3 @@
-import { translate } from "/@/utils/translate";
-
 /** 画布命令与快捷键、图事件名。 */
 
 /** 分组子节点标记（原 utils/constants 中仅保留该项，云端组件相关已移除） */
@@ -108,17 +106,18 @@ export const GraphEdgeEvent = {
     onChangeData: "edge:change:data",
 };
 
+// 连接线与路由选项只保存文案 key，渲染时再翻译，切换语言后可即时刷新
 export const EdgeTypes = [
-    { type: "normal", name: translate("general.tool.connector.normal") },
-    { type: "smooth", name: translate("general.tool.connector.smooth") },
-    { type: "rounded", name: translate("general.tool.connector.rounded") },
-    { type: "jumpover", name: translate("general.tool.connector.jumpover") },
+    { type: "normal", labelKey: "general.tool.connector.normal" },
+    { type: "smooth", labelKey: "general.tool.connector.smooth" },
+    { type: "rounded", labelKey: "general.tool.connector.rounded" },
+    { type: "jumpover", labelKey: "general.tool.connector.jumpover" },
 ];
 
 export const EdgeRouters = [
-    { type: "normal", name: translate("general.tool.router.normal") },
-    { type: "orth", name: translate("general.tool.router.orth") },
-    { type: "oneSide", name: translate("general.tool.router.oneSide") },
-    { type: "manhattan", name: translate("general.tool.router.manhattan") },
-    { type: "metro", name: translate("general.tool.router.metro") },
+    { type: "normal", labelKey: "general.tool.router.normal" },
+    { type: "orth", labelKey: "general.tool.router.orth" },
+    { type: "oneSide", labelKey: "general.tool.router.oneSide" },
+    { type: "manhattan", labelKey: "general.tool.router.manhattan" },
+    { type: "metro", labelKey: "general.tool.router.metro" },
 ];

@@ -12,6 +12,7 @@ import style from "../../ToolBar/index.module.less";
 import { DebouncedColor } from "../../../common/inputColor";
 import { AnimationEdge } from "./animation";
 import { translate } from "/@/utils/translate";
+import { useLocale } from "/@/locale/useLocale";
 interface IProps {
     id: string;
 }
@@ -29,6 +30,7 @@ interface attr {
     name: string;
 }
 const ConfigEdge = memo((props: IProps) => {
+    useLocale();
     const { id } = props;
     const [attrs, setAttrs] = useState<EdgeAttrs>({
         stroke: "#5F95FF",
@@ -156,19 +158,19 @@ const ConfigEdge = memo((props: IProps) => {
         );
     });
     const edgeTypesList = EdgeTypes.map((item) => {
-        const { type, name } = item;
+        const { type, labelKey } = item;
         return (
             <Option key={type} value={type}>
-                {name}
+                {translate(labelKey)}
             </Option>
         );
     });
 
     const edgeRoutesList = EdgeRouters.map((item) => {
-        const { type, name } = item;
+        const { type, labelKey } = item;
         return (
             <Option key={type} value={type}>
-                {name}
+                {translate(labelKey)}
             </Option>
         );
     });

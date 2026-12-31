@@ -6,11 +6,14 @@ import { ConfigNode } from "./ConfigNode";
 import EditorGraph from "../graph";
 import { GraphCellEvent, GraphEvent, SelectType } from "/@/common/constants";
 import styles from "./index.module.less";
+import { useLocale } from "/@/locale/useLocale";
 interface IndexProps {
     pageIndex: number;
 }
 
 const ConfigPanel = memo((props: IndexProps) => {
+    // 订阅语言切换，语言变化时重新渲染右侧面板
+    useLocale();
     const [type, setType] = useState<SelectType>(SelectType.Page);
     const [id, setId] = useState("");
 

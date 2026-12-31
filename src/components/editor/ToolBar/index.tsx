@@ -32,6 +32,7 @@ import { aligns, Operate } from "../graph/operate";
 import EditorGraph from "../graph";
 import { DebouncedColor } from "../../common/inputColor";
 import type { MenuProps } from 'antd';
+import { useLocale } from "/@/locale/useLocale";
 
 const Item = Toolbar.Item;
 const Group = Toolbar.Group;
@@ -45,6 +46,7 @@ interface IProps {
 }
 
 const ToolBarEx = memo((props: IProps) => {
+    useLocale();
     const [edgeType, setEdgeType] = useState("normal");
     const [startArrowType, setStartArrowType] = useState("straight");
     const [endArrowType, setEndArrowType] = useState("classic");

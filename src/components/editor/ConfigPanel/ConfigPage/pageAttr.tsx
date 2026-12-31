@@ -12,6 +12,7 @@ import { Graph, Size } from "@antv/x6";
 import { ImageSelect } from "../../../common/selectImage";
 import { DebouncedColor } from "/@/components/common/inputColor";
 import { translate } from "/@/utils/translate";
+import { useLocale } from "/@/locale/useLocale";
 import { CLOUDCOMPONENT_GROUPCHILD } from "/@/common/constants";
 import { Transform } from "@antv/x6";
 import { Scroller } from "@antv/x6";
@@ -22,6 +23,7 @@ interface IndexProps {
 }
 
 const PageAttr = memo((props: IndexProps) => {
+    useLocale();
     const [grid, setGrid] = useState<GridOptions>({
         visible: true,
         size: 10,

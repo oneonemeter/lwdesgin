@@ -4,6 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import zh from "/@/locale/lang/zh-cn";
 import en from "/@/locale/lang/en";
+import locale from "/@/locale/index";
 
 const placeholders = (value: string) =>
   [...value.matchAll(/\{[^}]+\}/g)].map((match) => match[0]).sort();
@@ -81,5 +82,18 @@ describe("locale", () => {
     }
 
     expect([...new Set(hits)]).toEqual([]);
+  });
+
+  it("notifies subscribers when the language changes", () => {
+    const instance = locale.intl();
+    const seen: string[] = [];
+    const unsubscribe = instance.subscribe(() => {
+      seen.push(instance.getLang());
+    });
+    instance.use("en");
+    unsubscribe();
+    instance.use("zh-CN");
+    expect(seen).toEqual(["en"]);
+    expect(instance.getLang()).toBe("zh-CN");
   });
 });

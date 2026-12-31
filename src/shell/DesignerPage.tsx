@@ -1,17 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   Button,
   ConfigProvider,
   Layout,
   message,
+  Popconfirm,
   theme as antdTheme,
   Tooltip,
 } from "antd";
 import {
   CloseOutlined,
+  DownloadOutlined,
   MoonOutlined,
   SunOutlined,
   TranslationOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { Cell, Node } from "@antv/x6";
 import { cloneDeep } from "lodash";
@@ -47,21 +50,29 @@ import editorStyles from "/@/components/editor/index.module.less";
 import styles from "./designer.module.less";
 import { translate } from "/@/utils/translate";
 import { normalizePageRuntime } from "/@/runtime";
+import { downloadProjectFile, parseProjectFile } from "/@/utils/projectFile";
 
 
 const { Content, Sider } = Layout;
 
-export interface DesignerPageProps {
-  /** 提供后页签栏右侧显示「示例大屏」入口 */
-  onOpenDemo?: () => void;
+interface DesignerWorkspaceProps {
+  /** 导入的工程配置；不传时创建默认空白工程 */
+  initialConfig?: AppConfig;
+  /** 导入新工程后通知外层重建整个工作区 */
+  onReplaceProject?: (config: AppConfig) => void;
 }
 
 /**
- * 单体组态页：中间画布与右侧属性；页签栏右侧支持亮/暗换肤与中英文切换
+ * 单体组态工作区：中间画布与右侧属性；页签栏右侧支持工程导入导出、亮/暗换肤与中英文切换
  */
-export function DesignerPage(props: DesignerPageProps = {}) {
+function DesignerWorkspace(props: DesignerWorkspaceProps) {
+  const initialConfigRef = useRef(props.initialConfig);
   const [ready, setReady] = useState(false);
   const [themeMode, setThemeMode] = useState<"light" | "dark">(() => {
+    const importedTheme = props.initialConfig?.pages?.[0]?.runtime?.theme;
+    if (importedTheme === "dark" || importedTheme === "light") {
+      return importedTheme;
+    }
     if (
       typeof localStorage !== "undefined" &&
       localStorage.getItem("lw-theme") === "dark"
@@ -91,6 +102,41 @@ export function DesignerPage(props: DesignerPageProps = {}) {
     const appConfig = EditorGraph.appConfig;
     if (!graph || !appConfig?.pages?.[index]) return;
     appConfig.pages[index].pageData = graph.toJSON();
+  };
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const exportProject = () => {
+    const appConfig = EditorGraph.appConfig;
+    if (!appConfig) return;
+    savePageData(pageIndex);
+    const fileName = downloadProjectFile(appConfig);
+    message.success(
+      translate("shell.project.exportSuccess", { name: fileName })
+    );
+  };
+
+  const importProjectFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      message.error(translate("project.error.json"));
+      return;
+    }
+    const result = parseProjectFile(text);
+    if ("error" in result) {
+      message.error(translate(result.error));
+      return;
+    }
+    const imported = result.config;
+    props.onReplaceProject?.(imported);
+    message.success(
+      translate("shell.project.importSuccess", { title: imported.title })
+    );
   };
 
   const loadPage = (index: number) => {
@@ -268,8 +314,12 @@ export function DesignerPage(props: DesignerPageProps = {}) {
 
   useEffect(() => {
     locale.intl();
-    const appConfig = defaultConfig();
-    appConfig.title = translate("shell.designerTitle");
+    const appConfig = initialConfigRef.current
+      ? cloneDeep(initialConfigRef.current)
+      : defaultConfig();
+    if (!initialConfigRef.current) {
+      appConfig.title = translate("shell.designerTitle");
+    }
     const stencilEx = new StencilEx();
     let disposed = false;
 
@@ -346,6 +396,7 @@ export function DesignerPage(props: DesignerPageProps = {}) {
     return () => {
       disposed = true;
       EditorGraph.stencilEx?.dispose?.();
+      document.getElementById("stencil")?.replaceChildren();
       if (EditorGraph.graph) {
         EditorGraph.unbindEvent();
         EditorGraph.graph.dispose();
@@ -413,11 +464,30 @@ export function DesignerPage(props: DesignerPageProps = {}) {
                 onRename={renamePage}
                 extra={
                   <>
-                    {props.onOpenDemo ? (
-                      <Button size="small" onClick={props.onOpenDemo}>
-                        {translate("shell.demo.open")}
+                    <Popconfirm
+                      title={translate("shell.project.importConfirm")}
+                      okText={translate("system.confirm")}
+                      cancelText={translate("system.cancel")}
+                      onConfirm={() => fileInputRef.current?.click()}
+                    >
+                      <Button size="small" icon={<UploadOutlined />}>
+                        {translate("shell.project.import")}
                       </Button>
-                    ) : null}
+                    </Popconfirm>
+                    <Button
+                      size="small"
+                      icon={<DownloadOutlined />}
+                      onClick={exportProject}
+                    >
+                      {translate("shell.project.export")}
+                    </Button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".json,application/json"
+                      style={{ display: "none" }}
+                      onChange={importProjectFile}
+                    />
                     <Tooltip
                       title={translate(
                         themeMode === "dark"
@@ -495,5 +565,32 @@ export function DesignerPage(props: DesignerPageProps = {}) {
       )}
       </div>
     </ConfigProvider>
+  );
+}
+
+export interface DesignerPageProps {
+  /** 初始工程配置；不传时创建默认空白工程 */
+  initialConfig?: AppConfig;
+}
+
+/**
+ * 单体组态页：管理工程文件的导入导出，导入后重建工作区加载新工程
+ */
+export function DesignerPage({ initialConfig }: DesignerPageProps = {}) {
+  const [session, setSession] = useState<{ key: number; config?: AppConfig }>({
+    key: 0,
+    config: initialConfig,
+  });
+  return (
+    <DesignerWorkspace
+      key={session.key}
+      initialConfig={session.config}
+      onReplaceProject={(config) =>
+        setSession((previous) => ({
+          key: previous.key + 1,
+          config,
+        }))
+      }
+    />
   );
 }

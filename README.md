@@ -271,12 +271,21 @@ registerDataSourceAdapter("http", () => ({
 - **常用色板**：颜色选择器预设色已更新为暗色大屏常用配色（深色底、科技青/蓝、
   状态色与中性文字色），可在 `src/components/common/presetColors.ts` 中维护。
 
-## 示例大屏与风格评估
+## 工程导入导出与示例工程
 
-在线演示点击页签栏「示例大屏」进入（源码位于 `playground/src/screen-demo/`）。
-示例选定**深色科技风三列监控大屏**（1920×1080：顶部标题与时钟、4 个指标卡、
-左中右三列面板、底部公告），支持暗 / 亮主题与中 / 英文切换，运行时由 `simulate`
-数据源、变量绑定与 watcher 驱动。
+页签栏右侧提供「导入」「导出」：
+
+- **导出**：把当前工程（全部页面、页面运行时、画布节点与画布设置）保存为 JSON 文件；
+- **导入**：选择 JSON 文件后，确认替换当前工程即可在画布中继续编辑、预览。
+
+工程文件格式为 `{ format: "lwdesgin-project", version: 1, exportedAt, appConfig }`，
+其中 `appConfig` 为完整 `AppConfig`（`pages[].pageData` 是 X6 画布 JSON，`runtime`
+为页面运行时配置）；导入时也兼容直接传入裸 `AppConfig` JSON。
+
+示例工程位于 [`examples/heating-station-demo.json`](examples/heating-station-demo.json)，
+为**深色科技风三列监控大屏**（1920×1080：顶部标题与时钟、4 个指标卡、左中右三列面板、
+底部公告），运行时由 `simulate` 数据源、变量绑定与 watcher 驱动。启动 `pnpm dev`
+后在页签栏点击「导入」选择该文件即可查看，点击工具栏「预览」运行数据模拟。
 
 用现有组件复刻该风格的评估结论：
 
@@ -290,5 +299,5 @@ registerDataSourceAdapter("http", () => ({
 | 交互 | 可以 | 模拟数据源、单向 / 双向绑定、watcher 联动、事件动作、调试面板改变量；滑动条、日期选择可写回变量 |
 | 装饰性图元 | 需扩展 | 没有科技边框角标、地图、3D 场景、复杂拓扑等专用装饰图元；可用富文本 / 内嵌网页或基于 `CommonComponentPlugin` 自定义组件补齐 |
 
-示例配置同时作为回归用例（`test/ScreenDemoConfig.test.ts`），校验组件覆盖、
-表达式合法性、主题切换与 watcher 联动。
+示例文件与工程导入导出解析同时作为回归用例（`test/ProjectFile.test.ts`），校验组件覆盖、
+表达式合法性、格式兼容与 watcher 联动。

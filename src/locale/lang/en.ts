@@ -822,6 +822,15 @@ const en = {
     "chart.hierarchy.defaultData": "Heating/Primary|260\nHeating/Secondary|180\nCooling/AC|120\nCooling/Chiller|60\nPower/Pumps|150\nPower/Fans|90\nLighting|110",
     "chart.sankey.defaultLinks": "Heat Source|Primary Net|120\nPrimary Net|Station 1|70\nPrimary Net|Station 2|50\nStation 1|Residential|45\nStation 1|Public|25\nStation 2|Residential|35\nStation 2|Public|15",
     "chart.candlestick.defaultData": "12-01,62,66,60,68\n12-02,66,63,61,69\n12-03,63,68,62,70\n12-04,68,72,66,74\n12-05,72,69,67,75\n12-06,69,75,68,77",
+    "shell.project.import": "Import",
+    "shell.project.export": "Export",
+    "shell.project.importConfirm": "Importing will replace the current project. Continue?",
+    "shell.project.importSuccess": "Imported project \"{title}\"",
+    "shell.project.exportSuccess": "Exported project file {name}",
+    "project.error.empty": "The project file is empty",
+    "project.error.json": "Cannot parse the project file: invalid JSON",
+    "project.error.format": "Not a valid LWDesign project file",
+    "project.error.pages": "The project file has no valid pages",
     "shell.page.add": "Add page",
     "shell.page.defaultTitle": "Page {index}",
     "shell.page.removeConfirm": "Delete this page?",
@@ -833,7 +842,5 @@ const en = {
     "appearance.switchToZh": "Switch to Chinese",
     "appearance.toDark": "Switch to dark",
     "appearance.toLight": "Switch to light",
-    "shell.demo.back": "Back to designer",
-    "shell.demo.open": "Screen demo",
 };
 export default en;

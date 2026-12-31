@@ -822,6 +822,15 @@ const zh = {
     "chart.hierarchy.defaultData": "供暖/一次网|260\n供暖/二次网|180\n制冷/空调|120\n制冷/冷站|60\n动力/水泵|150\n动力/风机|90\n照明|110",
     "chart.sankey.defaultLinks": "热源|一次网|120\n一次网|1#换热站|70\n一次网|2#换热站|50\n1#换热站|住宅区|45\n1#换热站|公建区|25\n2#换热站|住宅区|35\n2#换热站|公建区|15",
     "chart.candlestick.defaultData": "12-01,62,66,60,68\n12-02,66,63,61,69\n12-03,63,68,62,70\n12-04,68,72,66,74\n12-05,72,69,67,75\n12-06,69,75,68,77",
+    "shell.project.import": "导入",
+    "shell.project.export": "导出",
+    "shell.project.importConfirm": "导入将替换当前工程内容，是否继续？",
+    "shell.project.importSuccess": "已导入工程「{title}」",
+    "shell.project.exportSuccess": "已导出工程文件 {name}",
+    "project.error.empty": "工程文件内容为空",
+    "project.error.json": "无法解析工程文件：不是有效的 JSON",
+    "project.error.format": "不是有效的 LWDesign 工程文件",
+    "project.error.pages": "工程文件缺少有效的页面数据",
     "shell.page.add": "新增页面",
     "shell.page.defaultTitle": "页面{index}",
     "shell.page.removeConfirm": "确定删除当前页面？",
@@ -833,7 +842,5 @@ const zh = {
     "appearance.switchToZh": "切换为中文",
     "appearance.toDark": "切换到暗色",
     "appearance.toLight": "切换到亮色",
-    "shell.demo.back": "返回设计器",
-    "shell.demo.open": "示例大屏",
 };
 export default zh;

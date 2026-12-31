@@ -1,0 +1,1321 @@
+{
+  "format": "lwdesgin-project",
+  "version": 1,
+  "exportedAt": "2026-12-31T13:48:52.825Z",
+  "appConfig": {
+    "uuid": "screen-demo",
+    "title": "智慧供热监控大屏",
+    "version": "1.0.0",
+    "mode": 0,
+    "resolution": {
+      "type": 0,
+      "width": 1920,
+      "height": 1080
+    },
+    "options": {
+      "grid": {
+        "size": 10,
+        "visible": false
+      },
+      "scroller": {
+        "enabled": true,
+        "background": {
+          "opacity": 1,
+          "color": "#0b1220",
+          "size": {
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      },
+      "carousel": {
+        "enabled": false,
+        "intervalMs": 5000
+      }
+    },
+    "pages": [
+      {
+        "title": "智慧供热监控大屏",
+        "pageData": {
+          "cells": [
+            {
+              "id": "demo-node-1",
+              "shape": "shape-screen-panel-card",
+              "x": 20,
+              "y": 248,
+              "width": 452,
+              "height": 384,
+              "data": {
+                "values": {
+                  "title": "运行趋势",
+                  "subtitle": "模拟数据源驱动",
+                  "showHeader": true,
+                  "border": true,
+                  "fontSize": 16,
+                  "accentColor": "#2dd4bf",
+                  "color": "#e2e8f0",
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                }
+              }
+            },
+            {
+              "id": "demo-node-2",
+              "shape": "shape-screen-panel-card",
+              "x": 488,
+              "y": 248,
+              "width": 908,
+              "height": 384,
+              "data": {
+                "values": {
+                  "title": "供回水温度",
+                  "subtitle": "模拟数据源驱动",
+                  "showHeader": true,
+                  "border": true,
+                  "fontSize": 16,
+                  "accentColor": "#2dd4bf",
+                  "color": "#e2e8f0",
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                }
+              }
+            },
+            {
+              "id": "demo-node-3",
+              "shape": "shape-screen-panel-card",
+              "x": 488,
+              "y": 648,
+              "width": 908,
+              "height": 408,
+              "data": {
+                "values": {
+                  "title": "分项能耗对比",
+                  "subtitle": "",
+                  "showHeader": true,
+                  "border": true,
+                  "fontSize": 16,
+                  "accentColor": "#2dd4bf",
+                  "color": "#e2e8f0",
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                }
+              }
+            },
+            {
+              "id": "demo-node-4",
+              "shape": "shape-screen-panel-card",
+              "x": 20,
+              "y": 648,
+              "width": 452,
+              "height": 408,
+              "data": {
+                "values": {
+                  "title": "泵组与负荷",
+                  "subtitle": "",
+                  "showHeader": true,
+                  "border": true,
+                  "fontSize": 16,
+                  "accentColor": "#2dd4bf",
+                  "color": "#e2e8f0",
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                }
+              }
+            },
+            {
+              "id": "demo-node-5",
+              "shape": "shape-screen-panel-card",
+              "x": 1412,
+              "y": 248,
+              "width": 488,
+              "height": 396,
+              "data": {
+                "values": {
+                  "title": "设备运行状态",
+                  "subtitle": "模拟数据源驱动",
+                  "showHeader": true,
+                  "border": true,
+                  "fontSize": 16,
+                  "accentColor": "#2dd4bf",
+                  "color": "#e2e8f0",
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                }
+              }
+            },
+            {
+              "id": "demo-node-6",
+              "shape": "shape-screen-panel-card",
+              "x": 1412,
+              "y": 660,
+              "width": 488,
+              "height": 264,
+              "data": {
+                "values": {
+                  "title": "告警记录",
+                  "subtitle": "",
+                  "showHeader": true,
+                  "border": true,
+                  "fontSize": 16,
+                  "accentColor": "#2dd4bf",
+                  "color": "#e2e8f0",
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                }
+              }
+            },
+            {
+              "id": "demo-node-7",
+              "shape": "shape-screen-panel-card",
+              "x": 1412,
+              "y": 940,
+              "width": 488,
+              "height": 116,
+              "data": {
+                "values": {
+                  "title": "通知公告",
+                  "subtitle": "",
+                  "showHeader": true,
+                  "border": true,
+                  "fontSize": 16,
+                  "accentColor": "#2dd4bf",
+                  "color": "#e2e8f0",
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                }
+              }
+            },
+            {
+              "id": "demo-node-8",
+              "shape": "shape-screen-title-bar",
+              "x": 20,
+              "y": 14,
+              "width": 1880,
+              "height": 86,
+              "data": {
+                "values": {
+                  "title": "智慧供热监控大屏",
+                  "subtitle": "换热站房 · 实时运行总览 · 开源运行时示例",
+                  "align": "center",
+                  "fontSize": 34,
+                  "showAccent": true,
+                  "accentColor": "#2dd4bf",
+                  "color": "#f0fdfa"
+                }
+              }
+            },
+            {
+              "id": "demo-node-9",
+              "shape": "shape-screen-clock",
+              "x": 1616,
+              "y": 26,
+              "width": 272,
+              "height": 62,
+              "data": {
+                "values": {
+                  "mode": "clock",
+                  "caption": "",
+                  "showSeconds": true,
+                  "showDate": true,
+                  "target": "",
+                  "fontSize": 24,
+                  "color": "#e2e8f0"
+                }
+              }
+            },
+            {
+              "id": "demo-node-10",
+              "shape": "shape-screen-kpi",
+              "x": 20,
+              "y": 112,
+              "width": 458,
+              "height": 120,
+              "data": {
+                "values": {
+                  "title": "供水温度",
+                  "value": 0,
+                  "prefix": "",
+                  "unit": "°C",
+                  "precision": 1,
+                  "thousand": true,
+                  "tone": "accent",
+                  "titleColor": "#94a3b8",
+                  "valueColor": "#2dd4bf",
+                  "align": "left",
+                  "border": true,
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-supply",
+                      "target": "value",
+                      "expression": "round(supplyTemp, 1)",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-11",
+              "shape": "shape-screen-kpi",
+              "x": 494,
+              "y": 112,
+              "width": 458,
+              "height": 120,
+              "data": {
+                "values": {
+                  "title": "回水温度",
+                  "value": 0,
+                  "prefix": "",
+                  "unit": "°C",
+                  "precision": 1,
+                  "thousand": true,
+                  "tone": "accent",
+                  "titleColor": "#94a3b8",
+                  "valueColor": "#fbbf24",
+                  "align": "left",
+                  "border": true,
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-return",
+                      "target": "value",
+                      "expression": "round(supplyTemp - 10 - flow / 10, 1)",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-12",
+              "shape": "shape-screen-kpi",
+              "x": 968,
+              "y": 112,
+              "width": 458,
+              "height": 120,
+              "data": {
+                "values": {
+                  "title": "实时负荷",
+                  "value": 0,
+                  "prefix": "",
+                  "unit": "kW",
+                  "precision": 0,
+                  "thousand": true,
+                  "tone": "accent",
+                  "titleColor": "#94a3b8",
+                  "valueColor": "#4ade80",
+                  "align": "left",
+                  "border": true,
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-load",
+                      "target": "value",
+                      "expression": "load",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-13",
+              "shape": "shape-screen-kpi",
+              "x": 1442,
+              "y": 112,
+              "width": 458,
+              "height": 120,
+              "data": {
+                "values": {
+                  "title": "瞬时流量",
+                  "value": 0,
+                  "prefix": "",
+                  "unit": "m³/h",
+                  "precision": 1,
+                  "thousand": true,
+                  "tone": "accent",
+                  "titleColor": "#94a3b8",
+                  "valueColor": "#a78bfa",
+                  "align": "left",
+                  "border": true,
+                  "baseFill": "rgba(17, 28, 46, 0.86)"
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-flow",
+                      "target": "value",
+                      "expression": "flow",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-14",
+              "shape": "shape-line",
+              "x": 32,
+              "y": 300,
+              "width": 428,
+              "height": 320,
+              "attrs": {
+                "body": {
+                  "fill": "transparent"
+                }
+              },
+              "data": {
+                "values": {
+                  "title": "",
+                  "titleColor": "#f0fdfa",
+                  "titleDirection": "chart.position.left",
+                  "showTitle": false,
+                  "lengendIsShow": true,
+                  "lengendColor": "#cbd5e1",
+                  "itemFontFamily": "form.textbox.font.default",
+                  "itemFontSize": 11,
+                  "itemColor": "#cbd5e1",
+                  "xAxisShow": true,
+                  "xAxisColor": "#334155",
+                  "xAxisFontColor": "#94a3b8",
+                  "xAxisBound": false,
+                  "yAxisShow": true,
+                  "yAxisColor": "#334155",
+                  "yAxisFontColor": "#94a3b8",
+                  "yAxisBound": false,
+                  "imgChoice": false,
+                  "timeChoice": false,
+                  "xAxisData": [
+                    "08:00",
+                    "10:00",
+                    "12:00",
+                    "14:00",
+                    "16:00",
+                    "18:00",
+                    "20:00",
+                    "22:00"
+                  ],
+                  "areaIsShow": true,
+                  "areaColor": "rgba(45, 212, 191, 0.22)",
+                  "lengendsData": {
+                    "value": [],
+                    "lengendList": [
+                      {
+                        "name": "负荷 (kW)",
+                        "type": "line",
+                        "color": "#2dd4bf",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "流量 (m³/h)",
+                        "type": "line",
+                        "color": "#fbbf24",
+                        "dataKey": "lengendsData"
+                      }
+                    ],
+                    "saveDataArr": [
+                      [
+                        412,
+                        438,
+                        456,
+                        470,
+                        448,
+                        492,
+                        510,
+                        468
+                      ],
+                      [
+                        26,
+                        29,
+                        31,
+                        33,
+                        30,
+                        35,
+                        38,
+                        32
+                      ]
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "demo-node-15",
+              "shape": "shape-line",
+              "x": 500,
+              "y": 300,
+              "width": 884,
+              "height": 320,
+              "attrs": {
+                "body": {
+                  "fill": "transparent"
+                }
+              },
+              "data": {
+                "values": {
+                  "title": "",
+                  "titleColor": "#f0fdfa",
+                  "titleDirection": "chart.position.left",
+                  "showTitle": false,
+                  "lengendIsShow": true,
+                  "lengendColor": "#cbd5e1",
+                  "itemFontFamily": "form.textbox.font.default",
+                  "itemFontSize": 11,
+                  "itemColor": "#cbd5e1",
+                  "xAxisShow": true,
+                  "xAxisColor": "#334155",
+                  "xAxisFontColor": "#94a3b8",
+                  "xAxisBound": false,
+                  "yAxisShow": true,
+                  "yAxisColor": "#334155",
+                  "yAxisFontColor": "#94a3b8",
+                  "yAxisBound": false,
+                  "imgChoice": false,
+                  "timeChoice": false,
+                  "xAxisData": [
+                    "08:00",
+                    "10:00",
+                    "12:00",
+                    "14:00",
+                    "16:00",
+                    "18:00",
+                    "20:00",
+                    "22:00"
+                  ],
+                  "areaIsShow": false,
+                  "areaColor": "transparent",
+                  "lengendsData": {
+                    "value": [],
+                    "lengendList": [
+                      {
+                        "name": "供水温度 (°C)",
+                        "type": "line",
+                        "color": "#f87171",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "回水温度 (°C)",
+                        "type": "line",
+                        "color": "#2dd4bf",
+                        "dataKey": "lengendsData"
+                      }
+                    ],
+                    "saveDataArr": [
+                      [
+                        78,
+                        80,
+                        81,
+                        82,
+                        84,
+                        85,
+                        83,
+                        82
+                      ],
+                      [
+                        66,
+                        67,
+                        68,
+                        69,
+                        70,
+                        71,
+                        69,
+                        68
+                      ]
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "demo-node-16",
+              "shape": "shape-bar",
+              "x": 500,
+              "y": 704,
+              "width": 424,
+              "height": 336,
+              "attrs": {
+                "body": {
+                  "fill": "transparent"
+                }
+              },
+              "data": {
+                "values": {
+                  "title": "",
+                  "titleColor": "#f0fdfa",
+                  "showTitle": false,
+                  "itemFontFamily": "form.textbox.font.default",
+                  "itemFontSize": 12,
+                  "itemColor": "#e2e8f0",
+                  "xAxisShow": true,
+                  "xAxisColor": "#334155",
+                  "xAxisFontColor": "#94a3b8",
+                  "xAxisBound": true,
+                  "yAxisShow": true,
+                  "yAxisColor": "#334155",
+                  "yAxisFontColor": "#94a3b8",
+                  "yAxisBound": false,
+                  "direction": "chart.direction.top",
+                  "markLineShow": false,
+                  "markLineValue": 15,
+                  "markLineColor": "#f87171",
+                  "isShow": true,
+                  "labelColor": "#e2e8f0",
+                  "labelBackgroundColor": "transparent",
+                  "tooltipShow": true,
+                  "tooltipBackgroundColor": "#0f1b2d",
+                  "tooltipColor": "#e2e8f0",
+                  "unit": "",
+                  "showBackground": false,
+                  "maxValue": 100,
+                  "lengendsData": {
+                    "value": [
+                      82,
+                      46,
+                      63,
+                      74,
+                      38
+                    ],
+                    "lengendList": [
+                      {
+                        "name": "供暖",
+                        "type": "bar",
+                        "color": "#2dd4bf",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "制冷",
+                        "type": "bar",
+                        "color": "#fbbf24",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "照明",
+                        "type": "bar",
+                        "color": "#4ade80",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "动力",
+                        "type": "bar",
+                        "color": "#f87171",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "其他",
+                        "type": "bar",
+                        "color": "#a78bfa",
+                        "dataKey": "lengendsData"
+                      }
+                    ],
+                    "saveDataArr": []
+                  }
+                }
+              }
+            },
+            {
+              "id": "demo-node-17",
+              "shape": "shape-pie",
+              "x": 932,
+              "y": 704,
+              "width": 452,
+              "height": 336,
+              "attrs": {
+                "body": {
+                  "fill": "transparent"
+                }
+              },
+              "data": {
+                "values": {
+                  "title": "",
+                  "titleColor": "#f0fdfa",
+                  "titleDirection": "chart.position.left",
+                  "showTitle": false,
+                  "lengendIsShow": true,
+                  "lengendColor": "#cbd5e1",
+                  "lengendDirection": "chart.position.right",
+                  "lengendDataType": "chart.dataDisplay.data",
+                  "isShow": true,
+                  "labelColor": "#e2e8f0",
+                  "labelLineColor": "#334155",
+                  "labelBackgroundColor": "transparent",
+                  "tooltipShow": true,
+                  "tooltipBackgroundColor": "#0f1b2d",
+                  "tooltipColor": "#e2e8f0",
+                  "showDataType": "chart.dataDisplay.data",
+                  "unit": "",
+                  "ringAttrs": 28,
+                  "size": 48,
+                  "xPosition": 44,
+                  "yPosition": 52,
+                  "nandingerShow": false,
+                  "itemFontFamily": "form.textbox.font.default",
+                  "itemFontSize": 12,
+                  "itemColor": "#cbd5e1",
+                  "lengendsData": {
+                    "value": [
+                      34,
+                      26,
+                      22,
+                      18
+                    ],
+                    "lengendList": [
+                      {
+                        "name": "暖通",
+                        "type": "pie",
+                        "color": "#fbbf24",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "动力",
+                        "type": "pie",
+                        "color": "#4ade80",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "照明",
+                        "type": "pie",
+                        "color": "#f87171",
+                        "dataKey": "lengendsData"
+                      },
+                      {
+                        "name": "其他",
+                        "type": "pie",
+                        "color": "#a78bfa",
+                        "dataKey": "lengendsData"
+                      }
+                    ],
+                    "saveDataArr": []
+                  }
+                }
+              }
+            },
+            {
+              "id": "demo-node-18",
+              "shape": "shape-screen-progress",
+              "x": 62,
+              "y": 730,
+              "width": 170,
+              "height": 170,
+              "data": {
+                "values": {
+                  "shapeType": "circle",
+                  "value": 0,
+                  "max": 100,
+                  "precision": 0,
+                  "unit": "%",
+                  "showText": true,
+                  "height": 10,
+                  "barColor": "#2dd4bf",
+                  "trackColor": ""
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-pumpA",
+                      "target": "value",
+                      "expression": "pumpA",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-19",
+              "shape": "shape-screen-progress",
+              "x": 260,
+              "y": 730,
+              "width": 170,
+              "height": 170,
+              "data": {
+                "values": {
+                  "shapeType": "circle",
+                  "value": 0,
+                  "max": 100,
+                  "precision": 0,
+                  "unit": "%",
+                  "showText": true,
+                  "height": 10,
+                  "barColor": "#fbbf24",
+                  "trackColor": ""
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-pumpB",
+                      "target": "value",
+                      "expression": "pumpB",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-20",
+              "shape": "shape-screen-rich-text",
+              "x": 62,
+              "y": 906,
+              "width": 170,
+              "height": 26,
+              "data": {
+                "values": {
+                  "content": "1# 循环泵",
+                  "fontSize": 13,
+                  "lineHeight": 1.4,
+                  "align": "center",
+                  "color": "#94a3b8"
+                }
+              }
+            },
+            {
+              "id": "demo-node-21",
+              "shape": "shape-screen-rich-text",
+              "x": 260,
+              "y": 906,
+              "width": 170,
+              "height": 26,
+              "data": {
+                "values": {
+                  "content": "2# 循环泵",
+                  "fontSize": 13,
+                  "lineHeight": 1.4,
+                  "align": "center",
+                  "color": "#94a3b8"
+                }
+              }
+            },
+            {
+              "id": "demo-node-22",
+              "shape": "shape-screen-rich-text",
+              "x": 44,
+              "y": 948,
+              "width": 404,
+              "height": 24,
+              "data": {
+                "values": {
+                  "content": "负荷率",
+                  "fontSize": 13,
+                  "lineHeight": 1.4,
+                  "align": "left",
+                  "color": "#94a3b8"
+                }
+              }
+            },
+            {
+              "id": "demo-node-23",
+              "shape": "shape-screen-progress",
+              "x": 44,
+              "y": 976,
+              "width": 404,
+              "height": 42,
+              "data": {
+                "values": {
+                  "shapeType": "line",
+                  "value": 0,
+                  "max": 100,
+                  "precision": 0,
+                  "unit": "%",
+                  "showText": true,
+                  "height": 10,
+                  "barColor": "#4ade80",
+                  "trackColor": ""
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-loadRate",
+                      "target": "value",
+                      "expression": "clamp(round((load - 300) / 2.4), 0, 100)",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-24",
+              "shape": "shape-screen-status-tag",
+              "x": 1432,
+              "y": 304,
+              "width": 214,
+              "height": 40,
+              "data": {
+                "values": {
+                  "text": "stopped",
+                  "status": "normal",
+                  "tone": "auto",
+                  "dot": true,
+                  "fontSize": 14,
+                  "color": ""
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-stopped-1432-304",
+                      "target": "value",
+                      "expression": "pumpOn ? \"running\" : \"stopped\"",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-25",
+              "shape": "shape-screen-status-tag",
+              "x": 1662,
+              "y": 304,
+              "width": 214,
+              "height": 40,
+              "data": {
+                "values": {
+                  "text": "normal",
+                  "status": "normal",
+                  "tone": "auto",
+                  "dot": true,
+                  "fontSize": 14,
+                  "color": ""
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-normal-1662-304",
+                      "target": "value",
+                      "expression": "loadState",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-26",
+              "shape": "shape-screen-status-tag",
+              "x": 1432,
+              "y": 358,
+              "width": 214,
+              "height": 40,
+              "data": {
+                "values": {
+                  "text": "normal",
+                  "status": "normal",
+                  "tone": "auto",
+                  "dot": true,
+                  "fontSize": 14,
+                  "color": ""
+                }
+              }
+            },
+            {
+              "id": "demo-node-27",
+              "shape": "shape-screen-status-tag",
+              "x": 1662,
+              "y": 358,
+              "width": 214,
+              "height": 40,
+              "data": {
+                "values": {
+                  "text": "warning",
+                  "status": "normal",
+                  "tone": "auto",
+                  "dot": true,
+                  "fontSize": 14,
+                  "color": ""
+                }
+              }
+            },
+            {
+              "id": "demo-node-28",
+              "shape": "shape-screen-status-tag",
+              "x": 1432,
+              "y": 412,
+              "width": 214,
+              "height": 40,
+              "data": {
+                "values": {
+                  "text": "offline",
+                  "status": "normal",
+                  "tone": "auto",
+                  "dot": true,
+                  "fontSize": 14,
+                  "color": ""
+                }
+              }
+            },
+            {
+              "id": "demo-node-29",
+              "shape": "shape-screen-status-tag",
+              "x": 1662,
+              "y": 412,
+              "width": 214,
+              "height": 40,
+              "data": {
+                "values": {
+                  "text": "alarm",
+                  "status": "normal",
+                  "tone": "auto",
+                  "dot": true,
+                  "fontSize": 14,
+                  "color": ""
+                }
+              }
+            },
+            {
+              "id": "demo-node-30",
+              "shape": "shape-screen-rich-text",
+              "x": 1432,
+              "y": 468,
+              "width": 448,
+              "height": 22,
+              "data": {
+                "values": {
+                  "content": "管网压力",
+                  "fontSize": 13,
+                  "lineHeight": 1.4,
+                  "align": "left",
+                  "color": "#94a3b8"
+                }
+              }
+            },
+            {
+              "id": "demo-node-31",
+              "shape": "shape-screen-progress",
+              "x": 1432,
+              "y": 494,
+              "width": 448,
+              "height": 40,
+              "data": {
+                "values": {
+                  "shapeType": "line",
+                  "value": 0,
+                  "max": 1.6,
+                  "precision": 2,
+                  "unit": " MPa",
+                  "showText": true,
+                  "height": 8,
+                  "barColor": "#fbbf24",
+                  "trackColor": ""
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-pressure",
+                      "target": "value",
+                      "expression": "pressure",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-32",
+              "shape": "shape-screen-rich-text",
+              "x": 1432,
+              "y": 550,
+              "width": 448,
+              "height": 22,
+              "data": {
+                "values": {
+                  "content": "系统能效",
+                  "fontSize": 13,
+                  "lineHeight": 1.4,
+                  "align": "left",
+                  "color": "#94a3b8"
+                }
+              }
+            },
+            {
+              "id": "demo-node-33",
+              "shape": "shape-screen-progress",
+              "x": 1432,
+              "y": 576,
+              "width": 448,
+              "height": 40,
+              "data": {
+                "values": {
+                  "shapeType": "line",
+                  "value": 0,
+                  "max": 100,
+                  "precision": 0,
+                  "unit": "%",
+                  "showText": true,
+                  "height": 8,
+                  "barColor": "#4ade80",
+                  "trackColor": ""
+                },
+                "runtime": {
+                  "bindings": [
+                    {
+                      "id": "bind-efficiency",
+                      "target": "value",
+                      "expression": "clamp(round(100 - load / 20), 0, 100)",
+                      "mode": "oneWay"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "demo-node-34",
+              "shape": "shape-screen-data-table",
+              "x": 1424,
+              "y": 708,
+              "width": 464,
+              "height": 204,
+              "data": {
+                "values": {
+                  "columns": "时间|time|90\n设备|device|110\n等级|level|60|center\n描述|message",
+                  "rows": "10:24:05|1# 循环泵|警告|电流偏高\n10:21:48|板式换热器|提示|温差偏离设定值\n10:18:12|补水阀|提示|阀门开度已调整\n10:09:36|循环泵组|提示|切换至备用泵运行\n09:58:20|管网压力|警告|压力接近上限\n09:42:03|通信网关|正常|链路恢复",
+                  "showHeader": true,
+                  "autoScroll": true,
+                  "stripe": true,
+                  "rowHeight": 30,
+                  "fontSize": 13,
+                  "speed": 24,
+                  "color": "#e2e8f0",
+                  "headerColor": "#2dd4bf"
+                }
+              }
+            },
+            {
+              "id": "demo-node-35",
+              "shape": "shape-screen-marquee",
+              "x": 1424,
+              "y": 990,
+              "width": 464,
+              "height": 44,
+              "data": {
+                "values": {
+                  "text": "系统运行正常：模拟数据每 2 秒刷新一次，点击右下角调试按钮可在线改变量观察联动效果。",
+                  "fontSize": 15,
+                  "speed": 65,
+                  "color": "#fbbf24",
+                  "bold": false,
+                  "animate": true
+                }
+              }
+            }
+          ]
+        },
+        "runtime": {
+          "variables": [
+            {
+              "key": "supplyTemp",
+              "label": "供水温度",
+              "type": "number",
+              "initial": 80,
+              "scope": "page"
+            },
+            {
+              "key": "load",
+              "label": "实时负荷",
+              "type": "number",
+              "initial": 420,
+              "scope": "page"
+            },
+            {
+              "key": "flow",
+              "label": "瞬时流量",
+              "type": "number",
+              "initial": 28,
+              "scope": "page"
+            },
+            {
+              "key": "pumpA",
+              "label": "1# 循环泵",
+              "type": "number",
+              "initial": 60,
+              "scope": "page"
+            },
+            {
+              "key": "pumpB",
+              "label": "2# 循环泵",
+              "type": "number",
+              "initial": 55,
+              "scope": "page"
+            },
+            {
+              "key": "pressure",
+              "label": "管网压力",
+              "type": "number",
+              "initial": 1.1,
+              "scope": "page"
+            },
+            {
+              "key": "pumpOn",
+              "type": "boolean",
+              "initial": false,
+              "scope": "page"
+            },
+            {
+              "key": "loadState",
+              "type": "string",
+              "initial": "normal",
+              "scope": "page"
+            }
+          ],
+          "sources": [
+            {
+              "id": "sim-temp",
+              "type": "simulate",
+              "enabled": true,
+              "config": {
+                "intervalMs": 2000,
+                "pattern": "sine",
+                "min": 74,
+                "max": 86,
+                "period": 16
+              },
+              "mappings": [
+                {
+                  "sourceKey": "supply",
+                  "variable": "supplyTemp",
+                  "transform": "round($value, 1)"
+                }
+              ]
+            },
+            {
+              "id": "sim-load",
+              "type": "simulate",
+              "enabled": true,
+              "config": {
+                "intervalMs": 2000,
+                "pattern": "sine",
+                "min": 320,
+                "max": 520,
+                "period": 20
+              },
+              "mappings": [
+                {
+                  "sourceKey": "load",
+                  "variable": "load",
+                  "transform": "round($value)"
+                }
+              ]
+            },
+            {
+              "id": "sim-flow",
+              "type": "simulate",
+              "enabled": true,
+              "config": {
+                "intervalMs": 2500,
+                "pattern": "random",
+                "min": 20,
+                "max": 40
+              },
+              "mappings": [
+                {
+                  "sourceKey": "flow",
+                  "variable": "flow",
+                  "transform": "round($value, 1)"
+                }
+              ]
+            },
+            {
+              "id": "sim-pump",
+              "type": "simulate",
+              "enabled": true,
+              "config": {
+                "intervalMs": 1600,
+                "pattern": "sine",
+                "min": 30,
+                "max": 95,
+                "period": 12
+              },
+              "mappings": [
+                {
+                  "sourceKey": "pumpA",
+                  "variable": "pumpA",
+                  "transform": "round($value)"
+                },
+                {
+                  "sourceKey": "pumpB",
+                  "variable": "pumpB",
+                  "transform": "round($value)"
+                }
+              ]
+            },
+            {
+              "id": "sim-pressure",
+              "type": "simulate",
+              "enabled": true,
+              "config": {
+                "intervalMs": 3000,
+                "pattern": "random",
+                "min": 0.85,
+                "max": 1.35
+              },
+              "mappings": [
+                {
+                  "sourceKey": "pressure",
+                  "variable": "pressure",
+                  "transform": "round($value, 2)"
+                }
+              ]
+            },
+            {
+              "id": "sim-toggle",
+              "type": "simulate",
+              "enabled": true,
+              "config": {
+                "intervalMs": 6000,
+                "pattern": "toggle"
+              },
+              "mappings": [
+                {
+                  "sourceKey": "pumpOn",
+                  "variable": "pumpOn"
+                }
+              ]
+            }
+          ],
+          "watchers": [
+            {
+              "id": "watch-load-high",
+              "variable": "load",
+              "condition": "load > 450",
+              "actions": [
+                {
+                  "id": "act-load-warning",
+                  "type": "setVar",
+                  "target": "loadState",
+                  "value": "'warning'"
+                }
+              ]
+            },
+            {
+              "id": "watch-load-normal",
+              "variable": "load",
+              "condition": "load <= 450",
+              "actions": [
+                {
+                  "id": "act-load-normal",
+                  "type": "setVar",
+                  "target": "loadState",
+                  "value": "'normal'"
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "id": "page-loaded",
+              "type": "load",
+              "actions": [
+                {
+                  "id": "act-loaded-toast",
+                  "type": "message",
+                  "text": "示例大屏已加载，运行时数据源已启动"
+                }
+              ]
+            }
+          ],
+          "theme": "dark",
+          "fit": "contain"
+        }
+      }
+    ]
+  }
+}

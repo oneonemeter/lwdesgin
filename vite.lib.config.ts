@@ -52,6 +52,10 @@ export default defineConfig({
         "@antv/x6-react-shape",
         // Babylon.js 由使用方按需安装，避免打进组件库主包
         /^@babylonjs\//,
+        // ECharts 作为依赖由使用方安装；组件库只保留按需注册代码，不在 dist 内重复打包
+        /^echarts(\/|$)/,
+        // ECharts 作为依赖由使用方安装；组件库只保留按需注册代码，不在 dist 内重复打包
+        /^echarts(\/|$)/,
       ],
     },
   },

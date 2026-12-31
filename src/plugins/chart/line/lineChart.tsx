@@ -3,7 +3,6 @@ import { EChart } from "../common/EChart";
 import dayjs from "dayjs";
 import { saveLengendData } from "../../../utils/saveLengendData";
 import EditorGraph from "../../../components/editor/graph";
-import * as echarts from "echarts";
 import { ChartProps } from "/@/interface";
 import { clone, cloneDeep } from "lodash";
 import { translate } from "/@/utils/translate";
@@ -130,22 +129,7 @@ export const LineChart = (props: ChartProps) => {
                         },
                         areaStyle: {
                             color: valuesRef.current.areaIsShow
-                                ? new echarts.graphic.LinearGradient(
-                                      0,
-                                      0,
-                                      0,
-                                      1,
-                                      [
-                                          {
-                                              offset: 0,
-                                              color: String(valuesRef.current.areaColor ?? ""),
-                                          },
-                                          {
-                                              offset: 1,
-                                              color: String(valuesRef.current.areaColor ?? ""),
-                                          },
-                                      ]
-                                  )
+                                ? { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: String(valuesRef.current.areaColor ?? "") }, { offset: 1, color: String(valuesRef.current.areaColor ?? "") }] }
                                 : "rgba(58,77,233,0)",
                         },
                         data: getChartLegendSeriesData(saveDataArr, index) || [0],
@@ -216,16 +200,7 @@ export const LineChart = (props: ChartProps) => {
                     },
                     areaStyle: {
                         color: values.areaIsShow
-                            ? new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                                  {
-                                      offset: 0,
-                                      color: String(values.areaColor ?? ""),
-                                  },
-                                  {
-                                      offset: 1,
-                                      color: String(values.areaColor ?? ""),
-                                  },
-                              ])
+                            ? { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: String(values.areaColor ?? "") }, { offset: 1, color: String(values.areaColor ?? "") }] }
                             : "rgba(58,77,233,0)",
                     },
                     // 未配置数据时保持空折线，不再生成随机数据图形

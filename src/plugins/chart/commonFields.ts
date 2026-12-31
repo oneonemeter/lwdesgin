@@ -190,6 +190,7 @@ export function chartTooltipFields(): AttributeField[] {
 export interface ChartLabelFieldsOptions {
   colorDefault?: string;
   showLineColor?: boolean;
+  showDefault?: boolean;
 }
 
 /** 图表标签公共字段。 */
@@ -197,7 +198,11 @@ export function chartLabelFields(
   options: ChartLabelFieldsOptions = {}
 ): AttributeField[] {
   return [
-    toggle("isShow", translate("chart.field.labelVisible"), true),
+    toggle(
+      "isShow",
+      translate("chart.field.labelVisible"),
+      options.showDefault ?? true
+    ),
     color("labelColor", translate("chart.field.labelColor"), options.colorDefault ?? "black"),
     ...(options.showLineColor
       ? [color("labelLineColor", translate("chart.field.labelLine"), "black")]

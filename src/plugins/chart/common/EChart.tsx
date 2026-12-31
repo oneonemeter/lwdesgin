@@ -1,6 +1,5 @@
-import { useEffect, useRef, type CSSProperties } from "react";
-import * as echarts from "echarts";
-import type { EChartsType } from "echarts";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { EChartsType } from "echarts/core";
 
 export interface EChartProps {
   /** ECharts 配置项 */
@@ -23,6 +22,7 @@ export interface EChartProps {
  *
  * 替代 echarts-for-react：只保留当前项目需要的 init / setOption / resize / dispose 能力，
  * 直接使用 echarts 原生 API，避免额外依赖和 React 19 兼容层。
+ * ECharts 运行时通过动态 import 加载（见 echartsRuntime.ts），不进入首屏主包。
  */
 export function EChart({
   option,
@@ -34,62 +34,76 @@ export function EChart({
   onChartReady,
 }: EChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<EChartsType | null>(null);
+  const [chart, setChart] = useState<EChartsType | null>(null);
   const onChartReadyRef = useRef(onChartReady);
 
   useEffect(() => {
     onChartReadyRef.current = onChartReady;
   }, [onChartReady]);
 
-  // 初始化、销毁以及容器尺寸监听
+  // 按需加载 ECharts 运行时并初始化实例；卸载时销毁
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return undefined;
 
-    const chart = echarts.init(element);
-    chartRef.current = chart;
-    onChartReadyRef.current?.(chart);
-
     let disposed = false;
-    let resizeFrame = 0;
-    const resize = () => {
-      if (disposed) return;
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(() => {
-        if (!disposed) chart.resize();
-      });
-    };
+    let instance: EChartsType | null = null;
 
-    let observer: ResizeObserver | undefined;
-    if (autoResize && typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(resize);
-      observer.observe(element);
-    }
-    if (autoResize) {
-      window.addEventListener("resize", resize);
-    }
+    import("../echartsRuntime")
+      .then(({ echarts }) => {
+        if (disposed) return;
+        instance = echarts.init(element);
+        setChart(instance);
+        onChartReadyRef.current?.(instance);
+      })
+      .catch((error) => {
+        console.error("Failed to load ECharts runtime", error);
+      });
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(resizeFrame);
-      observer?.disconnect();
-      if (autoResize) {
-        window.removeEventListener("resize", resize);
-      }
-      chart.dispose();
-      chartRef.current = null;
+      instance?.dispose();
+      instance = null;
+      setChart(null);
     };
-  }, [autoResize]);
+  }, []);
 
   // 配置更新时调用原生 setOption
   useEffect(() => {
-    const chart = chartRef.current;
     if (!chart) return;
     chart.setOption(option as Parameters<EChartsType["setOption"]>[0], {
       notMerge,
       lazyUpdate,
     });
-  }, [option, notMerge, lazyUpdate, autoResize]);
+  }, [chart, option, notMerge, lazyUpdate]);
+
+  // 容器尺寸变化时自动 resize
+  useEffect(() => {
+    if (!chart || !autoResize) return undefined;
+    const element = containerRef.current;
+    if (!element) return undefined;
+
+    let resizeFrame = 0;
+    const resize = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (!chart.isDisposed()) chart.resize();
+      });
+    };
+
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(resize);
+      observer.observe(element);
+    }
+    window.addEventListener("resize", resize);
+
+    return () => {
+      cancelAnimationFrame(resizeFrame);
+      observer?.disconnect();
+      window.removeEventListener("resize", resize);
+    };
+  }, [chart, autoResize]);
 
   return (
     <div

@@ -42,6 +42,20 @@ export const text = (
   ...extra,
 });
 
+/** 多行文本字段工厂 */
+export const textArea = (
+  key: string,
+  label: string,
+  defaultValue: string,
+  extra?: Extra
+): AttributeField => ({
+  key,
+  label,
+  type: AttributeType.TextArea,
+  defaultValue,
+  ...extra,
+});
+
 /** 数字字段工厂 */
 export const number = (
   key: string,

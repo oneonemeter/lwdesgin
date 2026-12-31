@@ -69,6 +69,22 @@ export const AttributeField = ({
       );
       break;
 
+    case AttributeType.TextArea:
+      control = (
+        <Input.TextArea
+          className={styles.input}
+          value={stringValue}
+          placeholder={field.placeholder}
+          maxLength={field.maxLength}
+          disabled={disabled}
+          readOnly={field.readOnly}
+          autoSize={{ minRows: 2, maxRows: 6 }}
+          onChange={(event) => onChange?.(event.target.value)}
+          onBlur={onBlur}
+        />
+      );
+      break;
+
     case AttributeType.NumberInput:
       control = (
         <InputNumber

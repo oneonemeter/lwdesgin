@@ -29,6 +29,10 @@ class Barchart extends CommonComponentPlugin<valuesInterface> {
   icon = barIcon;
   size = { width: 410, height: 250 };
   nodeAttrs = chartNodeAttrs;
+  runtime = {
+    valuePath: ["lengendsData", "saveDataArr"],
+    valueType: "any" as const,
+  };
   fields = [
     ...chartTitleFields(translate("chart.type.bar")),
     ...chartDataItemStyleFields(),

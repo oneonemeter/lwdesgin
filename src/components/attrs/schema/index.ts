@@ -1,5 +1,6 @@
 export {
   text,
+  textArea,
   number,
   color,
   toggle,
@@ -15,3 +16,4 @@ export {
   ensureComponentValues,
 } from "./values";
 export type { ComponentValues } from "./values";
+export { BASE_FILL_KEY, baseFillField } from "./baseFill";

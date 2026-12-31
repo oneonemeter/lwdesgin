@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
  */
 export enum AttributeType {
   TextInput = "textInput",
+  TextArea = "textArea",
   NumberInput = "numberInput",
   Switch = "switch",
   ColorInput = "colorInput",

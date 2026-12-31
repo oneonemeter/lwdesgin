@@ -23,6 +23,10 @@ class Piechart extends CommonComponentPlugin<valuesInterface> {
   icon = pieIcon;
   size = { width: 280, height: 250 };
   nodeAttrs = chartNodeAttrs;
+  runtime = {
+    valuePath: ["lengendsData", "value"],
+    valueType: "any" as const,
+  };
   fields = [
     ...chartTitleFields(translate("chart.type.pie")),
     ...chartLegendDisplayFields(),

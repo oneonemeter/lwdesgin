@@ -6,8 +6,8 @@ import { isRuntimeMode } from "/@/utils/runtimeMode";
 
 
 export default function EditNumInputAttr(props) {
-    const { data, node } = props;
-    data.cellId = node.id;
+    const { values, node } = props;
+    node.data.cellId = node.id;
     const {
         numValue,
         fontSize,
@@ -19,7 +19,7 @@ export default function EditNumInputAttr(props) {
         confirm,
         mininput,
         maxinput,
-    } = data.values;
+    } = values;
     const hasBorder = border ? "1px solid black" : "none";
     const hasFill = fill ? "transparent" : background;
     const [open, setOpen] = useState(false);

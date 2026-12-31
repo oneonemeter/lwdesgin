@@ -14,6 +14,7 @@ class Image extends CommonComponentPlugin {
   icon = imageIcon;
   size = { width: 100, height: 100 };
   ports = null;
+  runtime = { valuePath: ["url"], valueType: "string" as const };
   fields = [
     custom("url", translate("form.image.url"), AttributeType.Image, ""),
     select("style", translate("form.image.styleLabel"), "form.image.style.contain", [

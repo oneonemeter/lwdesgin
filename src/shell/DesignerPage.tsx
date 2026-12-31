@@ -5,6 +5,7 @@ import { Cell, Node } from "@antv/x6";
 import { cloneDeep } from "lodash";
 import locale from "/@/locale";
 import { defaultConfig, type AppConfig } from "/@/options/appOptions";
+import { PageBar } from "./PageBar";
 import EditorGraph from "/@/components/editor/graph";
 import { ToolBarEx } from "/@/components/editor/ToolBar";
 import { ConfigPanel } from "/@/components/editor/ConfigPanel";
@@ -36,6 +37,8 @@ const { Content, Sider } = Layout;
  */
 export function DesignerPage() {
   const [ready, setReady] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [, refreshPages] = useState(0);
   const [selectType, setSelectType] = useState(SelectType.Page);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
@@ -49,21 +52,85 @@ export function DesignerPage() {
   const operate = Operate.getInstance();
   const designerHost = useDesignerHost();
 
+  const savePageData = (index: number) => {
+    const graph = EditorGraph.graph;
+    const appConfig = EditorGraph.appConfig;
+    if (!graph || !appConfig?.pages?.[index]) return;
+    appConfig.pages[index].pageData = graph.toJSON();
+  };
+
+  const loadPage = (index: number) => {
+    const graph = EditorGraph.graph;
+    const appConfig = EditorGraph.appConfig;
+    if (!graph || !appConfig?.pages?.[index]) return;
+    graph.fromJSON(appConfig.pages[index].pageData || { cells: [] });
+    graph.cleanSelection?.();
+  };
+
+  const switchPage = (nextIndex: number) => {
+    const pages = EditorGraph.appConfig?.pages;
+    if (!pages || nextIndex === pageIndex || nextIndex < 0 || nextIndex >= pages.length) {
+      return;
+    }
+    savePageData(pageIndex);
+    setPageIndex(nextIndex);
+    setCurrentNode(null);
+    setSelectType(SelectType.Page);
+    loadPage(nextIndex);
+  };
+
+  const addPage = () => {
+    const appConfig = EditorGraph.appConfig;
+    if (!appConfig?.pages) return;
+    savePageData(pageIndex);
+    const nextIndex = appConfig.pages.length;
+    appConfig.pages.push({
+      title: translate("shell.page.defaultTitle", { index: nextIndex + 1 }),
+      pageData: null,
+      runtime: {
+        variables: [],
+        events: [],
+        watchers: [],
+        sources: [],
+        theme: "dark",
+        fit: "contain",
+      },
+    });
+    setPageIndex(nextIndex);
+    setCurrentNode(null);
+    setSelectType(SelectType.Page);
+    loadPage(nextIndex);
+    refreshPages((value) => value + 1);
+  };
+
+  const removePage = (index: number) => {
+    const appConfig = EditorGraph.appConfig;
+    const pages = appConfig?.pages;
+    if (!pages || pages.length <= 1) return;
+    pages.splice(index, 1);
+    const nextIndex = Math.min(index, pages.length - 1);
+    setPageIndex(nextIndex);
+    setCurrentNode(null);
+    setSelectType(SelectType.Page);
+    loadPage(nextIndex);
+    refreshPages((value) => value + 1);
+  };
+
+  const renamePage = (index: number, title: string) => {
+    const page = EditorGraph.appConfig?.pages?.[index];
+    if (!page || !title.trim()) return;
+    page.title = title.trim();
+    refreshPages((value) => value + 1);
+  };
+
   const openPreview = () => {
     const graph = EditorGraph.graph;
     const appConfig = EditorGraph.appConfig;
     if (!graph || !appConfig) return;
+    savePageData(pageIndex);
     const nextConfig = cloneDeep(appConfig);
-    const pageData = graph.toJSON();
-    if (nextConfig.pages?.length) {
-      nextConfig.pages = nextConfig.pages.map((page, index) =>
-        index === 0 ? { ...page, pageData } : page
-      );
-    } else {
-      nextConfig.pages = [{ title: "default", pageData }];
-    }
     if (designerHost.onPreview) {
-      designerHost.onPreview(nextConfig, 0);
+      designerHost.onPreview(nextConfig, pageIndex);
       return;
     }
     setPreviewConfig(nextConfig);
@@ -245,6 +312,16 @@ export function DesignerPage() {
                 />
               )}
             </div>
+            {ready && (
+              <PageBar
+                pages={EditorGraph.appConfig?.pages ?? []}
+                currentIndex={pageIndex}
+                onSwitch={switchPage}
+                onAdd={addPage}
+                onRemove={removePage}
+                onRename={renamePage}
+              />
+            )}
             <div id="pannel" className={styles.canvasHost}>
               {/* 页面整体保持 2D 平面；3D 场景由画布内的「3D 视口」组件独立渲染 */}
               <Canvas3DStage mode="2d" className={styles.canvas}>
@@ -254,7 +331,7 @@ export function DesignerPage() {
             </div>
           </Content>
           <Sider theme="light" className={editorStyles.config} width={330}>
-            {ready && <ConfigPanel pageIndex={0} />}
+            {ready && <ConfigPanel key={pageIndex} pageIndex={pageIndex} />}
           </Sider>
         </Layout>
       </Layout>
@@ -262,7 +339,7 @@ export function DesignerPage() {
         <div className={styles.previewOverlay}>
           <Viewer
             appConfig={previewConfig}
-            pageIndex={0}
+            pageIndex={pageIndex}
             runtime
             containerId="preview-container"
           />

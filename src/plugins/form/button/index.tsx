@@ -14,6 +14,7 @@ class Buttons extends CommonComponentPlugin {
   icon = buttonIcon;
   size = { width: 80, height: 40 };
   ports = null;
+  runtime = { events: ["click"] as ("click")[] };
   fields = [
     text("content", translate("form.btn.content"), "btn"),
     color("fill", translate("digital.textBoxFill"), "#0066CC"),

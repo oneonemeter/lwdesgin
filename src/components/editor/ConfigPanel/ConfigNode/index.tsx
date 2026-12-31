@@ -11,6 +11,7 @@ import { EventNode } from "./event";
 import { colorCache } from "./animationOption";
 import { DebouncedColor } from "../../../common/inputColor";
 import { X6AttributePanel } from "/@/components/attrs/x6";
+import { RuntimeNodeEditor } from "./RuntimeNodeEditor";
 import {
     CustomDataEditor,
 } from "./CustomDataEditor";
@@ -973,6 +974,11 @@ const ConfigNode = (props: IProps) => {
                 key: "3",
                 label: intl.get("general.scriptProp"),
                 children: <EventNode id={id} />
+            },
+            {
+                key: "4",
+                label: translate("runtime.tab.interaction"),
+                children: <RuntimeNodeEditor id={id} />
             }
         ]}>
         </Tabs>

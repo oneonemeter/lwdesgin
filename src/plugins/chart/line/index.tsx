@@ -26,6 +26,10 @@ class Linechart extends CommonComponentPlugin<valuesInterface> {
   icon = lineIcon;
   size = { width: 300, height: 250 };
   nodeAttrs = chartNodeAttrs;
+  runtime = {
+    valuePath: ["lengendsData", "saveDataArr"],
+    valueType: "any" as const,
+  };
   fields = [
     ...chartTitleFields(translate("chart.type.line"), {
       maxLength: 32,

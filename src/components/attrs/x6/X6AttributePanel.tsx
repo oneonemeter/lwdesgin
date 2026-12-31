@@ -74,6 +74,15 @@ export function X6AttributePanel({
     } else if (cell.setData) {
       cell.setData({ values });
     }
+    // 原生 X6 图形没有 React 外壳，基础填充色直接写入 body.fill
+    if (
+      key === "baseFill" &&
+      typeof value === "string" &&
+      typeof cell.attr === "function" &&
+      !cell.shape.startsWith("shape-")
+    ) {
+      cell.attr("body/fill", value);
+    }
     ensureComponentValues(fields, cell.data);
     setValues(values);
   };

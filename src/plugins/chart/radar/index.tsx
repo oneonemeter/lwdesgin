@@ -20,6 +20,10 @@ class Radarchart extends CommonComponentPlugin<valuesInterface> {
   icon = radarIcon;
   size = { width: 410, height: 250 };
   nodeAttrs = chartNodeAttrs;
+  runtime = {
+    valuePath: ["lengendsData", "saveDataArr"],
+    valueType: "any" as const,
+  };
   fields = [
     ...chartTitleFields(translate("chart.radar")),
     ...chartTooltipFields(),

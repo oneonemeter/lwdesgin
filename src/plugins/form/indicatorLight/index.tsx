@@ -15,6 +15,7 @@ class IndicatorLight extends CommonComponentPlugin {
   icon = indicatorIcon;
   size = { width: 50, height: 50 };
   ports = defaultPorts;
+  runtime = { valuePath: ["pattern", "value"], valueType: "any" as const };
   fields = [
     custom("pattern", translate("common.component.columnsTitle"), AttributeType.IndicatorLight, {
       value: true,

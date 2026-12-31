@@ -46,7 +46,11 @@ describe("ComponentPlugin", () => {
 
     expect(plugin.shape).toBe("shape-demo");
     expect(plugin.realMetaData.width).toBe(160);
-    expect(plugin.realMetaData.data?.values).toEqual({ title: "Hello" });
+    // 所有组件统一注入基础填充色 baseFill，默认透明
+    expect(plugin.realMetaData.data?.values).toEqual({
+      baseFill: "transparent",
+      title: "Hello",
+    });
 
     const imageAttrs = plugin.displayMetaData.attrs as {
       image?: { xlinkHref?: string };
@@ -79,7 +83,7 @@ describe("ComponentPlugin", () => {
     );
   });
 
-  it("注册 shape 时自动补齐节点 values", () => {
+  it("注册 shape 时通过运行时宿主挂载组件并注入基础填充色", () => {
     const plugin = new DemoPlugin();
     const registerReactShape = vi.fn();
     plugin.register({ registerReactShape } as unknown as PluginContext);
@@ -92,14 +96,25 @@ describe("ComponentPlugin", () => {
       }) => unknown;
     };
     expect(config.shape).toBe("shape-demo");
+    expect(config.component({ node: {} as Node, graph: undefined })).toBeTruthy();
 
     const node = {
       id: "node-1",
       data: { values: {} },
     } as unknown as Node;
-    expect(config.component({ node, graph: undefined })).toBe("Hello");
-    expect(node.data?.values).toEqual({ title: "Hello" });
-    expect(node.data?.cellId).toBe("node-1");
+    const element = config.component({ node, graph: undefined }) as {
+      props?: { node?: Node; plugin?: unknown };
+    };
+    expect(element.props?.node).toBe(node);
+    expect(element.props?.plugin).toBe(plugin);
+
+    const values = plugin.realMetaData.data?.values as Record<string, unknown>;
+    expect(values.baseFill).toBe("transparent");
+    expect(values.title).toBe("Hello");
+    expect(plugin.getResolvedFields().map((field) => field.key)).toEqual([
+      "baseFill",
+      "title",
+    ]);
   });
 
   it("暴露稳定的属性类型枚举值", () => {

@@ -1,3 +1,5 @@
+import type { PageRuntime } from "/@/runtime/types";
+
 type TitlePostion = "Left" | "Center";
 
 export interface Page {
@@ -6,6 +8,8 @@ export interface Page {
     options?: LooseObject;
     scale?: boolean;
     pageDailog?: LooseObject;
+    /** 页面可操作运行时配置：变量、页面事件、监听、模拟数据源、主题与适配方式 */
+    runtime?: PageRuntime;
 }
 
 export interface PageDailog {
@@ -71,6 +75,11 @@ const defaultConfig = (resolutionType: number = 0): AppConfig => {
                         height: 973,
                     },
                 },
+            },
+            // 大屏多页自动轮播（预览运行时生效）
+            carousel: {
+                enabled: false,
+                intervalMs: 5000,
             },
         },
         pages: [

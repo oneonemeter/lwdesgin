@@ -15,6 +15,7 @@ class Onoff extends CommonComponentPlugin {
   icon = switchIcon;
   size = { width: 50, height: 24 };
   ports = null;
+  runtime = { valuePath: ["checked"], valueType: "boolean" as const };
   fields = [toggle("checked", translate("form.switch.control"), false)];
 
   render({ node, values }) {

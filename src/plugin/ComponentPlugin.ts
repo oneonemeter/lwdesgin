@@ -1,5 +1,5 @@
 import type { Graph, Node, NodeMetadata } from "@antv/x6";
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import type {
   AttributeField,
   AttributeValues,
@@ -11,6 +11,9 @@ import {
 import { defaultPorts } from "/@/plugins/ports";
 import type { IPlugin, IPluginInfo, PluginContext } from "./types";
 import { translate } from "/@/utils/translate";
+import type { ComponentRuntimeSpec } from "/@/runtime/types";
+import { baseFillField } from "/@/components/attrs/schema/baseFill";
+import { RuntimeShapeHost } from "/@/runtime/RuntimeShapeHost";
 
 
 export interface ComponentRenderProps<
@@ -72,12 +75,15 @@ export abstract class ComponentPlugin<
   iconSize = 36;
   /** 属性面板字段 */
   fields: AttributeField[] = [];
+  /** 运行时能力声明：主值字段路径、值类型与支持的事件 */
+  runtime?: ComponentRuntimeSpec;
   /** 默认连接桩；传 null 可关闭 */
   ports: NodeMetadata["ports"] | null = defaultPorts;
 
   private _info?: IPluginInfo;
   private _realMetaData?: NodeMetadata;
   private _displayMetaData?: NodeMetadata;
+  private _resolvedFields?: AttributeField[];
 
   /** registerReactShape 使用的 shape 名 */
   get shape(): string {
@@ -107,6 +113,19 @@ export abstract class ComponentPlugin<
    */
   protected resolveFields(): AttributeField[] {
     return this.fields;
+  }
+
+  /**
+   * 最终交给属性面板与默认值生成的字段列表。
+   * 所有组件统一注入「基础填充色」baseFill，默认透明，不影响旧页面。
+   */
+  getResolvedFields(): AttributeField[] {
+    if (!this._resolvedFields) {
+      const own = this.resolveFields() ?? [];
+      const base = baseFillField();
+      this._resolvedFields = [base, ...own.filter((field) => field.key !== base.key)];
+    }
+    return this._resolvedFields;
   }
 
   get realMetaData(): NodeMetadata {
@@ -142,7 +161,7 @@ export abstract class ComponentPlugin<
       ...(this.ports ? { ports: this.ports } : {}),
       data: {
         cellId: "",
-        values: createComponentValues(this.resolveFields()),
+        values: createComponentValues(this.getResolvedFields()),
       },
     };
   }
@@ -178,15 +197,8 @@ export abstract class ComponentPlugin<
       // 位置/尺寸/角度变化由画布 SVG 通过 transform 处理，不需要重建 React 子树；
       // 只有内容数据与样式属性变化时才触发组件重新渲染，拖动节点不再重渲染 React。
       effect: ["data", "attrs"],
-      component: ({ node, graph }) => {
-        if (!node.data) node.data = {};
-        node.data.cellId = node.id;
-        const values = ensureComponentValues(
-          this.resolveFields(),
-          node.data
-        ) as TValues;
-        return this.render({ node, graph, values });
-      },
+      component: ({ node, graph }) =>
+        createElement(RuntimeShapeHost, { plugin: this, node, graph }),
     });
   }
 

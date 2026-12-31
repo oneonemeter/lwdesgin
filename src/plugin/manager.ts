@@ -429,8 +429,12 @@ export class PluginManager {
       const meta = plugin.realMetaData;
       const pluginShape = typeof meta?.shape === "string" ? meta.shape : undefined;
       if (pluginShape !== shape) continue;
-      if (!plugin.fields?.length) continue;
-      return plugin.fields;
+      const withResolved = plugin as IPlugin & {
+        getResolvedFields?: () => AttributeField[];
+      };
+      const fields = withResolved.getResolvedFields?.() ?? plugin.fields;
+      if (!fields?.length) continue;
+      return fields;
     }
     return undefined;
   }

@@ -13,6 +13,7 @@ class Combox extends CommonComponentPlugin {
   icon = comboxIcon;
   size = { width: 120, height: 50 };
   ports = null;
+  runtime = { valuePath: ["data", "value"], valueType: "any" as const };
   fields = [
     custom("data", translate("common.component.columnsTitle"), AttributeType.ArrTable, {
       value: 1,

@@ -20,6 +20,7 @@ class TextBox extends CommonComponentPlugin {
   icon = textIcon;
   size = { width: 80, height: 30 };
   ports = defaultPorts;
+  runtime = { valuePath: ["textValue"], valueType: "string" as const };
   fields = [
     toggle("disabled", translate("form.textbox.visible"), true),
     toggle("border", translate("digital.textBoxBorder"), false),
@@ -55,8 +56,8 @@ class TextBox extends CommonComponentPlugin {
     ]),
   ];
 
-  render({ node }) {
-    return <TextboxAttr node={node} data={node.data} />;
+  render({ node, values }) {
+    return <TextboxAttr node={node} values={values as LooseObject} />;
   }
 }
 

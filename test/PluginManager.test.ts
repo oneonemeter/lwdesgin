@@ -159,11 +159,12 @@ describe("PluginManager 组件栏排序", () => {
     ]);
   });
 
-  it("内置分组 groupOrder 配置为 basic=10、form=11、chart=12、3d=30", () => {
+  it("内置分组 groupOrder 配置为 basic=10、form=11、chart=12、screen=13、3d=30", () => {
     expect(BUILTIN_GROUP_ORDER).toEqual([
       { key: "basic", order: 10 },
       { key: "form", order: 11 },
       { key: "chart", order: 12 },
+      { key: "screen", order: 13 },
       { key: "3d", order: 30 },
     ]);
 
@@ -183,6 +184,7 @@ describe("PluginManager 组件栏排序", () => {
       ["basic", 10],
       ["form", 11],
       ["chart", 12],
+      ["screen", 13],
       ["3d", 30],
       ["第三方", 101],
     ]);
@@ -313,12 +315,13 @@ describe("PluginManager 组件栏排序", () => {
     expect(manager.getSortedGroups().map((group) => group.name)).toEqual([
       translate("plugins.basic"),
       translate("plugins.chart"),
+      translate("plugins.screen"),
       "第三方",
     ]);
     expect(manager.getByGroup(translate("plugins.form"))).toHaveLength(0);
     // shape 仍注册，已有画布可正常渲染
     expect(manager.get("form-1")).toBeTruthy();
-    expect(manager.list()).toHaveLength(5);
+    expect(manager.list()).toHaveLength(6);
     expect(onChange).toHaveBeenCalledTimes(1);
 
     // 相同设置不重复通知
@@ -332,6 +335,7 @@ describe("PluginManager 组件栏排序", () => {
       translate("plugins.basic"),
       translate("plugins.form"),
       translate("plugins.chart"),
+      translate("plugins.screen"),
       translate("plugins.3d"),
       "第三方",
     ]);

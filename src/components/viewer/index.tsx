@@ -29,11 +29,22 @@ import {
     RightSquareOutlined,
     DoubleRightOutlined,
     InteractionOutlined,
+    FullscreenOutlined,
+    FullscreenExitOutlined,
 } from "@ant-design/icons";
 import { setRuntimeMode } from "/@/utils/runtimeMode";
 import { dbclickedit } from "/@/plugins/texteditor";
 import { Canvas3DStage } from "/@/components/canvas3d/Canvas3DStage";
 import { translate } from "/@/utils/translate";
+import {
+    RuntimeDebugPanel,
+    RuntimeSession,
+    RuntimeStore,
+    normalizePageRuntime,
+    normalizeRuntimeCarousel,
+    resolveComponentRuntimeSpec,
+    runtimeThemeVars,
+} from "/@/runtime";
 
 
 const VIEWER_THEME = {
@@ -96,6 +107,13 @@ const Viewer = (props) => {
     const [size, setSize] = useState<{ width: number; height: number }>();
 
     const [topToolColor, setTopToolColor] = useState<string>("#f0f0f0");
+    const [runtimeStore, setRuntimeStore] = useState<RuntimeStore | null>(null);
+    const runtimeSessionRef = useRef<RuntimeSession | null>(null);
+    const currentPageRef = useRef<number>(-1);
+    currentPageRef.current = currentPageIndex;
+    if (!runtimeSessionRef.current) {
+        runtimeSessionRef.current = new RuntimeSession();
+    }
 
     useEffect(() => {
         return acquireRuntimeViewerBodyClass();
@@ -226,9 +244,14 @@ const Viewer = (props) => {
 
             const handleWindowResize = () => {
                 resizeFn(graph!.current);
+                adjustNormal(config);
                 setFullScreenEnabled(document.fullscreenElement != null);
             };
             window.addEventListener("resize", handleWindowResize);
+            const handleFullscreenChange = () => {
+                setFullScreenEnabled(document.fullscreenElement != null);
+            };
+            document.addEventListener("fullscreenchange", handleFullscreenChange);
 
             resizeFn(graph!.current);
             const previousGraph = EditorGraph.graph;
@@ -267,6 +290,73 @@ const Viewer = (props) => {
                 adjustNormal(config);
             }
 
+            let store: RuntimeStore | null = null;
+            let carouselTimer: ReturnType<typeof setInterval> | null = null;
+            if (props.runtime) {
+                store = new RuntimeStore({
+                    graph: EditorGraph.graph,
+                    pageRuntime: config.pages[currentPageIndex]?.runtime,
+                    session: runtimeSessionRef.current ?? undefined,
+                    resolveSpec: resolveComponentRuntimeSpec,
+                    navigatePage: (target) => {
+                        const pages = appConfig?.pages ?? [];
+                        let nextIndex: number;
+                        if (typeof target === "number") {
+                            nextIndex = target;
+                        } else {
+                            const raw = String(target).trim();
+                            if (/^\d+$/.test(raw)) {
+                                nextIndex = Number(raw);
+                            } else {
+                                nextIndex = pages.findIndex(
+                                    (page) => page.title === raw
+                                );
+                            }
+                        }
+                        if (nextIndex >= 0 && nextIndex < pages.length) {
+                            if (nextIndex !== currentPageRef.current) {
+                                setCurrentPageIndex(nextIndex);
+                            }
+                        }
+                    },
+                    onMessage: (text, tone) => {
+                        if (tone === "warn") message.warning(text);
+                        else if (tone === "error") message.error(text);
+                        else message.info(text);
+                    },
+                });
+                setRuntimeStore(store);
+                store.start();
+
+                const handleRuntimeNodeClick = ({ node }) => {
+                    store?.dispatchNodeEvent(node, "click");
+                };
+                const handleRuntimeNodeDblClick = ({ node }) => {
+                    store?.dispatchNodeEvent(node, "dblclick");
+                };
+                const handleRuntimeNodeDataChange = ({ node }) => {
+                    store?.handleNodeDataChange(node);
+                };
+                EditorGraph.graph?.on("node:click", handleRuntimeNodeClick);
+                EditorGraph.graph?.on("node:dblclick", handleRuntimeNodeDblClick);
+                EditorGraph.graph?.on(
+                    "node:change:data",
+                    handleRuntimeNodeDataChange
+                );
+
+                const pageCount = config.pages?.length ?? 0;
+                const carousel = normalizeRuntimeCarousel(
+                    config.options?.carousel
+                );
+                if (pageCount > 1 && carousel.enabled) {
+                    carouselTimer = setInterval(() => {
+                        setCurrentPageIndex(
+                            (previous) => (previous + 1) % pageCount
+                        );
+                    }, carousel.intervalMs);
+                }
+            }
+
             const background = graph.current?.options.background as LooseObject | undefined;
             const color = background?.color == null ? "#f0f0f0" : background.color;
             setTopToolColor((previous) =>
@@ -276,6 +366,17 @@ const Viewer = (props) => {
             // getListDevices(graph!.current);
             return () => {
                 window.removeEventListener("resize", handleWindowResize);
+                document.removeEventListener("fullscreenchange", handleFullscreenChange);
+                if (carouselTimer !== null) {
+                    clearInterval(carouselTimer);
+                    carouselTimer = null;
+                }
+                if (store) {
+                    store.stop();
+                    setRuntimeStore((previous) =>
+                        previous === store ? null : previous
+                    );
+                }
                 setRuntimeMode(false);
                 const currentGraph = graph!.current;
                 if (currentGraph) {
@@ -298,6 +399,7 @@ const Viewer = (props) => {
         appConfig,
         containerId,
         currentPageIndex,
+        props.runtime,
         props.appConfig.resolution.height,
         props.appConfig.resolution.type,
         props.appConfig.resolution.width,
@@ -352,6 +454,7 @@ const Viewer = (props) => {
     }
 
     const adjustNormal = (config: AppConfig) => {
+        if (!config) return;
         //重要，PC端监控页面自适应代码
         if (config.resolution.type == 1) {
             //按照内容自适应
@@ -360,7 +463,10 @@ const Viewer = (props) => {
                 useCellGeometry: true,
             });
         } else {
-            //按照分辨率自适应
+            const pageRuntime = normalizePageRuntime(
+                config.pages?.[currentPageIndex]?.runtime
+            );
+            //按照分辨率自适应：等比适配（contain）或拉伸铺满（stretch）
             (graph!.current as Graph)?.scaleContentToFit({
                 contentArea: {
                     x: 0,
@@ -369,8 +475,16 @@ const Viewer = (props) => {
                     height: config.resolution.height,
                 },
                 useCellGeometry: true,
-                preserveAspectRatio: false,
+                preserveAspectRatio: pageRuntime.fit !== "stretch",
             });
+        }
+    };
+
+    const toggleFullscreen = () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen?.();
+        } else {
+            document.documentElement.requestFullscreen?.();
         }
     };
 
@@ -390,9 +504,13 @@ const Viewer = (props) => {
         //点击按钮
         setCheckBtnKey(key);
     };
+    const pageRuntime = normalizePageRuntime(
+        appConfig?.pages?.[currentPageIndex]?.runtime
+    );
+    const viewerThemeStyle = runtimeThemeVars(pageRuntime.theme) as CSSProperties;
     return (
         <ConfigProvider theme={VIEWER_THEME}>
-            <div className={styles.view}>
+            <div className={styles.view} style={viewerThemeStyle}>
             {/* {
                 window.parent.location.href.includes(
                     "monitor"
@@ -511,6 +629,79 @@ const Viewer = (props) => {
                     ></Button>
                 </Tooltip>
             )}
+            {props.runtime && (
+                <Tooltip
+                    title={translate(
+                        fullScreenEnabled
+                            ? "viewer.exitFullscreen"
+                            : "viewer.fullscreen"
+                    )}
+                >
+                    <Button
+                        shape="circle"
+                        style={{
+                            right: "20px",
+                            top: "10px",
+                            zIndex: 1500,
+                            position: "fixed",
+                        }}
+                        onClick={toggleFullscreen}
+                        icon={
+                            fullScreenEnabled ? (
+                                <FullscreenExitOutlined />
+                            ) : (
+                                <FullscreenOutlined />
+                            )
+                        }
+                    />
+                </Tooltip>
+            )}
+            {props.runtime &&
+                appConfig?.pages &&
+                appConfig.pages.length > 1 && (
+                    <div
+                        style={{
+                            position: "fixed",
+                            left: "50%",
+                            bottom: 14,
+                            transform: "translateX(-50%)",
+                            zIndex: 1500,
+                            display: "flex",
+                            gap: 6,
+                            padding: "4px 8px",
+                            borderRadius: 16,
+                            background: "rgba(0, 0, 0, 0.55)",
+                            maxWidth: "80vw",
+                            overflowX: "auto",
+                        }}
+                    >
+                        {appConfig.pages.map((page, index) => {
+                            const active = index === currentPageIndex;
+                            return (
+                                <button
+                                    key={index}
+                                    type="button"
+                                    onClick={() => setCurrentPageIndex(index)}
+                                    style={{
+                                        border: "none",
+                                        cursor: "pointer",
+                                        padding: "2px 10px",
+                                        borderRadius: 12,
+                                        fontSize: 12,
+                                        whiteSpace: "nowrap",
+                                        color: active ? "#fff" : "#d9e6f7",
+                                        background: active
+                                            ? "var(--lw-screen-accent, #2f9bff)"
+                                            : "transparent",
+                                    }}
+                                >
+                                    {page.title}
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+            {props.runtime && <RuntimeDebugPanel store={runtimeStore} />}
             {props.fullScrean &&
                 !fullScreenEnabled &&
                 props.runtime &&

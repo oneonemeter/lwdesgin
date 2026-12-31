@@ -92,7 +92,7 @@ class SimpleCard extends CommonComponentPlugin {
 
 ### 隐藏内置分组
 
-组件栏的 4 个内置分组（`basic` 基础、`form` 表单、`chart` 图表、`3d` 三维）支持按分组整体隐藏，
+组件栏的 5 个内置分组（`basic` 基础、`form` 表单、`chart` 图表、`screen` 大屏、`3d` 三维）支持按分组整体隐藏，
 由开发按需控制是否显示：
 
 ```ts
@@ -193,3 +193,66 @@ lwDesignAutoPlugins({
 示例通过 `lwDesignAutoPlugins` 自动发现 `components` 目录下的组件，
 不需要手动注册或把节点写到页面数据中。
 该类组件的单元测试见 [test/ComponentPlugin.test.ts](test/ComponentPlugin.test.ts)。
+
+## 可操作运行时（开源版）
+
+开源版只包含组态设计、大屏展示与**无实时数据源**的页面运行能力：
+页面配置的组件可以在预览时真正响应操作并互相联动，同时为后续商业版的
+HTTP / WebSocket / MQTT 等实时数据源保留统一接口。
+
+### 页面数据与交互
+
+在设计器右侧「数据与交互」页签（页面属性）中配置：
+
+- **变量**：`key`、类型（string / number / boolean / any）、初始值、作用域
+  （`page` 切页重置 / `global` / `session` 跨页保留）；
+- **页面事件**：`load`（页面加载）、`leave`（页面离开）；
+- **变量监听**：监听某个变量，满足条件表达式时执行动作，可用于级联联动；
+- **数据源（开源内置）**：
+  - `simulate`：按正弦波 / 斜坡 / 随机 / 阶梯 / 交替 / 常量生成模拟数据并写入变量；
+  - `local`：不主动产生数据，可由调试面板或 `callSource` 动作写入；
+- **大屏设置**：主题（`dark` / `light` / `industrial`）、缩放适配（`contain` / `stretch`）、
+  多页轮播间隔。
+
+### 组件交互
+
+选中组件后，右侧「交互」页签可配置：
+
+- **数据绑定**：目标支持值、显示（visible）、禁用（disabled）、填充色、文字颜色；
+  表达式使用受限解析器（不执行任意 JS），支持算术/比较/逻辑/三元、`a.b`、`a[0]`
+  与内置安全函数（`abs` `round` `clamp` `formatNumber` `if` `now` 等）；
+- **双向绑定**：值绑定表达式为变量名且模式为双向时，开关、输入框等组件修改会写回变量；
+- **事件**：`click`、`dblclick`、`change`，动作支持设置变量、取反变量、切换页面、
+  打开链接、消息提示、重置变量、写入数据源（`callSource`）。
+
+所有内置组件都统一注入「基础填充色」`baseFill`（默认透明）。优先级为：
+运行时样式绑定 > 组件显式填充 > `baseFill` > 默认样式。
+
+### 大屏组件
+
+`screen` 分组内置指标卡、进度条、状态标签、标题栏、面板卡片、跑马灯、滚动表格、
+时钟/日期/倒计时、内嵌网页、视频播放、富文本、管道、水泵、阀门、换热器、水箱、
+风机、仪表等组件，可在无数据源时通过变量与模拟数据完成可交互的大屏。
+
+### 对接实时数据源（预留 SPI）
+
+商业版或第三方无需修改页面配置，只需注册适配器：
+
+```ts
+import { registerDataSourceAdapter } from "lwdesgin";
+
+registerDataSourceAdapter("http", () => ({
+  type: "http",
+  connect(host, source) {
+    // 定时或按需请求接口，把结果写入变量
+    // host.setVariable("temp", value, { sourceId: source.id, quality: "good" });
+  },
+  disconnect() {},
+  write(host, source, sourceKey, value) {
+    // 页面动作 callSource / 双向回写时调用（可选）
+  },
+}));
+```
+
+适配器通过 `host.setVariable / getVariable / evaluate / log` 与运行时交互，
+`host` 即 `RuntimeStore`。内置 `simulate` 与 `local` 适配器使用同一接口。

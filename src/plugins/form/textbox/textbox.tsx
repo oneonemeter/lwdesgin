@@ -5,8 +5,8 @@ import { getFontFamily } from "/@/utils/fontFamily";
 import { isRuntimeMode } from "/@/utils/runtimeMode";
 
 export default function TextboxAttr(props) {
-    const { data, node } = props;
-    data.cellId = node.id;
+    const { values, node } = props;
+    node.data.cellId = node.id;
     // 编辑器内双击进入编辑、失焦退出；预览（运行时）下直接可编辑
     const [editing, setEditing] = useState(false);
     const runtime = isRuntimeMode();
@@ -23,7 +23,7 @@ export default function TextboxAttr(props) {
         fontFamily,
         fontWeight,
         align,
-    } = data.values;
+    } = values;
     const hasBorder = border ? "1px solid black" : "none";
     const hasFill = fill ? "transparent" : background;
     const position = node.position();
@@ -73,7 +73,7 @@ export default function TextboxAttr(props) {
                     tabIndex={editable ? 0 : -1}
                     style={{
                         // font-weight参数：
-                        fontWeight: data.values.fontWeight
+                        fontWeight: values.fontWeight
                             ? "bold"
                             : "normal",
                         // normal : 正常的字体。相当于number为400。声明此值将取消之前任何设置
@@ -94,9 +94,9 @@ export default function TextboxAttr(props) {
                         // marginTop: `${margin_Top}px`,
                         fontFamily: getFontFamily(fontFamily), //hasFontFamily,
                         textAlign:
-                            data.values.align == "form.textbox.align.left"
+                            values.align == "form.textbox.align.left"
                                 ? "left"
-                                : data.values.align == "form.textbox.align.right"
+                                : values.align == "form.textbox.align.right"
                                 ? "right"
                                 : "center",
                     }}

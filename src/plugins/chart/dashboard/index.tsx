@@ -17,6 +17,10 @@ class Dishchart extends CommonComponentPlugin<valuesInterface> {
   icon = dashboardIcon;
   size = { width: 280, height: 280 };
   nodeAttrs = chartNodeAttrs;
+  runtime = {
+    valuePath: ["lengendsData", "value"],
+    valueType: "any" as const,
+  };
   fields = [
     ...chartTitleFields(translate("chart.dashboard.todayUsage"), {
       maxLength: 16,

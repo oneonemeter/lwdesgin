@@ -22,6 +22,10 @@ class Funnelplotchart extends CommonComponentPlugin<valuesInterface> {
   icon = funnelplotIcon;
   size = { width: 325, height: 280 };
   nodeAttrs = chartNodeAttrs;
+  runtime = {
+    valuePath: ["lengendsData", "value"],
+    valueType: "any" as const,
+  };
   fields = [
     ...chartTitleFields(translate("chart.funnelplot"), {
       maxLength: 13,

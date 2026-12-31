@@ -19,6 +19,7 @@ class EditNumInput extends CommonComponentPlugin {
   icon = editNumIcon;
   size = { width: 80, height: 32 };
   ports = defaultPorts;
+  runtime = { valuePath: ["numValue"], valueType: "number" as const };
   fields = [
     toggle("border", translate("digital.textBoxBorder"), true),
     toggle("fill", translate("digital.textBoxIsFill"), false),
@@ -38,8 +39,8 @@ class EditNumInput extends CommonComponentPlugin {
     number("mininput", translate("common.input.min"), 0),
   ];
 
-  render({ node }) {
-    return <EditNumInputAttr data={node.data} node={node} />;
+  render({ node, values }) {
+    return <EditNumInputAttr node={node} values={values as LooseObject} />;
   }
 }
 

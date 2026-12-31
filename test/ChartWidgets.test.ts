@@ -259,6 +259,27 @@ describe("新增图表 ECharts 选项生成", () => {
     expect(series.label).toMatchObject({ show: true, formatter: "{c}℃" });
   });
 
+  it("象形柱图形选项的值为 ECharts 符号名，默认值与选项一致", () => {
+    const field = new PictorialBarChartPlugin()
+      .getResolvedFields()
+      .find((item) => item.key === "symbol");
+    expect(field).toBeTruthy();
+    expect(field?.defaultValue).toBe("circle");
+    expect(field?.options?.map((option) => option.value)).toEqual([
+      "circle",
+      "rect",
+      "roundRect",
+      "triangle",
+      "diamond",
+      "pin",
+      "arrow",
+    ]);
+    expect(field?.options?.[0]).toMatchObject({
+      value: "circle",
+      label: translate("chart.symbol.circle"),
+    });
+  });
+
   it("主题河流生成时间轴与单系列数据", () => {
     const option = buildThemeRiverOption({
       title: "河流",

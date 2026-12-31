@@ -1,10 +1,7 @@
 import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
-import type { chanDataInterface, valuesInterface } from "/@/interface";
-import { saveLengendData } from "/@/utils/saveLengendData";
-import { color, number } from "/@/components/attrs/schema";
+import { color, number, textArea } from "/@/components/attrs/schema";
 import {
-  chartLegendField,
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
@@ -13,7 +10,7 @@ import { Radar } from "./radar";
 import radarIcon from "./radar.svg";
 
 /** Radarchart：组态相关类 */
-class Radarchart extends CommonComponentPlugin<valuesInterface> {
+class Radarchart extends CommonComponentPlugin {
   id = "shape-radar";
   name = translate("chart.radar");
   group = translate("plugins.chart");
@@ -21,24 +18,24 @@ class Radarchart extends CommonComponentPlugin<valuesInterface> {
   size = { width: 410, height: 250 };
   nodeAttrs = chartNodeAttrs;
   runtime = {
-    valuePath: ["lengendsData", "saveDataArr"],
+    valuePath: ["items"],
     valueType: "any" as const,
   };
   fields = [
     ...chartTitleFields(translate("chart.radar")),
     ...chartTooltipFields(),
-    number("maxValue", translate("common.input.max"), 5, { max: 1000000000000000 }),
+    number("maxValue", translate("common.input.max"), 100, { max: 1000000000000000 }),
     color("areaColor", translate("general.cell.body.fill"), "blue"),
-    chartLegendField({ type: "radar", dataKey: "lengendsData" }),
+    textArea(
+      "items",
+      translate("chart.field.items"),
+      translate("chart.radar.defaultItems"),
+      { description: translate("chart.field.itemsDesc") }
+    ),
   ];
 
-  render({ node, values }) {
-    saveLengendData(node.id, "lengendsData");
-    const config: chanDataInterface = {
-      values,
-      cellId: node.id,
-    };
-    return <Radar changeData={config} />;
+  render({ values }) {
+    return <Radar values={values as LooseObject} />;
   }
 }
 

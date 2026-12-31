@@ -37,13 +37,13 @@ class PictorialBarChartPlugin extends CommonComponentPlugin {
       { description: translate("chart.field.itemsDesc") }
     ),
     select("symbol", translate("chart.field.symbol"), "circle", [
-      "chart.symbol.circle",
-      "chart.symbol.rect",
-      "chart.symbol.roundRect",
-      "chart.symbol.triangle",
-      "chart.symbol.diamond",
-      "chart.symbol.pin",
-      "chart.symbol.arrow",
+      { value: "circle", labelKey: "chart.symbol.circle" },
+      { value: "rect", labelKey: "chart.symbol.rect" },
+      { value: "roundRect", labelKey: "chart.symbol.roundRect" },
+      { value: "triangle", labelKey: "chart.symbol.triangle" },
+      { value: "diamond", labelKey: "chart.symbol.diamond" },
+      { value: "pin", labelKey: "chart.symbol.pin" },
+      { value: "arrow", labelKey: "chart.symbol.arrow" },
     ]),
     number("symbolSize", translate("chart.field.symbolSize"), 18, {
       min: 4,

@@ -171,11 +171,13 @@ export function parseScatterPoints(input: unknown): ScatterPoint[] {
 export interface NamedValue {
   name: string;
   value: number;
+  color?: string;
 }
 
 /**
  * 解析名称-数值数据。
- * 文本：每行 `名称|数值` 或 `名称,数值`；JSON：`[{ name, value }]` / `[[name, value]]` / `{ name: value }`。
+ * 文本：每行 `名称|数值[|颜色]` 或 `名称,数值[,颜色]`；
+ * JSON：`[{ name, value, color? }]` / `[[name, value, color?]]` / `{ name: value }`。
  */
 export function parseNamedValues(input: unknown): NamedValue[] {
   const collect = (raw: unknown, out: NamedValue[]) => {
@@ -184,14 +186,20 @@ export function parseNamedValues(input: unknown): NamedValue[] {
         if (Array.isArray(entry)) {
           const name = entry[0] == null ? "" : String(entry[0]).trim();
           const value = toFiniteNumber(entry[1], Number.NaN);
-          if (name && Number.isFinite(value)) out.push({ name, value });
+          const color = entry[2] == null ? "" : String(entry[2]).trim();
+          if (name && Number.isFinite(value)) {
+            out.push({ name, value, ...(color ? { color } : {}) });
+          }
           return;
         }
         if (entry && typeof entry === "object") {
           const source = entry as Record<string, unknown>;
           const name = source.name == null ? "" : String(source.name).trim();
           const value = toFiniteNumber(source.value, Number.NaN);
-          if (name && Number.isFinite(value)) out.push({ name, value });
+          const color = source.color == null ? "" : String(source.color).trim();
+          if (name && Number.isFinite(value)) {
+            out.push({ name, value, ...(color ? { color } : {}) });
+          }
         }
       });
       return;
@@ -225,7 +233,10 @@ export function parseNamedValues(input: unknown): NamedValue[] {
       const parts = splitColumns(line);
       const name = parts[0] ?? "";
       const value = toFiniteNumber(parts[1], Number.NaN);
-      if (name && Number.isFinite(value)) items.push({ name, value });
+      const color = (parts[2] ?? "").trim();
+      if (name && Number.isFinite(value)) {
+        items.push({ name, value, ...(color ? { color } : {}) });
+      }
     });
     return items;
   }
@@ -564,4 +575,78 @@ export function parseThemeRiver(
     });
   });
   return { times, categories: names, data };
+}
+
+export interface SeriesRowDataset {
+  xLabels: string[];
+  series: { name: string; values: (number | null)[] }[];
+}
+
+/**
+ * 解析多系列时序数据（折线图）。
+ * `categoriesInput`：系列名称（`|` / 逗号 / 换行分隔）；
+ * `rowsInput`：每行 `时间|值1|值2…`，值的顺序对应系列。
+ */
+export function parseSeriesRows(
+  categoriesInput: unknown,
+  rowsInput: unknown
+): SeriesRowDataset {
+  const categories = parseLabelList(categoriesInput);
+  const rows: { time: string; values: number[] }[] = [];
+
+  const collectRow = (timeRaw: unknown, numbers: unknown[]) => {
+    const time = timeRaw == null ? "" : String(timeRaw).trim();
+    if (!time) return;
+    const values = numbers.map((value) => toFiniteNumber(value, Number.NaN));
+    rows.push({ time, values });
+  };
+
+  if (typeof rowsInput === "string") {
+    const trimmed = rowsInput.trim();
+    if (trimmed) {
+      if (trimmed.startsWith("[")) {
+        try {
+          const parsed = JSON.parse(trimmed) as unknown;
+          if (Array.isArray(parsed)) {
+            parsed.forEach((entry) => {
+              if (Array.isArray(entry)) collectRow(entry[0], entry.slice(1));
+            });
+          }
+        } catch {
+          parseTextLines(trimmed).forEach((line) => {
+            const parts = splitColumns(line);
+            collectRow(parts[0], parts.slice(1));
+          });
+        }
+      } else {
+        parseTextLines(trimmed).forEach((line) => {
+          const parts = splitColumns(line);
+          collectRow(parts[0], parts.slice(1));
+        });
+      }
+    }
+  } else if (Array.isArray(rowsInput)) {
+    rowsInput.forEach((entry) => {
+      if (Array.isArray(entry)) collectRow(entry[0], entry.slice(1));
+    });
+  }
+
+  const maxColumns = rows.reduce(
+    (max, row) => Math.max(max, row.values.length),
+    categories.length
+  );
+  const names = Array.from(
+    { length: maxColumns },
+    (_, index) => categories[index] ?? `S${index + 1}`
+  );
+  return {
+    xLabels: rows.map((row) => row.time),
+    series: names.map((name, index) => ({
+      name,
+      values: rows.map((row) => {
+        const value = row.values[index];
+        return value !== undefined && Number.isFinite(value) ? value : null;
+      }),
+    })),
+  };
 }

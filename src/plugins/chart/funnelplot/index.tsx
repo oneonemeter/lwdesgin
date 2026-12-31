@@ -1,11 +1,8 @@
 import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
-import type { chanDataInterface, valuesInterface } from "/@/interface";
-import { saveLengendData } from "/@/utils/saveLengendData";
-import { select } from "/@/components/attrs/schema";
+import { select, textArea } from "/@/components/attrs/schema";
 import {
   chartLegendDisplayFields,
-  chartLegendField,
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
@@ -15,7 +12,7 @@ import { Funnelplot } from "./funnelplot";
 import funnelplotIcon from "./funnelplot.svg";
 
 /** Funnelplotchart：组态相关类 */
-class Funnelplotchart extends CommonComponentPlugin<valuesInterface> {
+class Funnelplotchart extends CommonComponentPlugin {
   id = "shape-funnelplot";
   name = translate("chart.funnelplot");
   group = translate("plugins.chart");
@@ -23,7 +20,7 @@ class Funnelplotchart extends CommonComponentPlugin<valuesInterface> {
   size = { width: 325, height: 280 };
   nodeAttrs = chartNodeAttrs;
   runtime = {
-    valuePath: ["lengendsData", "value"],
+    valuePath: ["items"],
     valueType: "any" as const,
   };
   fields = [
@@ -42,16 +39,16 @@ class Funnelplotchart extends CommonComponentPlugin<valuesInterface> {
       "chart.dataDisplay.percent",
     ]),
     chartUnitField(translate("chart.unit.count")),
-    chartLegendField({ type: "funnel", dataKey: "data" }),
+    textArea(
+      "items",
+      translate("chart.field.items"),
+      translate("chart.funnelplot.defaultItems"),
+      { description: translate("chart.field.itemsDesc") }
+    ),
   ];
 
-  render({ node, values }) {
-    saveLengendData(node.id, "lengendsData");
-    const config: chanDataInterface = {
-      values,
-      cellId: node.id,
-    };
-    return <Funnelplot changeData={config} />;
+  render({ values }) {
+    return <Funnelplot values={values as LooseObject} />;
   }
 }
 

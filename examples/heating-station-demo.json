@@ -385,57 +385,10 @@
                   "yAxisBound": false,
                   "imgChoice": false,
                   "timeChoice": false,
-                  "xAxisData": [
-                    "08:00",
-                    "10:00",
-                    "12:00",
-                    "14:00",
-                    "16:00",
-                    "18:00",
-                    "20:00",
-                    "22:00"
-                  ],
                   "areaIsShow": true,
                   "areaColor": "rgba(45, 212, 191, 0.22)",
-                  "lengendsData": {
-                    "value": [],
-                    "lengendList": [
-                      {
-                        "name": "负荷 (kW)",
-                        "type": "line",
-                        "color": "#2dd4bf",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "流量 (m³/h)",
-                        "type": "line",
-                        "color": "#fbbf24",
-                        "dataKey": "lengendsData"
-                      }
-                    ],
-                    "saveDataArr": [
-                      [
-                        412,
-                        438,
-                        456,
-                        470,
-                        448,
-                        492,
-                        510,
-                        468
-                      ],
-                      [
-                        26,
-                        29,
-                        31,
-                        33,
-                        30,
-                        35,
-                        38,
-                        32
-                      ]
-                    ]
-                  }
+                  "categories": "负荷 (kW)|流量 (m³/h)",
+                  "rows": "08:00|412|26\n10:00|438|29\n12:00|456|31\n14:00|470|33\n16:00|448|30\n18:00|492|35\n20:00|510|38\n22:00|468|32"
                 }
               }
             },
@@ -472,57 +425,10 @@
                   "yAxisBound": false,
                   "imgChoice": false,
                   "timeChoice": false,
-                  "xAxisData": [
-                    "08:00",
-                    "10:00",
-                    "12:00",
-                    "14:00",
-                    "16:00",
-                    "18:00",
-                    "20:00",
-                    "22:00"
-                  ],
                   "areaIsShow": false,
                   "areaColor": "transparent",
-                  "lengendsData": {
-                    "value": [],
-                    "lengendList": [
-                      {
-                        "name": "供水温度 (°C)",
-                        "type": "line",
-                        "color": "#f87171",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "回水温度 (°C)",
-                        "type": "line",
-                        "color": "#2dd4bf",
-                        "dataKey": "lengendsData"
-                      }
-                    ],
-                    "saveDataArr": [
-                      [
-                        78,
-                        80,
-                        81,
-                        82,
-                        84,
-                        85,
-                        83,
-                        82
-                      ],
-                      [
-                        66,
-                        67,
-                        68,
-                        69,
-                        70,
-                        71,
-                        69,
-                        68
-                      ]
-                    ]
-                  }
+                  "categories": "供水温度 (°C)|回水温度 (°C)",
+                  "rows": "08:00|78|66\n10:00|80|67\n12:00|81|68\n14:00|82|69\n16:00|84|70\n18:00|85|71\n20:00|83|69\n22:00|82|68"
                 }
               }
             },
@@ -567,48 +473,7 @@
                   "unit": "",
                   "showBackground": false,
                   "maxValue": 100,
-                  "lengendsData": {
-                    "value": [
-                      82,
-                      46,
-                      63,
-                      74,
-                      38
-                    ],
-                    "lengendList": [
-                      {
-                        "name": "供暖",
-                        "type": "bar",
-                        "color": "#2dd4bf",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "制冷",
-                        "type": "bar",
-                        "color": "#fbbf24",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "照明",
-                        "type": "bar",
-                        "color": "#4ade80",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "动力",
-                        "type": "bar",
-                        "color": "#f87171",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "其他",
-                        "type": "bar",
-                        "color": "#a78bfa",
-                        "dataKey": "lengendsData"
-                      }
-                    ],
-                    "saveDataArr": []
-                  }
+                  "items": "供暖|82|#2dd4bf\n制冷|46|#fbbf24\n照明|63|#4ade80\n动力|74|#f87171\n其他|38|#a78bfa"
                 }
               }
             },
@@ -651,41 +516,7 @@
                   "itemFontFamily": "form.textbox.font.default",
                   "itemFontSize": 12,
                   "itemColor": "#cbd5e1",
-                  "lengendsData": {
-                    "value": [
-                      34,
-                      26,
-                      22,
-                      18
-                    ],
-                    "lengendList": [
-                      {
-                        "name": "暖通",
-                        "type": "pie",
-                        "color": "#fbbf24",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "动力",
-                        "type": "pie",
-                        "color": "#4ade80",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "照明",
-                        "type": "pie",
-                        "color": "#f87171",
-                        "dataKey": "lengendsData"
-                      },
-                      {
-                        "name": "其他",
-                        "type": "pie",
-                        "color": "#a78bfa",
-                        "dataKey": "lengendsData"
-                      }
-                    ],
-                    "saveDataArr": []
-                  }
+                  "items": "暖通|34|#fbbf24\n动力|26|#4ade80\n照明|22|#f87171\n其他|18|#a78bfa"
                 }
               }
             },

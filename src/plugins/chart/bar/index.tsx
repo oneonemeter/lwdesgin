@@ -1,18 +1,16 @@
 import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
-import type { chanDataInterface, valuesInterface } from "/@/interface";
-import { saveLengendData } from "/@/utils/saveLengendData";
 import {
   color,
   number,
   select,
+  textArea,
   toggle,
   when,
 } from "/@/components/attrs/schema";
 import {
   chartLabelFields,
   chartDataItemStyleFields,
-  chartLegendField,
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
@@ -22,7 +20,7 @@ import { Bar } from "./bar";
 import barIcon from "./bar.svg";
 
 /** Barchart：组态相关类 */
-class Barchart extends CommonComponentPlugin<valuesInterface> {
+class Barchart extends CommonComponentPlugin {
   id = "shape-bar";
   name = translate("chart.bar");
   group = translate("plugins.chart");
@@ -30,7 +28,7 @@ class Barchart extends CommonComponentPlugin<valuesInterface> {
   size = { width: 410, height: 250 };
   nodeAttrs = chartNodeAttrs;
   runtime = {
-    valuePath: ["lengendsData", "saveDataArr"],
+    valuePath: ["items"],
     valueType: "any" as const,
   };
   fields = [
@@ -67,19 +65,19 @@ class Barchart extends CommonComponentPlugin<valuesInterface> {
     ...chartTooltipFields(),
     chartUnitField(),
     toggle("showBackground", translate("chart.field.showBackground"), true),
-    number("maxValue", translate("chart.field.maxValue"), 15, {
+    number("maxValue", translate("chart.field.maxValue"), 100, {
       max: 100000000000000000,
     }),
-    chartLegendField({ type: "bar", dataKey: "lengendsData" }),
+    textArea(
+      "items",
+      translate("chart.field.items"),
+      translate("chart.bar.defaultItems"),
+      { description: translate("chart.field.itemsDesc") }
+    ),
   ];
 
-  render({ node, values }) {
-    saveLengendData(node.id, "lengendsData");
-    const config: chanDataInterface = {
-      values,
-      cellId: node.id,
-    };
-    return <Bar changeData={config} />;
+  render({ values }) {
+    return <Bar values={values as LooseObject} />;
   }
 }
 

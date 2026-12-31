@@ -1,12 +1,9 @@
 import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
-import type { chanDataInterface, valuesInterface } from "/@/interface";
-import { saveLengendData } from "/@/utils/saveLengendData";
-import { number, select, toggle } from "/@/components/attrs/schema";
+import { number, select, textArea, toggle } from "/@/components/attrs/schema";
 import {
   chartLabelFields,
   chartLegendDisplayFields,
-  chartLegendField,
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
@@ -16,7 +13,7 @@ import { Pie } from "./pie";
 import pieIcon from "./pie.svg";
 
 /** Piechart：组态相关类 */
-class Piechart extends CommonComponentPlugin<valuesInterface> {
+class Piechart extends CommonComponentPlugin {
   id = "shape-pie";
   name = translate("chart.pie");
   group = translate("plugins.chart");
@@ -24,7 +21,7 @@ class Piechart extends CommonComponentPlugin<valuesInterface> {
   size = { width: 280, height: 250 };
   nodeAttrs = chartNodeAttrs;
   runtime = {
-    valuePath: ["lengendsData", "value"],
+    valuePath: ["items"],
     valueType: "any" as const,
   };
   fields = [
@@ -52,16 +49,16 @@ class Piechart extends CommonComponentPlugin<valuesInterface> {
     number("xPosition", translate("chart.pie.xPosition"), 50, { max: 100, min: 0 }),
     number("yPosition", translate("chart.pie.yPosition"), 50, { max: 100, min: 0 }),
     toggle("nandingerShow", translate("chart.pie.nightingale"), false),
-    chartLegendField({ type: "pie", dataKey: "lengendsData" }),
+    textArea(
+      "items",
+      translate("chart.field.items"),
+      translate("chart.pie.defaultItems"),
+      { description: translate("chart.field.itemsDesc") }
+    ),
   ];
 
-  render({ node, values }) {
-    saveLengendData(node.id, "lengendsData");
-    const config: chanDataInterface = {
-      values,
-      cellId: node.id,
-    };
-    return <Pie changeData={config} />;
+  render({ values }) {
+    return <Pie values={values as LooseObject} />;
   }
 }
 

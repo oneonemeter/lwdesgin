@@ -1,6 +1,6 @@
 # 图表组件说明
 
-`chart` 分组现共 14 种图表，全部基于 ECharts 渲染。新增的 8 种图表（散点图、象形柱图、主题河流图、热力图、矩形树图、旭日图、桑基图、K 线图）采用纯文本字段录入数据，并声明 `runtime = { valuePath: [<主数据字段>], valueType: "any" }`，可在运行态通过 `value` 目标绑定变量整体替换数据。
+`chart` 分组现共 14 种图表，全部基于 ECharts 渲染。所有图表均通过纯文本（或 JSON）字段录入数据并带有默认示例，声明 `runtime = { valuePath: [<主数据字段>], valueType: "any" }`，可在运行态通过 `value` 目标绑定变量整体替换数据；不再使用旧的图例编辑器与 `lengendsData` 数据结构。
 
 ## 按需加载与产物体积
 
@@ -8,7 +8,9 @@
 - 演示站点构建（`npm run build:playground`）：ECharts 独立为 `echartsRuntime-*.js`，约 820 kB（gzip 约 274 kB），主包 `index-*.js` 从 6.06 MB 降到 5.10 MB（gzip 1.40 MB）；只有在页面实际出现图表时才加载该分包。
 - 组件库构建（`npm run build`）：`vite.lib.config.ts` 将 `echarts` 及其子路径设为 external，`dist` 中只保留约 0.8 kB 的按需注册分包，使用方按依赖安装 ECharts 即可；`dist` 总计约 2.0 MB（`index.js` gzip 约 260 kB）。
 
-## 新增图表数据格式
+## 图表数据格式
+
+### 新增图表
 
 | 组件 | id | 主数据字段 | 默认格式 |
 | --- | --- | --- | --- |
@@ -20,5 +22,17 @@
 | 旭日图 | `shape-sunburst` | `data` | 与矩形树图共用层级格式 |
 | 桑基图 | `shape-sankey` | `links` | 每行 `源\|目标\|数值`，节点由连线自动推导 |
 | K 线图 | `shape-candlestick` | `data` | 每行 `日期,开盘,收盘,最低,最高`；默认红涨绿跌（`upColor` / `downColor` 可改） |
+
+### 经典图表
+
+以下图表同样使用文本字段录入数据，默认示例保存在语言包的 `chart.*.defaultItems` / `chart.line.default*` 键中；数据项第三列颜色、JSON 数组 / 对象写法均受支持。
+
+| 组件 | id | 主数据字段 | 格式 |
+| --- | --- | --- | --- |
+| 饼图 | `shape-pie` | `items` | 每行 `名称\|数值[\|颜色]`；也支持 JSON 数组或对象 |
+| 雷达图 | `shape-radar` | `items` | 每行 `指标\|数值[\|颜色]`；`maxValue` 为指标满量程（默认 100） |
+| 漏斗图 | `shape-funnelplot` | `items` | 每行 `阶段\|数值[\|颜色]`；漏斗量程自动取最大值 |
+| 柱状图 / 条形图 | `shape-bar` | `items` | 每行 `名称\|数值[\|颜色]`；`direction` 可切换横向 |
+| 折线图 | `shape-line` | `rows` | `categories` 为系列名（`\|` 分隔）；`rows` 每行 `时间\|值1\|值2…`，列顺序对应系列 |
 
 所有新增图表共用标题（`chartTitleFields`）、提示框（`chartTooltipFields`）、标签（`chartLabelFields`）与单位字段，标签可通过 `isShow` 单独关闭；数据解析位于 `src/plugins/chart/chartData.ts`，ECharts 选项生成位于 `src/plugins/chart/chartOptions.ts`，均有独立单测覆盖（`test/ChartWidgets.test.ts`）。

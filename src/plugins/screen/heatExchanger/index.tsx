@@ -4,6 +4,7 @@ import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { color, number, text, toggle } from "/@/components/attrs/schema";
 import {
   SCREEN_ACCENT,
+  SCREEN_FILL,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
   formatMetric,
@@ -53,7 +54,7 @@ function HeatExchangerView({ values }: HeatExchangerViewProps) {
           width="64"
           height="46"
           rx="8"
-          fill="rgba(47, 155, 255, 0.12)"
+          fill={SCREEN_FILL}
           stroke={accent}
           strokeWidth="3"
         />

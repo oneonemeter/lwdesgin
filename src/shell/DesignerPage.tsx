@@ -92,7 +92,7 @@ export function DesignerPage() {
         events: [],
         watchers: [],
         sources: [],
-        theme: "dark",
+        theme: "light",
         fit: "contain",
       },
     });

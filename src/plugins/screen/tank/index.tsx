@@ -4,7 +4,9 @@ import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { color, number, text, toggle } from "/@/components/attrs/schema";
 import {
   SCREEN_ACCENT,
+  SCREEN_FILL,
   SCREEN_TEXT,
+  SCREEN_TEXT_DIM,
   clampPercent,
   formatMetric,
 } from "../shared";
@@ -54,7 +56,7 @@ function TankView({ values }: TankViewProps) {
             width="60"
             height="100"
             rx="6"
-            fill="rgba(47, 155, 255, 0.06)"
+            fill={SCREEN_FILL}
             stroke={SCREEN_ACCENT}
             strokeWidth="3"
           />
@@ -69,8 +71,8 @@ function TankView({ values }: TankViewProps) {
               opacity="0.55"
             />
           ) : null}
-          <line x1="20" y1="104" x2="14" y2="104" stroke="#8fb3d9" strokeWidth="2" />
-          <line x1="20" y1="8" x2="14" y2="8" stroke="#8fb3d9" strokeWidth="2" />
+          <line x1="20" y1="104" x2="14" y2="104" stroke={SCREEN_TEXT_DIM} strokeWidth="2" />
+          <line x1="20" y1="8" x2="14" y2="8" stroke={SCREEN_TEXT_DIM} strokeWidth="2" />
         </svg>
         {showValue ? (
           <div

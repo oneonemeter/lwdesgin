@@ -152,7 +152,7 @@ class ScreenProgressBar extends CommonComponentPlugin {
               width: `${percent}%`,
               height: "100%",
               borderRadius: thickness,
-              background: `linear-gradient(90deg, ${barColor}88, ${barColor})`,
+              background: barColor,
               transition: "width 0.3s ease",
             }}
           />

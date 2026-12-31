@@ -310,7 +310,7 @@ export function normalizePageRuntime(input: unknown): PageRuntime {
       : [],
     theme: THEMES.includes(raw.theme as RuntimeThemeName)
       ? (raw.theme as RuntimeThemeName)
-      : "dark",
+      : "light",
     fit: FITS.includes(raw.fit as RuntimeFitMode)
       ? (raw.fit as RuntimeFitMode)
       : "contain",

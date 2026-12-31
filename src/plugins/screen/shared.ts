@@ -1,16 +1,19 @@
 import { translate } from "/@/utils/translate";
-/** 大屏组件共用工具与主题颜色变量（带深色回退值，设计态与运行时都可显示） */
+/** 大屏组件共用工具与主题颜色变量（中性回退值，设计态与运行时都可显示） */
 
-export const SCREEN_TEXT = "var(--lw-screen-text, #e6f1ff)";
-export const SCREEN_TEXT_DIM = "var(--lw-screen-text-dim, #8fb3d9)";
-export const SCREEN_ACCENT = "var(--lw-screen-accent, #2f9bff)";
-export const SCREEN_PANEL = "var(--lw-screen-panel, rgba(8, 24, 48, 0.78))";
+// 默认回退色与基础组件保持一致（深灰文字 + 中性描边，不使用蓝色），
+// 运行时由 Viewer 注入 --lw-screen-* 主题变量覆盖。
+export const SCREEN_TEXT = "var(--lw-screen-text, #333333)";
+export const SCREEN_TEXT_DIM = "var(--lw-screen-text-dim, #666666)";
+export const SCREEN_ACCENT = "var(--lw-screen-accent, #333333)";
+export const SCREEN_PANEL = "var(--lw-screen-panel, rgba(255, 255, 255, 0.9))";
 export const SCREEN_PANEL_BORDER =
-  "var(--lw-screen-panel-border, rgba(64, 150, 255, 0.35))";
-export const SCREEN_OK = "var(--lw-screen-ok, #22c55e)";
-export const SCREEN_WARN = "var(--lw-screen-warn, #ffb020)";
-export const SCREEN_DANGER = "var(--lw-screen-danger, #ff4d4f)";
-export const SCREEN_TRACK = "var(--lw-screen-track, rgba(255, 255, 255, 0.12))";
+  "var(--lw-screen-panel-border, rgba(0, 0, 0, 0.16))";
+export const SCREEN_FILL = "var(--lw-screen-fill, rgba(0, 0, 0, 0.06))";
+export const SCREEN_OK = "var(--lw-screen-ok, #16a34a)";
+export const SCREEN_WARN = "var(--lw-screen-warn, #d97706)";
+export const SCREEN_DANGER = "var(--lw-screen-danger, #dc2626)";
+export const SCREEN_TRACK = "var(--lw-screen-track, rgba(0, 0, 0, 0.1))";
 
 export type StatusTone = "ok" | "warn" | "danger" | "info" | "idle";
 

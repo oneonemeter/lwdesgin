@@ -167,7 +167,7 @@ describe("runtime normalize", () => {
       theme: "unknown",
       fit: "stretch",
     });
-    expect(page.theme).toBe("dark");
+    expect(page.theme).toBe("light");
     expect(page.fit).toBe("stretch");
     expect(page.variables).toHaveLength(2);
     expect(page.variables?.[0]).toMatchObject({
@@ -188,7 +188,7 @@ describe("runtime normalize", () => {
       events: [],
       watchers: [],
       sources: [],
-      theme: "dark",
+      theme: "light",
       fit: "contain",
     });
   });
@@ -748,12 +748,14 @@ describe("RuntimeStore 数据源与原生图形同步", () => {
     off();
   });
 
-  it("theme 变量按主题输出 CSS 变量", () => {
+  it("theme 变量按主题输出 CSS 变量，默认浅色且不使用蓝色", () => {
     const dark = runtimeThemeVars("dark");
-    expect(dark["--lw-screen-accent"]).toBe("#2f9bff");
-    expect(runtimeThemeVars("light")["--lw-screen-accent"]).toBe("#1677ff");
+    expect(dark["--lw-screen-accent"]).toBe("#e5e5e5");
+    expect(dark["--lw-screen-fill"]).toBeTruthy();
+    expect(runtimeThemeVars("light")["--lw-screen-accent"]).toBe("#333333");
     expect(runtimeThemeVars("industrial")["--lw-screen-accent"]).toBe("#00c8aa");
-    expect(runtimeThemeVars("unknown")).toEqual(dark);
+    expect(runtimeThemeVars("unknown")).toEqual(runtimeThemeVars("light"));
+    expect(runtimeThemeVars()).toEqual(runtimeThemeVars("light"));
   });
 });
 

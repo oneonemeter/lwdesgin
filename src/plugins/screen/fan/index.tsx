@@ -5,6 +5,7 @@ import { color, text, toggle } from "/@/components/attrs/schema";
 import { isRuntimeMode } from "/@/utils/runtimeMode";
 import {
   SCREEN_ACCENT,
+  SCREEN_FILL,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
 } from "../shared";
@@ -45,7 +46,7 @@ function FanView({ node, values }: FanViewProps) {
         style={{ flex: 1, minHeight: 0, width: "100%" }}
         preserveAspectRatio="xMidYMid meet"
       >
-        <circle cx="50" cy="50" r="43" fill="rgba(47, 155, 255, 0.08)" stroke={accent} strokeWidth="3" />
+        <circle cx="50" cy="50" r="43" fill={SCREEN_FILL} stroke={accent} strokeWidth="3" />
         <g>
           {[0, 90, 180, 270].map((angle) => (
             <path

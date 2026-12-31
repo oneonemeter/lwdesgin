@@ -6,46 +6,50 @@ interface RuntimeThemeTokens {
   text: string;
   textDim: string;
   accent: string;
+  fill: string;
   ok: string;
   warn: string;
   danger: string;
   track: string;
 }
 
-/** 大屏运行时主题 token：深色（默认）、浅色、工业风 */
+/** 大屏运行时主题 token：浅色（默认）、深色、工业风 */
 export const RUNTIME_THEME_TOKENS: Record<RuntimeThemeName, RuntimeThemeTokens> = {
   dark: {
-    panel: "rgba(8, 24, 48, 0.78)",
-    panelBorder: "rgba(64, 150, 255, 0.35)",
-    text: "#e6f1ff",
-    textDim: "#8fb3d9",
-    accent: "#2f9bff",
+    panel: "rgba(22, 22, 24, 0.82)",
+    panelBorder: "rgba(255, 255, 255, 0.22)",
+    text: "#f2f2f2",
+    textDim: "#b5b5b5",
+    accent: "#e5e5e5",
+    fill: "rgba(255, 255, 255, 0.08)",
     ok: "#22c55e",
-    warn: "#ffb020",
-    danger: "#ff4d4f",
-    track: "rgba(255, 255, 255, 0.12)",
+    warn: "#fbbf24",
+    danger: "#f87171",
+    track: "rgba(255, 255, 255, 0.14)",
   },
   light: {
-    panel: "rgba(255, 255, 255, 0.92)",
-    panelBorder: "rgba(21, 94, 239, 0.25)",
-    text: "#1f2d3d",
-    textDim: "#5c6b7a",
-    accent: "#1677ff",
+    panel: "rgba(255, 255, 255, 0.94)",
+    panelBorder: "rgba(0, 0, 0, 0.16)",
+    text: "#333333",
+    textDim: "#666666",
+    accent: "#333333",
+    fill: "rgba(0, 0, 0, 0.05)",
     ok: "#16a34a",
     warn: "#d97706",
     danger: "#dc2626",
-    track: "rgba(0, 0, 0, 0.08)",
+    track: "rgba(0, 0, 0, 0.1)",
   },
   industrial: {
-    panel: "rgba(14, 34, 34, 0.82)",
+    panel: "rgba(16, 34, 32, 0.82)",
     panelBorder: "rgba(0, 200, 170, 0.4)",
     text: "#e8fffb",
     textDim: "#9bd8cf",
     accent: "#00c8aa",
+    fill: "rgba(0, 200, 170, 0.12)",
     ok: "#2dd4bf",
     warn: "#fbbf24",
     danger: "#f87171",
-    track: "rgba(255, 255, 255, 0.1)",
+    track: "rgba(255, 255, 255, 0.12)",
   },
 };
 
@@ -53,7 +57,7 @@ export const RUNTIME_THEME_TOKENS: Record<RuntimeThemeName, RuntimeThemeTokens> 
 export function runtimeThemeVars(theme?: string): Record<string, string> {
   const key = (theme && theme in RUNTIME_THEME_TOKENS
     ? theme
-    : "dark") as RuntimeThemeName;
+    : "light") as RuntimeThemeName;
   const tokens = RUNTIME_THEME_TOKENS[key];
   return {
     "--lw-screen-panel": tokens.panel,
@@ -61,6 +65,7 @@ export function runtimeThemeVars(theme?: string): Record<string, string> {
     "--lw-screen-text": tokens.text,
     "--lw-screen-text-dim": tokens.textDim,
     "--lw-screen-accent": tokens.accent,
+    "--lw-screen-fill": tokens.fill,
     "--lw-screen-ok": tokens.ok,
     "--lw-screen-warn": tokens.warn,
     "--lw-screen-danger": tokens.danger,

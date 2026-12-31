@@ -5,6 +5,7 @@ import { color, number, text, textArea, toggle } from "/@/components/attrs/schem
 import { isRuntimeMode } from "/@/utils/runtimeMode";
 import {
   SCREEN_ACCENT,
+  SCREEN_FILL,
   SCREEN_PANEL_BORDER,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
@@ -56,7 +57,7 @@ function ScrollTableView({ node, values }: ScrollTableViewProps) {
         color: textColor,
         background:
           values.stripe !== false && rowIndex % 2 === 1
-            ? "rgba(127, 170, 255, 0.06)"
+            ? SCREEN_FILL
             : "transparent",
         borderBottom: `1px solid ${SCREEN_PANEL_BORDER}`,
       }}
@@ -121,7 +122,7 @@ function ScrollTableView({ node, values }: ScrollTableViewProps) {
             fontWeight: 600,
             color: headerColor,
             borderBottom: `1px solid ${SCREEN_PANEL_BORDER}`,
-            background: "rgba(47, 155, 255, 0.08)",
+            background: SCREEN_FILL,
           }}
         >
           {Array.from({ length: columnCount }).map((_, index) => (

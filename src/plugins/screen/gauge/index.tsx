@@ -6,6 +6,7 @@ import {
   SCREEN_ACCENT,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
+  SCREEN_TRACK,
   clamp,
   formatMetric,
   toNumber,
@@ -75,7 +76,7 @@ function GaugeView({ values }: GaugeViewProps) {
           style={{ width: "100%", height: "100%", display: "block" }}
           preserveAspectRatio="xMidYMid meet"
         >
-          <path d={baseArc} fill="none" stroke="rgba(255, 255, 255, 0.14)" strokeWidth="6" strokeLinecap="round" />
+          <path d={baseArc} fill="none" stroke={SCREEN_TRACK} strokeWidth="6" strokeLinecap="round" />
           {valueArc ? (
             <path d={valueArc} fill="none" stroke={accent} strokeWidth="6" strokeLinecap="round" />
           ) : null}

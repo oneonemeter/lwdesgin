@@ -83,7 +83,7 @@ class ScreenTitleBar extends CommonComponentPlugin {
                 width: 4,
                 height: fontSize,
                 borderRadius: 2,
-                background: `linear-gradient(180deg, ${accent}, ${accent}55)`,
+                background: `linear-gradient(180deg, ${accent}, transparent)`,
                 flexShrink: 0,
               }}
             />

@@ -72,7 +72,7 @@ class ScreenPipe extends CommonComponentPlugin {
             stroke="#ffffff"
             strokeWidth={thickness}
             strokeLinecap="round"
-            opacity={0.55}
+            opacity={0.6}
             strokeDasharray={`${dash} ${gap}`}
           >
             <animate

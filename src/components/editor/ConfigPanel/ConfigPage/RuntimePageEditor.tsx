@@ -42,7 +42,7 @@ function emptyRuntime(): PageRuntime {
     events: [],
     watchers: [],
     sources: [],
-    theme: "dark",
+    theme: "light",
     fit: "contain",
   };
 }
@@ -198,7 +198,7 @@ export function RuntimePageEditor({ pageIndex }: RuntimePageEditorProps) {
         display: "flex",
         flexDirection: "column",
         gap: 8,
-        padding: "0 2px",
+        padding: "8px 12px 16px",
       }}
     >
       <div style={{ color: "#888", fontSize: 12, lineHeight: 1.5 }}>
@@ -493,7 +493,7 @@ export function RuntimePageEditor({ pageIndex }: RuntimePageEditorProps) {
         <Select
           size="small"
           style={{ width: 104 }}
-          value={runtime.theme ?? "dark"}
+          value={runtime.theme ?? "light"}
           options={THEMES.map((theme) => ({
             value: theme,
             label: translate(`runtime.theme.${theme}`),

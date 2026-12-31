@@ -3,6 +3,7 @@ import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { color, number, text, toggle } from "/@/components/attrs/schema";
 import {
   SCREEN_ACCENT,
+  SCREEN_FILL,
   SCREEN_PANEL_BORDER,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
@@ -53,8 +54,7 @@ class ScreenPanelCard extends CommonComponentPlugin {
           borderRadius: 8,
           border: values.border !== false ? `1px solid ${SCREEN_PANEL_BORDER}` : "none",
           overflow: "hidden",
-          background:
-            "linear-gradient(180deg, rgba(47, 155, 255, 0.08), rgba(47, 155, 255, 0) 40%)",
+          background: `linear-gradient(180deg, ${SCREEN_FILL}, transparent 40%)`,
         }}
       >
         {values.showHeader !== false ? (

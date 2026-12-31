@@ -71,7 +71,7 @@ export function RuntimeNodeEditor({ id }: { id: string }) {
       style={{
         width: "100%",
         boxSizing: "border-box",
-        padding: "0 2px",
+        padding: "8px 12px 16px",
         display: "flex",
         flexDirection: "column",
         gap: 8,

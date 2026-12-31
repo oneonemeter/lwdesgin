@@ -16,6 +16,11 @@ import { useLocale } from "/@/locale/useLocale";
 import { CLOUDCOMPONENT_GROUPCHILD } from "/@/common/constants";
 import { Transform } from "@antv/x6";
 import { Scroller } from "@antv/x6";
+import {
+    drawDesignerBackground,
+    resolveDesignerBackground,
+} from "../../graph/designerTheme";
+import { useDesignerTheme } from "../../graph/useDesignerTheme";
 
 const { Option } = Select;
 interface IndexProps {
@@ -24,6 +29,7 @@ interface IndexProps {
 
 const PageAttr = memo((props: IndexProps) => {
     useLocale();
+    useDesignerTheme();
     const [grid, setGrid] = useState<GridOptions>({
         visible: true,
         size: 10,
@@ -180,8 +186,8 @@ const PageAttr = memo((props: IndexProps) => {
                 EditorGraph.appConfig.pages[pageIndex]?.options?.grid
             );
         }
-        //第一次载入后这里加载背景
-        refGraph.current.drawBackground(backgroundOption);
+        //第一次载入后这里加载背景（按当前皮肤解析底色，暗色下不会变白）
+        drawDesignerBackground(refGraph.current, backgroundOption);
         setBg(backgroundOption);
         setResolutionType(EditorGraph.appConfig.resolution.type);
         setScale(EditorGraph.appConfig.pages[pageIndex]?.scale);
@@ -232,7 +238,9 @@ const PageAttr = memo((props: IndexProps) => {
             ].options.scroller.background = { ...bg };
         }
 
-        refGraph.current?.drawBackground(bg);
+        if (refGraph.current) {
+            drawDesignerBackground(refGraph.current, bg);
+        }
         setBg({ ...bg });
     };
 
@@ -275,7 +283,7 @@ const PageAttr = memo((props: IndexProps) => {
             width: size.width,
             height: size.height,
         };
-        refGraph.current!.drawBackground(bg);
+        drawDesignerBackground(refGraph.current!, bg);
         refGraph.current!.resize(size.width, size.height);
         // console.log(size.width/beforeWidth,size.height/beforeHeight)
         // console.log(size.width, size.height)
@@ -324,7 +332,9 @@ const PageAttr = memo((props: IndexProps) => {
                 <Col span={8}>{intl.get("general.background.color")}</Col>
                 <Col span={12}>
                     <DebouncedColor
-                        value={bg?.color || "#fff"}
+                        value={
+                            resolveDesignerBackground(bg).color || "#fff"
+                        }
                         style={{ width: "100%" }}
                         onChange={(val) => {
                             bg.color = val;

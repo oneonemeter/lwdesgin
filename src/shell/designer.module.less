@@ -25,6 +25,20 @@
   --lw-accent-bg: rgba(64, 150, 255, 0.16);
   --lw-accent-border: rgba(64, 150, 255, 0.5);
   --lw-result-bg: #2a2f3a;
+
+  /* 设计画布暗色皮肤下，大屏组件使用的主题变量与运行时深色主题保持一致，
+     避免富文本、标题栏、面板等组件在深色画布上仍是深色文字 */
+  --lw-screen-bg: #0b1220;
+  --lw-screen-panel: rgba(22, 22, 24, 0.82);
+  --lw-screen-panel-border: rgba(255, 255, 255, 0.22);
+  --lw-screen-text: #f2f2f2;
+  --lw-screen-text-dim: #b5b5b5;
+  --lw-screen-accent: #e5e5e5;
+  --lw-screen-fill: rgba(255, 255, 255, 0.08);
+  --lw-screen-ok: #22c55e;
+  --lw-screen-warn: #fbbf24;
+  --lw-screen-danger: #f87171;
+  --lw-screen-track: rgba(255, 255, 255, 0.14);
 }
 
 .page {
@@ -232,6 +246,34 @@
   }
   :global(#stencil svg text) {
     fill: #cbd5e1;
+  }
+  /* 组件库分组折叠图标为黑色 SVG，暗色下反色为浅色并提高不透明度 */
+  :global(.x6-widget-stencil.collapsable > .x6-widget-stencil-title::before),
+  :global(.x6-widget-stencil-group.collapsable > .x6-widget-stencil-group-title::before) {
+    filter: invert(1);
+    opacity: 0.75;
+  }
+  :global(.x6-widget-stencil.collapsable > .x6-widget-stencil-title:hover::before),
+  :global(.x6-widget-stencil-group.collapsable > .x6-widget-stencil-group-title:hover::before) {
+    opacity: 0.95;
+  }
+  /* 基础图元、文本框等默认使用黑色描边/文字且无背景，
+     暗色画布下反色显示保证可见；仅作用于设计态，不影响保存数据与预览效果 */
+  :global(#container .x6-node[data-shape="rect"]),
+  :global(#container .x6-node[data-shape="circle"]),
+  :global(#container .x6-node[data-shape="ellipse"]),
+  :global(#container .x6-node[data-shape="polygon"]),
+  :global(#container .x6-node[data-shape="path"]),
+  :global(#container .x6-node[data-shape="shape-textbox"]),
+  :global(#container .x6-node[data-shape="shape-editNumInput"]),
+  /* 图表默认黑/蓝文字与坐标轴在深色画布上偏暗，反色 + 色相旋转后保留原有色相并提亮文字 */
+  :global(#container .x6-node[data-shape="shape-line"]),
+  :global(#container .x6-node[data-shape="shape-bar"]),
+  :global(#container .x6-node[data-shape="shape-pie"]),
+  :global(#container .x6-node[data-shape="shape-radar"]),
+  :global(#container .x6-node[data-shape="shape-funnelplot"]),
+  :global(#container .x6-node[data-shape="shape-dashboard"]) {
+    filter: invert(1) hue-rotate(180deg);
   }
   :global(.x6-toolbar) {
     background: transparent;

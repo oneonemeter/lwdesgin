@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Button,
   ConfigProvider,
@@ -28,6 +28,12 @@ import { useDesignerHost } from "/@/host/DesignerHost";
 import StencilEx, { reloadBuiltinPlugins } from "/@/plugins/index";
 import { Canvas3DStage } from "/@/components/canvas3d/Canvas3DStage";
 import { Operate } from "/@/components/editor/graph/operate";
+import {
+  DESIGNER_DARK_BG,
+  drawDesignerBackground,
+  setDesignerTheme,
+} from "/@/components/editor/graph/designerTheme";
+import type { BackgroundOptions } from "@antv/x6/lib/registry/background";
 import {
   Command,
   GraphCellEvent,
@@ -167,19 +173,28 @@ export function DesignerPage(props: DesignerPageProps = {}) {
   const closePreview = () => setPreviewConfig(null);
 
   /** 同步界面皮肤：html 标记 + 设计画布背景与网格 */
-  const applyThemeToCanvas = (mode: "light" | "dark") => {
-    document.documentElement.dataset.lwTheme = mode;
-    document.body.style.background = mode === "dark" ? "#141414" : "";
+  const applyThemeToCanvas = useCallback((mode: "light" | "dark") => {
+    setDesignerTheme(mode);
+    document.body.style.background = mode === "dark" ? DESIGNER_DARK_BG : "";
     const graph = EditorGraph.graph;
     if (!graph) return;
-    graph.drawBackground({ color: mode === "dark" ? "#141414" : "#f0f0f0" });
+    const background =
+      (EditorGraph.appConfig?.pages?.[pageIndex]?.options?.scroller
+        ?.background as BackgroundOptions) || {};
+    drawDesignerBackground(graph, {
+      ...background,
+      size: {
+        width: EditorGraph.appConfig.resolution.width,
+        height: EditorGraph.appConfig.resolution.height,
+      },
+    });
     (graph as unknown as { drawGrid?: () => void }).drawGrid?.();
-  };
+  }, [pageIndex]);
 
   useEffect(() => {
     if (!ready) return;
     applyThemeToCanvas(themeMode);
-  }, [ready, themeMode]);
+  }, [ready, themeMode, applyThemeToCanvas]);
 
   const toggleTheme = () => {
     const next = themeMode === "dark" ? "light" : "dark";

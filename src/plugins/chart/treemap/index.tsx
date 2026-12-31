@@ -2,6 +2,7 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { textArea } from "/@/components/attrs/schema";
 import {
+  chartDataItemStyleFields,
   chartLabelFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -23,7 +24,8 @@ class TreemapChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.treemap")),
     ...chartTooltipFields(),
-    ...chartLabelFields({ colorDefault: "#ffffff" }),
+    ...chartDataItemStyleFields({ fontColorDefault: "#ffffff" }),
+    ...chartLabelFields({ showColor: false }),
     chartUnitField(),
     textArea(
       "data",

@@ -323,7 +323,8 @@ describe("新增图表 ECharts 选项生成", () => {
       yLabels: "y",
       showVisualMap: false,
     }) as LooseObject;
-    expect(hidden.visualMap).toBeUndefined();
+    // 热力图必须保留 visualMap 组件，关闭显示时只隐藏图例条
+    expect(hidden.visualMap).toMatchObject({ show: false });
   });
 
   it("矩形树图与旭日图共享层级数据并各自成类型", () => {
@@ -376,11 +377,9 @@ describe("新增图表 ECharts 选项生成", () => {
       "xAxisShow",
       "xAxisColor",
       "xAxisFontColor",
-      "xAxisBound",
       "yAxisShow",
       "yAxisColor",
       "yAxisFontColor",
-      "yAxisBound",
       "itemFontColor",
       "itemFontSize",
       "itemFontFamily",
@@ -402,6 +401,116 @@ describe("新增图表 ECharts 选项生成", () => {
         .getResolvedFields()
         .map((field) => field.key)
     ).toContain("itemColor");
+    // 热力图依赖分类轴留白定位色块，不提供关闭留白的开关
+    expect(
+      new HeatmapChartPlugin()
+        .getResolvedFields()
+        .map((field) => field.key)
+    ).not.toContain("xAxisBound");
+    expect(
+      new HeatmapChartPlugin()
+        .getResolvedFields()
+        .map((field) => field.key)
+    ).not.toContain("yAxisBound");
+  });
+
+  it("主题河流、矩形树、旭日、桑基提供数据项颜色与字体样式字段并生效", () => {
+    const plugins = [
+      new ThemeRiverChartPlugin(),
+      new TreemapChartPlugin(),
+      new SunburstChartPlugin(),
+      new SankeyChartPlugin(),
+    ];
+    plugins.forEach((plugin) => {
+      const keys = plugin.getResolvedFields().map((field) => field.key);
+      ["itemColor", "itemFontColor", "itemFontSize", "itemFontFamily"].forEach(
+        (key) => {
+          expect(keys, `${plugin.id}:${key}`).toContain(key);
+        }
+      );
+      expect(keys, plugin.id).not.toContain("labelColor");
+    });
+
+    const river = buildThemeRiverOption({
+      title: "河流",
+      categories: "A|B",
+      rows: "2024-01-01|3|4\n2024-01-02|5|6",
+      itemColor: "#aa0000",
+      itemFontColor: "#00aa00",
+      itemFontSize: 15,
+      lengendIsShow: true,
+      isShow: true,
+    }) as LooseObject;
+    expect((river.series as LooseObject[])[0].label).toMatchObject({
+      show: true,
+      color: "#00aa00",
+      fontSize: 15,
+    });
+    expect((river.legend as LooseObject).textStyle).toMatchObject({
+      color: "#00aa00",
+      fontSize: 15,
+    });
+
+    const treemap = buildTreemapOption({
+      title: "树图",
+      data: "供暖/一次网|260",
+      itemColor: "#bb0000",
+      itemFontColor: "#111111",
+      itemFontSize: 16,
+      isShow: true,
+    }) as LooseObject;
+    expect(treemap.color).toEqual(expect.arrayContaining(["#bb0000"]));
+    expect((treemap.series as LooseObject[])[0].label).toMatchObject({
+      show: true,
+      color: "#111111",
+      fontSize: 16,
+    });
+
+    const sunburst = buildSunburstOption({
+      title: "旭日",
+      data: "供暖/一次网|260",
+      itemColor: "#cc0000",
+      itemFontColor: "#222222",
+      itemFontSize: 14,
+      isShow: true,
+    }) as LooseObject;
+    expect(sunburst.color).toEqual(expect.arrayContaining(["#cc0000"]));
+    expect((sunburst.series as LooseObject[])[0].label).toMatchObject({
+      show: true,
+      color: "#222222",
+      fontSize: 14,
+    });
+
+    const sankey = buildSankeyOption({
+      title: "能流",
+      links: "A|B|10\nB|C|6",
+      itemColor: "#dd0000",
+      itemFontColor: "#333333",
+      itemFontSize: 13,
+      isShow: true,
+    }) as LooseObject;
+    expect(sankey.color).toEqual(expect.arrayContaining(["#dd0000"]));
+    expect((sankey.series as LooseObject[])[0].label).toMatchObject({
+      show: true,
+      color: "#333333",
+      fontSize: 13,
+    });
+  });
+
+  it("热力图关闭留白时仍强制分类轴 boundaryGap 为 true，避免图形空白", () => {
+    const option = buildHeatmapOption({
+      title: "热力",
+      xLabels: "A|B",
+      yLabels: "C|D",
+      matrix: "1,2\n3,4",
+      xAxisBound: false,
+      yAxisBound: false,
+      xAxisShow: false,
+      yAxisShow: false,
+    }) as LooseObject;
+    expect(option.xAxis).toMatchObject({ boundaryGap: true, show: false });
+    expect(option.yAxis).toMatchObject({ boundaryGap: true, show: false });
+    expect(((option.series as LooseObject[])[0].data as unknown[]).length).toBe(4);
   });
 
   it("坐标轴显示/颜色/文字颜色与数据项颜色、字体配置生效", () => {

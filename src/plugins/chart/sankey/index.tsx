@@ -2,6 +2,7 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { textArea } from "/@/components/attrs/schema";
 import {
+  chartDataItemStyleFields,
   chartLabelFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -22,7 +23,8 @@ class SankeyChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.sankey")),
     ...chartTooltipFields(),
-    ...chartLabelFields(),
+    ...chartDataItemStyleFields(),
+    ...chartLabelFields({ showColor: false }),
     textArea(
       "links",
       translate("chart.field.links"),

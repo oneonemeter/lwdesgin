@@ -216,6 +216,85 @@ describe("经典图表 ECharts 选项生成", () => {
     });
   });
 
+  it("雷达图提供字体颜色、字号、字体字段并作用于指标文字", () => {
+    const fieldKeys = new Radarchart()
+      .getResolvedFields()
+      .map((field) => field.key);
+    ["itemFontColor", "itemFontSize", "itemFontFamily", "areaColor"].forEach((key) => {
+      expect(fieldKeys).toContain(key);
+    });
+    expect(fieldKeys).not.toContain("labelColor");
+    const option = buildRadarOption({
+      title: "评估",
+      items: "供暖能力|86\n能效水平|72",
+      itemFontColor: "#ff0000",
+      itemFontSize: 18,
+      itemFontFamily: "form.textbox.font.simhei",
+      areaColor: "#386db3",
+    }) as LooseObject;
+    expect((option.radar as LooseObject).axisName).toMatchObject({
+      color: "#ff0000",
+      fontSize: 18,
+    });
+  });
+
+  it("饼图、漏斗图应用数据项颜色与字体样式", () => {
+    const pieKeys = new Piechart()
+      .getResolvedFields()
+      .map((field) => field.key);
+    ["itemColor", "itemFontColor", "itemFontSize", "itemFontFamily"].forEach((key) => {
+      expect(pieKeys).toContain(key);
+    });
+    expect(pieKeys).not.toContain("labelColor");
+
+    const pie = buildPieOption({
+      title: "能耗",
+      items: "供暖|34\n动力|26",
+      itemColor: "#aa0000",
+      itemFontColor: "#00aa00",
+      itemFontSize: 16,
+      isShow: true,
+      lengendIsShow: true,
+    }) as LooseObject;
+    const pieSeries = (pie.series as LooseObject[])[0];
+    expect(pieSeries.data).toEqual([
+      { name: "供暖", value: 34, itemStyle: { color: "#aa0000" } },
+      { name: "动力", value: 26, itemStyle: { color: "#57C181" } },
+    ]);
+    expect(pieSeries.label).toMatchObject({ color: "#00aa00", fontSize: 16 });
+    expect((pie.legend as LooseObject).textStyle).toMatchObject({
+      color: "#00aa00",
+      fontSize: 16,
+    });
+
+    const funnelKeys = new Funnelplotchart()
+      .getResolvedFields()
+      .map((field) => field.key);
+    ["itemColor", "itemFontColor", "itemFontSize", "itemFontFamily"].forEach((key) => {
+      expect(funnelKeys).toContain(key);
+    });
+    expect(funnelKeys).not.toContain("labelColor");
+
+    const funnel = buildFunnelOption({
+      title: "转化",
+      items: "访问|60\n下单|30",
+      itemColor: "#bb0000",
+      itemFontColor: "#00bb00",
+      itemFontSize: 15,
+      isShow: true,
+    }) as LooseObject;
+    const funnelSeries = (funnel.series as LooseObject[])[0];
+    expect(funnelSeries.data).toEqual([
+      { name: "访问", value: 60, itemStyle: { color: "#bb0000" } },
+      { name: "下单", value: 30, itemStyle: { color: "#57C181" } },
+    ]);
+    expect(funnelSeries.label).toMatchObject({
+      show: true,
+      color: "#00bb00",
+      fontSize: 15,
+    });
+  });
+
   it("柱状图区分数据项颜色与字体颜色，并应用字号与 X/Y 轴配置", () => {
     const option = buildBarOption({
       title: "分项",

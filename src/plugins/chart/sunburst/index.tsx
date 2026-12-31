@@ -2,6 +2,7 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { textArea } from "/@/components/attrs/schema";
 import {
+  chartDataItemStyleFields,
   chartLabelFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -23,7 +24,8 @@ class SunburstChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.sunburst")),
     ...chartTooltipFields(),
-    ...chartLabelFields({ colorDefault: "#ffffff" }),
+    ...chartDataItemStyleFields({ fontColorDefault: "#ffffff" }),
+    ...chartLabelFields({ showColor: false }),
     chartUnitField(),
     textArea(
       "data",

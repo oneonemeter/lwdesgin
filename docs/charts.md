@@ -42,6 +42,10 @@
 - **坐标轴**（`chartAxisFields`）：`xAxisShow` / `yAxisShow`（显示坐标轴）、`xAxisColor` / `yAxisColor`（轴线颜色）、`xAxisFontColor` / `yAxisFontColor`（轴文字颜色）、`xAxisBound` / `yAxisBound`（留白）。
 - **数据项**（`chartDataItemStyleFields`）：`itemColor`（数据项颜色，默认 `#386db3`；多系列时作用于首个系列，其余沿用色板）、`itemFontColor`（数据项字体颜色，控制数据标签、柱状图分类文字等）、`itemFontSize`（数据项字号，默认 12）、`itemFontFamily`（数据项字体）。
 
-热力图使用 `lowColor` / `highColor` 控制渐变色带，K 线图使用 `upColor` / `downColor` 控制涨跌颜色，这两类图表不提供 `itemColor`，但保留数据项字体颜色、字号与字体配置。
+热力图使用 `lowColor` / `highColor` 控制渐变色带，K 线图使用 `upColor` / `downColor` 控制涨跌颜色，这两类图表不提供 `itemColor`，但保留数据项字体颜色、字号与字体配置；雷达图由 `areaColor` 控制填充颜色，同样提供字体颜色、字号与字体配置。
+
+其余图表（饼图、漏斗图、主题河流图、矩形树图、旭日图、桑基图）也统一提供 `itemColor`（主色/首个系列颜色）、`itemFontColor`、`itemFontSize`、`itemFontFamily`，作用于数据标签、图例等文字；仪表盘使用原有的 `chartColor` / `chartSize`（数值）与 `scaleColor` / `scaleSize`（刻度）。
+
+> 热力图为直角坐标系分类轴图表，依赖轴留白来定位色块，因此不提供 `xAxisBound` / `yAxisBound` 开关，生成配置时始终使用 `boundaryGap: true`，避免关闭留白后图形空白。
 
 所有新增图表共用标题（`chartTitleFields`）、提示框（`chartTooltipFields`）、标签（`chartLabelFields`）与单位字段，标签可通过 `isShow` 单独关闭；数据解析位于 `src/plugins/chart/chartData.ts`，ECharts 选项生成位于 `src/plugins/chart/chartOptions.ts`，均有独立单测覆盖（`test/ChartWidgets.test.ts`）。

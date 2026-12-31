@@ -97,9 +97,7 @@ const Dashboard = (props: IProps) => {
                 detail: {
                     formatter: "{value}",
                     color: values.chartColor,
-                    textStyle:{
-                        fontSize:values.chartSize,
-                    }
+                    fontSize: values.chartSize ? values.chartSize : 23,
                 },
                 pointer: {
                     //指针样式

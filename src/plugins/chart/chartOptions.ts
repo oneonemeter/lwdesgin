@@ -121,6 +121,11 @@ function axisBoundaryGap(values: ChartValues, axis: "x" | "y") {
   return values[`${axis}AxisBound`] ?? true;
 }
 
+/** 数值轴不支持布尔型留白，用百分比区间表达开关，避免 ECharts 告警与留白失效。 */
+function valueBoundaryGap(enabled: unknown): [string, string] {
+  return enabled === false ? ["0%", "0%"] : ["8%", "8%"];
+}
+
 /** 坐标轴文字样式：轴文字颜色 + 数据项字体与字号。 */
 function axisTextStyle(
   values: ChartValues,
@@ -155,13 +160,14 @@ function axisLineOptions(
 function categoryAxis(
   values: ChartValues,
   data: string[],
-  axis: "x" | "y"
+  axis: "x" | "y",
+  forceBoundaryGap?: boolean
 ) {
   return {
     type: "category" as const,
     data,
     show: axisVisible(values, axis),
-    boundaryGap: axisBoundaryGap(values, axis),
+    boundaryGap: forceBoundaryGap ?? axisBoundaryGap(values, axis),
     axisLine: axisLineOptions(values, axis),
     axisTick: { show: false },
     axisLabel: axisTextStyle(values, axis),
@@ -175,7 +181,7 @@ function valueAxis(values: ChartValues, axis: "x" | "y", name?: string) {
     show: axisVisible(values, axis),
     ...(name ? { name } : {}),
     nameTextStyle: axisTextStyle(values, axis),
-    boundaryGap: axisBoundaryGap(values, axis),
+    boundaryGap: valueBoundaryGap(axisBoundaryGap(values, axis)),
     axisLine: axisLineOptions(values, axis),
     axisTick: { show: false },
     axisLabel: axisTextStyle(values, axis),
@@ -227,7 +233,7 @@ export function buildScatterOption(values: ChartValues) {
       nameLocation: "middle" as const,
       nameGap: 28,
       nameTextStyle: axisTextStyle(values, "x", AXIS_LABEL),
-      boundaryGap: axisBoundaryGap(values, "x"),
+      boundaryGap: valueBoundaryGap(axisBoundaryGap(values, "x")),
       scale: true,
       axisLine: axisLineOptions(values, "x"),
       axisTick: { show: false },
@@ -242,7 +248,7 @@ export function buildScatterOption(values: ChartValues) {
       nameGap: 34,
       nameRotate: 90,
       nameTextStyle: axisTextStyle(values, "y", AXIS_LABEL),
-      boundaryGap: axisBoundaryGap(values, "y"),
+      boundaryGap: valueBoundaryGap(axisBoundaryGap(values, "y")),
       scale: true,
       axisLine: axisLineOptions(values, "y"),
       axisTick: { show: false },
@@ -318,12 +324,12 @@ export function buildThemeRiverOption(values: ChartValues) {
   const showLegend = values.lengendIsShow !== false;
 
   return {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     legend: {
       show: showLegend,
       top: 0,
-      textStyle: { color: str(values.lengendColor, AXIS_LABEL) },
+      textStyle: itemTextStyle(values, str(values.lengendColor, AXIS_LABEL)),
     },
     tooltip: tooltipOf(values, "axis"),
     singleAxis: {
@@ -334,7 +340,7 @@ export function buildThemeRiverOption(values: ChartValues) {
       right: 24,
       axisTick: { show: false },
       axisLine: { lineStyle: { color: AXIS_LINE } },
-      axisLabel: { color: AXIS_LABEL, fontSize: 11 },
+      axisLabel: itemTextStyle(values, AXIS_LABEL),
       splitLine: { show: false },
     },
     series: [
@@ -344,8 +350,7 @@ export function buildThemeRiverOption(values: ChartValues) {
         data,
         label: {
           show: values.isShow !== false,
-          color: str(values.labelColor, "#333333"),
-          fontSize: 11,
+          ...itemTextStyle(values, str(values.labelColor, "#333333")),
         },
         itemStyle: { borderColor: "transparent" },
       },
@@ -385,20 +390,21 @@ export function buildHeatmapOption(values: ChartValues) {
       return `${xLabel} · ${yLabel}<br/>${item[2] ?? ""}${unit}`;
     }),
     grid: gridOption(values, { bottom: showVisualMap ? 56 : 24 }),
-    xAxis: categoryAxis(values, xLabels, "x"),
-    yAxis: categoryAxis(values, yLabels, "y"),
-    visualMap: showVisualMap
-      ? {
-          min: minValue,
-          max: maxValue,
-          calculable: false,
-          orient: "horizontal" as const,
-          left: "center" as const,
-          bottom: 6,
-          textStyle: { color: AXIS_LABEL, fontSize: 11 },
-          inRange: { color: [lowColor, highColor] },
-        }
-      : undefined,
+    // 直角坐标系热力图依赖分类轴留白定位色块，关闭留白会导致图形错位甚至空白
+    xAxis: categoryAxis(values, xLabels, "x", true),
+    yAxis: categoryAxis(values, yLabels, "y", true),
+    // ECharts 热力图必须挂载 visualMap 组件，关闭显示时保留组件并隐藏图例条
+    visualMap: {
+      show: showVisualMap,
+      min: minValue,
+      max: maxValue,
+      calculable: false,
+      orient: "horizontal" as const,
+      left: "center" as const,
+      bottom: 6,
+      textStyle: { color: AXIS_LABEL, fontSize: 11 },
+      inRange: { color: [lowColor, highColor] },
+    },
     series: [
       {
         type: "heatmap" as const,
@@ -429,7 +435,7 @@ export function buildTreemapOption(values: ChartValues) {
   const unit = str(values.unit, "");
 
   return {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: tooltipOf(values, "item", (params) => {
       return `${params.name ?? ""}<br/>${valueText(params.value)}${unit}`;
@@ -452,9 +458,8 @@ export function buildTreemapOption(values: ChartValues) {
         },
         label: {
           show: values.isShow !== false,
-          color: str(values.labelColor, "#ffffff"),
+          ...itemTextStyle(values, str(values.labelColor, "#ffffff")),
           backgroundColor: str(values.labelBackgroundColor, "transparent"),
-          fontSize: 12,
         },
       },
     ],
@@ -467,7 +472,7 @@ export function buildSunburstOption(values: ChartValues) {
   const unit = str(values.unit, "");
 
   return {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: tooltipOf(values, "item", (params) => {
       return `${params.name ?? ""}<br/>${valueText(params.value)}${unit}`;
@@ -483,8 +488,7 @@ export function buildSunburstOption(values: ChartValues) {
         emphasis: { focus: "ancestor" as const },
         label: {
           show: values.isShow !== false,
-          color: str(values.labelColor, "#ffffff"),
-          fontSize: 11,
+          ...itemTextStyle(values, str(values.labelColor, "#ffffff")),
           minAngle: 8,
         },
       },
@@ -497,7 +501,7 @@ export function buildSankeyOption(values: ChartValues) {
   const { nodes, links } = parseSankey(values.links);
   const showTitle = values.showTitle !== false;
   const base = {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: tooltipOf(values, "item"),
   };
@@ -522,9 +526,8 @@ export function buildSankeyOption(values: ChartValues) {
         links,
         label: {
           show: values.isShow !== false,
-          color: str(values.labelColor, "#333333"),
+          ...itemTextStyle(values, str(values.labelColor, "#333333")),
           backgroundColor: str(values.labelBackgroundColor, "transparent"),
-          fontSize: 12,
         },
         lineStyle: {
           color: "gradient" as const,
@@ -586,14 +589,15 @@ export function buildPieOption(values: ChartValues) {
   const tooltipPercent =
     str(values.showDataType, "chart.dataDisplay.data") === "chart.dataDisplay.percent";
   const labelShow = values.isShow !== false;
+  const primary = itemPrimary(values);
   const data = items.map((item, index) => ({
     name: item.name,
     value: item.value,
-    itemStyle: { color: item.color ?? chartColor(index) },
+    itemStyle: { color: item.color ?? chartColor(index, primary) },
   }));
 
   return {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: tooltipOf(values, "item", (params) =>
       tooltipPercent
@@ -604,7 +608,7 @@ export function buildPieOption(values: ChartValues) {
       show: values.lengendIsShow !== false,
       orient: "vertical" as const,
       left: Location(values.lengendDirection ?? "chart.position.right"),
-      textStyle: { color: str(values.lengendColor, "#333333") },
+      textStyle: itemTextStyle(values, str(values.lengendColor, "#333333")),
     },
     series: [
       {
@@ -615,7 +619,7 @@ export function buildPieOption(values: ChartValues) {
         ...(values.nandingerShow === true ? { roseType: "area" as const } : {}),
         label: {
           show: labelShow,
-          color: str(values.labelColor, "#333333"),
+          ...itemTextStyle(values, str(values.labelColor, "#333333")),
           backgroundColor: str(values.labelBackgroundColor, "transparent"),
           formatter: labelFormatter,
         },
@@ -659,7 +663,7 @@ export function buildRadarOption(values: ChartValues) {
     ...base,
     radar: {
       indicator: items.map((item) => ({ name: item.name, max: maxValue })),
-      axisName: { color: AXIS_LABEL, fontSize: 11 },
+      axisName: itemTextStyle(values, AXIS_LABEL),
       axisLine: { lineStyle: { color: SPLIT_LINE } },
       splitLine: { lineStyle: { color: SPLIT_LINE } },
       splitArea: { show: false },
@@ -685,14 +689,15 @@ export function buildFunnelOption(values: ChartValues) {
   const tooltipPercent =
     str(values.showDataType, "chart.dataDisplay.data") === "chart.dataDisplay.percent";
   const maxItemValue = items.reduce((max, item) => Math.max(max, item.value), 0);
+  const primary = itemPrimary(values);
   const data = items.map((item, index) => ({
     name: item.name,
     value: item.value,
-    itemStyle: { color: item.color ?? chartColor(index) },
+    itemStyle: { color: item.color ?? chartColor(index, primary) },
   }));
 
   return {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: tooltipOf(values, "item", (params) =>
       tooltipPercent
@@ -703,7 +708,7 @@ export function buildFunnelOption(values: ChartValues) {
       show: values.lengendIsShow === true,
       orient: "vertical" as const,
       left: "left" as const,
-      textStyle: { color: str(values.lengendColor, AXIS_LABEL) },
+      textStyle: itemTextStyle(values, str(values.lengendColor, AXIS_LABEL)),
     },
     series: [
       {
@@ -719,13 +724,18 @@ export function buildFunnelOption(values: ChartValues) {
         maxSize: "100%",
         sort: "descending" as const,
         gap: 2,
-        label: { show: true, position: "inside" as const },
+        label: {
+          show: values.isShow !== false,
+          position: "inside" as const,
+          ...itemTextStyle(values, "#ffffff"),
+          backgroundColor: str(values.labelBackgroundColor, "transparent"),
+        },
         labelLine: {
           length: 10,
           lineStyle: { width: 1, type: "solid" as const },
         },
         itemStyle: { borderColor: "#fff", borderWidth: 1 },
-        emphasis: { label: { fontSize: 20 } },
+        emphasis: { label: itemTextStyle(values, "#ffffff") },
         data,
       },
     ],
@@ -776,7 +786,7 @@ export function buildBarOption(values: ChartValues) {
     type: "value" as const,
     show: values[showKey] !== false,
     max,
-    boundaryGap: values[boundKey] ?? true,
+    boundaryGap: valueBoundaryGap(values[boundKey]),
     axisLine: { lineStyle: { color: str(values[colorKey], "black") } },
     axisTick: { show: false },
     axisLabel: { color: str(values[fontKey], "black"), fontFamily, fontSize },
@@ -908,7 +918,7 @@ export function buildLineOption(values: ChartValues) {
     yAxis: {
       type: "value" as const,
       show: axisVisible(values, "y"),
-      boundaryGap: axisBoundaryGap(values, "y"),
+      boundaryGap: valueBoundaryGap(axisBoundaryGap(values, "y")),
       axisLine: axisLineOptions(values, "y"),
       axisTick: { show: false },
       axisLabel: axisTextStyle(values, "y"),

@@ -497,11 +497,9 @@
                   "titleDirection": "chart.position.left",
                   "showTitle": false,
                   "lengendIsShow": true,
-                  "lengendColor": "#cbd5e1",
                   "lengendDirection": "chart.position.right",
                   "lengendDataType": "chart.dataDisplay.data",
                   "isShow": true,
-                  "labelColor": "#e2e8f0",
                   "labelLineColor": "#334155",
                   "labelBackgroundColor": "transparent",
                   "tooltipShow": true,
@@ -516,8 +514,9 @@
                   "nandingerShow": false,
                   "itemFontFamily": "form.textbox.font.default",
                   "itemFontSize": 12,
-                  "itemColor": "#cbd5e1",
-                  "items": "暖通|34|#fbbf24\n动力|26|#4ade80\n照明|22|#f87171\n其他|18|#a78bfa"
+                  "itemColor": "#386db3",
+                  "items": "暖通|34|#fbbf24\n动力|26|#4ade80\n照明|22|#f87171\n其他|18|#a78bfa",
+                  "itemFontColor": "#e2e8f0"
                 }
               }
             },

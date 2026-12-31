@@ -2,6 +2,7 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { number, select, textArea, toggle } from "/@/components/attrs/schema";
 import {
+  chartDataItemStyleFields,
   chartLabelFields,
   chartLegendDisplayFields,
   chartNodeAttrs,
@@ -37,7 +38,8 @@ class Piechart extends CommonComponentPlugin {
       "chart.dataDisplay.data",
       "chart.dataDisplay.percent",
     ]),
-    ...chartLabelFields({ showLineColor: true }),
+    ...chartDataItemStyleFields(),
+    ...chartLabelFields({ showLineColor: true, showColor: false }),
     ...chartTooltipFields(),
     select("showDataType", translate("chart.field.tooltipContent"), "chart.dataDisplay.data", [
       "chart.dataDisplay.data",

@@ -29,7 +29,7 @@ class HeatmapChartPlugin extends CommonComponentPlugin {
       (field) => field.key !== "labelColor"
     ),
     ...chartDataItemStyleFields({ showColor: false }),
-    ...chartAxisFields(),
+    ...chartAxisFields({ bound: false }),
     chartUnitField(),
     text(
       "xLabels",

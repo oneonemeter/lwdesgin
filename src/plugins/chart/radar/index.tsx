@@ -2,6 +2,7 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { color, number, textArea } from "/@/components/attrs/schema";
 import {
+  chartDataItemStyleFields,
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
@@ -24,6 +25,7 @@ class Radarchart extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.radar")),
     ...chartTooltipFields(),
+    ...chartDataItemStyleFields({ showColor: false }),
     number("maxValue", translate("common.input.max"), 100, { max: 1000000000000000 }),
     color("areaColor", translate("general.cell.body.fill"), "blue"),
     textArea(

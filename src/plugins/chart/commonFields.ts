@@ -240,24 +240,43 @@ export interface ChartLabelFieldsOptions {
   colorDefault?: string;
   showLineColor?: boolean;
   showDefault?: boolean;
+  /** 是否输出独立的标签颜色字段；由数据项字体颜色统一控制时为 false */
+  showColor?: boolean;
 }
 
 /** 图表标签公共字段。 */
 export function chartLabelFields(
   options: ChartLabelFieldsOptions = {}
 ): AttributeField[] {
-  return [
+  const fields: AttributeField[] = [
     toggle(
       "isShow",
       translate("chart.field.labelVisible"),
       options.showDefault ?? true
     ),
-    color("labelColor", translate("chart.field.labelColor"), options.colorDefault ?? "black"),
-    ...(options.showLineColor
-      ? [color("labelLineColor", translate("chart.field.labelLine"), "black")]
-      : []),
-    color("labelBackgroundColor", translate("chart.field.labelBackground"), "transparent"),
   ];
+  if (options.showColor !== false) {
+    fields.push(
+      color(
+        "labelColor",
+        translate("chart.field.labelColor"),
+        options.colorDefault ?? "black"
+      )
+    );
+  }
+  if (options.showLineColor) {
+    fields.push(
+      color("labelLineColor", translate("chart.field.labelLine"), "black")
+    );
+  }
+  fields.push(
+    color(
+      "labelBackgroundColor",
+      translate("chart.field.labelBackground"),
+      "transparent"
+    )
+  );
+  return fields;
 }
 
 /** 图表单位字段。 */

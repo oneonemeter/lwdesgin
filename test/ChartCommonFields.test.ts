@@ -163,5 +163,11 @@ describe("chart common fields", () => {
       "labelLineColor",
       "labelBackgroundColor",
     ]);
+    // 标签颜色由数据项字体颜色统一控制时，不再输出独立的 labelColor
+    expect(
+      chartLabelFields({ showLineColor: true, showColor: false }).map(
+        (field) => field.key
+      )
+    ).toEqual(["isShow", "labelLineColor", "labelBackgroundColor"]);
   });
 });

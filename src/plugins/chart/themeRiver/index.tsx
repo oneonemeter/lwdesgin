@@ -2,6 +2,7 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { text, textArea } from "/@/components/attrs/schema";
 import {
+  chartDataItemStyleFields,
   chartLabelFields,
   chartLegendDisplayFields,
   chartNodeAttrs,
@@ -23,8 +24,9 @@ class ThemeRiverChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.themeRiver")),
     ...chartTooltipFields(),
-    ...chartLegendDisplayFields(),
-    ...chartLabelFields(),
+    ...chartLegendDisplayFields({ showColor: false }),
+    ...chartLabelFields({ showColor: false }),
+    ...chartDataItemStyleFields(),
     text(
       "categories",
       translate("chart.field.categories"),

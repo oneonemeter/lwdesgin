@@ -2,6 +2,8 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { select, textArea } from "/@/components/attrs/schema";
 import {
+  chartDataItemStyleFields,
+  chartLabelFields,
   chartLegendDisplayFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -34,6 +36,8 @@ class Funnelplotchart extends CommonComponentPlugin {
       showColor: false,
     }),
     ...chartTooltipFields(),
+    ...chartDataItemStyleFields({ fontColorDefault: "#ffffff" }),
+    ...chartLabelFields({ showColor: false }),
     select("showDataType", translate("chart.field.labelContent"), "chart.dataDisplay.data", [
       "chart.dataDisplay.data",
       "chart.dataDisplay.percent",

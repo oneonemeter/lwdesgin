@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chartAxisFields,
   chartDataItemStyleFields,
   chartLabelFields,
   chartLegendField,
@@ -72,15 +73,65 @@ describe("chart common fields", () => {
     });
   });
 
-  it("生成统一的数据项字体、大小、颜色字段", () => {
-    expect(chartDataItemStyleFields().map((field) => field.key)).toEqual([
-      "itemFontFamily",
-      "itemFontSize",
+  it("生成统一的数据项颜色、字体颜色、大小与字体字段", () => {
+    const fields = chartDataItemStyleFields();
+    expect(fields.map((field) => field.key)).toEqual([
       "itemColor",
+      "itemFontColor",
+      "itemFontSize",
+      "itemFontFamily",
     ]);
+    expect(fields[0]).toMatchObject({
+      key: "itemColor",
+      type: "colorInput",
+      defaultValue: "#386db3",
+    });
+    expect(fields[1]).toMatchObject({
+      key: "itemFontColor",
+      type: "colorInput",
+      defaultValue: "black",
+    });
+    expect(fields[2]).toMatchObject({
+      key: "itemFontSize",
+      type: "numberInput",
+      defaultValue: 12,
+    });
     expect(
       chartDataItemStyleFields({ showColor: false }).map((field) => field.key)
-    ).toEqual(["itemFontFamily", "itemFontSize"]);
+    ).toEqual(["itemFontColor", "itemFontSize", "itemFontFamily"]);
+  });
+
+  it("生成 X / Y 坐标轴显示与样式字段", () => {
+    expect(chartAxisFields().map((field) => field.key)).toEqual([
+      "xAxisShow",
+      "xAxisColor",
+      "xAxisFontColor",
+      "xAxisBound",
+      "yAxisShow",
+      "yAxisColor",
+      "yAxisFontColor",
+      "yAxisBound",
+    ]);
+    expect(chartAxisFields().map((field) => field.defaultValue)).toEqual([
+      true,
+      "black",
+      "black",
+      true,
+      true,
+      "black",
+      "black",
+      true,
+    ]);
+    expect(chartAxisFields({ bound: false }).map((field) => field.key)).toEqual(
+      [
+        "xAxisShow",
+        "xAxisColor",
+        "xAxisFontColor",
+        "yAxisShow",
+        "yAxisColor",
+        "yAxisFontColor",
+      ]
+    );
   });
 
   it("生成统一的数据项字段，并允许图表自定义类型", () => {

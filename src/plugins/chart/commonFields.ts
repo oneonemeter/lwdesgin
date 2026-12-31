@@ -9,6 +9,7 @@ import {
 } from "/@/components/attrs/schema";
 import { translate } from "/@/utils/translate";
 import { Location } from "/@/plugins/commonPlugins/location";
+import { CHART_PALETTE } from "./chartData";
 
 /** 图表节点共用的透明背景。 */
 export const chartNodeAttrs = {
@@ -119,19 +120,33 @@ export const chartFontFamilyOptions = [
   "form.textbox.font.kaiti",
 ];
 
-/** 数据项文字样式：同时用于坐标轴数据项名称、数据标签和图例。 */
-export function chartDataItemStyleFields(options: {
-  fontFamilyDefault?: string;
-  fontSizeDefault?: number;
+export interface ChartDataItemStyleFieldsOptions {
   colorDefault?: string;
+  fontColorDefault?: string;
+  fontSizeDefault?: number;
+  fontFamilyDefault?: string;
   showColor?: boolean;
-} = {}): AttributeField[] {
-  const fields: AttributeField[] = [
-    select(
-      "itemFontFamily",
-      translate("chart.field.itemFontFamily"),
-      options.fontFamilyDefault ?? "form.textbox.font.default",
-      chartFontFamilyOptions
+}
+
+/** 数据项样式：数据项颜色、字体颜色、字号与字体。 */
+export function chartDataItemStyleFields(
+  options: ChartDataItemStyleFieldsOptions = {}
+): AttributeField[] {
+  const fields: AttributeField[] = [];
+  if (options.showColor !== false) {
+    fields.push(
+      color(
+        "itemColor",
+        translate("chart.field.itemColor"),
+        options.colorDefault ?? CHART_PALETTE[0]
+      )
+    );
+  }
+  fields.push(
+    color(
+      "itemFontColor",
+      translate("chart.field.itemFontColor"),
+      options.fontColorDefault ?? "black"
     ),
     number(
       "itemFontSize",
@@ -139,14 +154,48 @@ export function chartDataItemStyleFields(options: {
       options.fontSizeDefault ?? 12,
       { min: 6, max: 200 }
     ),
+    select(
+      "itemFontFamily",
+      translate("chart.field.itemFontFamily"),
+      options.fontFamilyDefault ?? "form.textbox.font.default",
+      chartFontFamilyOptions
+    )
+  );
+  return fields;
+}
+
+export interface ChartAxisFieldsOptions {
+  bound?: boolean;
+  showDefault?: boolean;
+  colorDefault?: string;
+  fontColorDefault?: string;
+}
+
+/** X / Y 坐标轴显示与文字样式字段，供带坐标轴的图表共用。 */
+export function chartAxisFields(
+  options: ChartAxisFieldsOptions = {}
+): AttributeField[] {
+  const showDefault = options.showDefault ?? true;
+  const colorDefault = options.colorDefault ?? "black";
+  const fontColorDefault = options.fontColorDefault ?? "black";
+  const fields: AttributeField[] = [
+    toggle("xAxisShow", translate("chart.field.xAxisShow"), showDefault),
+    color("xAxisColor", translate("chart.field.xAxisColor"), colorDefault),
+    color("xAxisFontColor", translate("chart.field.xAxisText"), fontColorDefault),
   ];
-  if (options.showColor !== false) {
+  if (options.bound !== false) {
     fields.push(
-      color(
-        "itemColor",
-        translate("chart.field.itemColor"),
-        options.colorDefault ?? "black"
-      )
+      toggle("xAxisBound", translate("chart.field.xAxisBound"), true)
+    );
+  }
+  fields.push(
+    toggle("yAxisShow", translate("chart.field.yAxisShow"), showDefault),
+    color("yAxisColor", translate("chart.field.yAxisColor"), colorDefault),
+    color("yAxisFontColor", translate("chart.field.yAxisText"), fontColorDefault)
+  );
+  if (options.bound !== false) {
+    fields.push(
+      toggle("yAxisBound", translate("chart.field.yAxisBound"), true)
     );
   }
   return fields;

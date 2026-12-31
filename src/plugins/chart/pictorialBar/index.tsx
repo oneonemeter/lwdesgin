@@ -1,12 +1,9 @@
 import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
+import { number, select, textArea } from "/@/components/attrs/schema";
 import {
-  color,
-  number,
-  select,
-  textArea,
-} from "/@/components/attrs/schema";
-import {
+  chartAxisFields,
+  chartDataItemStyleFields,
   chartLabelFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -28,14 +25,10 @@ class PictorialBarChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.pictorialBar")),
     ...chartTooltipFields(),
-    ...chartLabelFields(),
+    ...chartLabelFields().filter((field) => field.key !== "labelColor"),
+    ...chartDataItemStyleFields({ colorDefault: "#386db3" }),
+    ...chartAxisFields(),
     chartUnitField(),
-    textArea(
-      "items",
-      translate("chart.field.items"),
-      translate("chart.pictorialBar.defaultItems"),
-      { description: translate("chart.field.itemsDesc") }
-    ),
     select("symbol", translate("chart.field.symbol"), "circle", [
       { value: "circle", labelKey: "chart.symbol.circle" },
       { value: "rect", labelKey: "chart.symbol.rect" },
@@ -49,7 +42,12 @@ class PictorialBarChartPlugin extends CommonComponentPlugin {
       min: 4,
       max: 80,
     }),
-    color("itemColor", translate("chart.field.itemColor"), "#386db3"),
+    textArea(
+      "items",
+      translate("chart.field.items"),
+      translate("chart.pictorialBar.defaultItems"),
+      { description: translate("chart.field.itemsDesc") }
+    ),
   ];
 
   render({ values }) {

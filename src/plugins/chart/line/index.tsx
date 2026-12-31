@@ -7,6 +7,7 @@ import {
   toggle,
 } from "/@/components/attrs/schema";
 import {
+  chartAxisFields,
   chartDataItemStyleFields,
   chartLegendDisplayFields,
   chartNodeAttrs,
@@ -31,17 +32,9 @@ class Linechart extends CommonComponentPlugin {
     ...chartTitleFields(translate("chart.type.line"), {
       maxLength: 32,
     }),
-    ...chartLegendDisplayFields(),
-    // 数据项文字颜色由 lengendColor 单独控制，这里提供字体与字号
-    ...chartDataItemStyleFields({ showColor: false }),
-    toggle("xAxisShow", translate("chart.field.xAxisShow"), true),
-    color("xAxisColor", translate("chart.field.xAxisColor"), "black"),
-    color("xAxisFontColor", translate("chart.field.xAxisText"), "black"),
-    toggle("xAxisBound", translate("chart.field.xAxisBound"), true),
-    toggle("yAxisShow", translate("chart.field.yAxisShow"), true),
-    color("yAxisColor", translate("chart.field.yAxisColor"), "black"),
-    color("yAxisFontColor", translate("chart.field.yAxisText"), "black"),
-    toggle("yAxisBound", translate("chart.field.yAxisBound"), true),
+    ...chartLegendDisplayFields({ showColor: false }),
+    ...chartDataItemStyleFields(),
+    ...chartAxisFields(),
     toggle("areaIsShow", translate("chart.field.areaFill"), false),
     toggle("imgChoice", translate("chart.field.tools"), true),
     toggle("timeChoice", translate("chart.field.timeSelect"), false),

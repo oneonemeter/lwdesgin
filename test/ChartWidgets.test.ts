@@ -365,6 +365,172 @@ describe("新增图表 ECharts 选项生成", () => {
     expect(series.links).toHaveLength(2);
   });
 
+  it("带坐标轴的新图表都提供 X/Y 轴与数据项样式字段", () => {
+    const plugins = [
+      new ScatterChartPlugin(),
+      new PictorialBarChartPlugin(),
+      new HeatmapChartPlugin(),
+      new CandlestickChartPlugin(),
+    ];
+    const sharedKeys = [
+      "xAxisShow",
+      "xAxisColor",
+      "xAxisFontColor",
+      "xAxisBound",
+      "yAxisShow",
+      "yAxisColor",
+      "yAxisFontColor",
+      "yAxisBound",
+      "itemFontColor",
+      "itemFontSize",
+      "itemFontFamily",
+    ];
+    plugins.forEach((plugin) => {
+      const fieldKeys = plugin.getResolvedFields().map((field) => field.key);
+      sharedKeys.forEach((key) => {
+        expect(fieldKeys, `${plugin.id}:${key}`).toContain(key);
+      });
+      expect(fieldKeys, plugin.id).not.toContain("labelColor");
+    });
+    expect(
+      new ScatterChartPlugin()
+        .getResolvedFields()
+        .map((field) => field.key)
+    ).toContain("itemColor");
+    expect(
+      new PictorialBarChartPlugin()
+        .getResolvedFields()
+        .map((field) => field.key)
+    ).toContain("itemColor");
+  });
+
+  it("坐标轴显示/颜色/文字颜色与数据项颜色、字体配置生效", () => {
+    const scatter = buildScatterOption({
+      title: "散点",
+      points: "1,2,3,A\n4,5,6,B",
+      itemColor: "#aa0000",
+      itemFontColor: "#00bb00",
+      itemFontSize: 16,
+      xAxisShow: false,
+      xAxisColor: "#112233",
+      xAxisFontColor: "#445566",
+      yAxisShow: false,
+      yAxisColor: "#778899",
+      yAxisFontColor: "#aabbcc",
+      isShow: true,
+    }) as LooseObject;
+    expect(scatter.xAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#112233" } },
+      axisLabel: expect.objectContaining({ color: "#445566", fontSize: 16 }),
+    });
+    expect(scatter.yAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#778899" } },
+      axisLabel: expect.objectContaining({ color: "#aabbcc", fontSize: 16 }),
+    });
+    const scatterSeries = scatter.series as LooseObject[];
+    expect(scatterSeries[0].itemStyle).toMatchObject({ color: "#aa0000" });
+    expect(scatterSeries[0].label).toMatchObject({
+      show: true,
+      color: "#00bb00",
+      fontSize: 16,
+    });
+    expect((scatter.legend as LooseObject).textStyle).toMatchObject({
+      color: "#00bb00",
+      fontSize: 16,
+    });
+
+    const pictorial = buildPictorialBarOption({
+      title: "柱",
+      items: "A|10\nB|20",
+      itemColor: "#cc0000",
+      itemFontColor: "#00dd00",
+      itemFontSize: 14,
+      xAxisShow: false,
+      yAxisShow: false,
+      xAxisColor: "#101010",
+      yAxisColor: "#202020",
+      xAxisFontColor: "#303030",
+      yAxisFontColor: "#404040",
+      isShow: true,
+    }) as LooseObject;
+    expect(pictorial.xAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#101010" } },
+      axisLabel: expect.objectContaining({ color: "#303030", fontSize: 14 }),
+    });
+    expect(pictorial.yAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#202020" } },
+      axisLabel: expect.objectContaining({ color: "#404040", fontSize: 14 }),
+    });
+    expect((pictorial.series as LooseObject[])[0]).toMatchObject({
+      itemStyle: { color: "#cc0000" },
+      label: { color: "#00dd00", fontSize: 14 },
+    });
+
+    const heatmap = buildHeatmapOption({
+      title: "热力",
+      xLabels: "A|B",
+      yLabels: "C",
+      matrix: "1,2",
+      itemFontColor: "#0f0f0f",
+      itemFontSize: 15,
+      xAxisShow: false,
+      yAxisShow: false,
+      xAxisColor: "#515151",
+      yAxisColor: "#616161",
+      xAxisFontColor: "#717171",
+      yAxisFontColor: "#818181",
+      isShow: true,
+    }) as LooseObject;
+    expect(heatmap.xAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#515151" } },
+      axisLabel: expect.objectContaining({ color: "#717171", fontSize: 15 }),
+    });
+    expect(heatmap.yAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#616161" } },
+      axisLabel: expect.objectContaining({ color: "#818181", fontSize: 15 }),
+    });
+    expect((heatmap.series as LooseObject[])[0].label).toMatchObject({
+      show: true,
+      color: "#0f0f0f",
+      fontSize: 15,
+    });
+
+    const candle = buildCandlestickOption({
+      title: "K",
+      data: "12-01,1,2,0.5,3",
+      itemFontColor: "#121212",
+      itemFontSize: 13,
+      xAxisShow: false,
+      yAxisShow: false,
+      xAxisColor: "#313131",
+      yAxisColor: "#414141",
+      xAxisFontColor: "#515151",
+      yAxisFontColor: "#616161",
+      isShow: true,
+    }) as LooseObject;
+    expect(candle.xAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#313131" } },
+      axisLabel: expect.objectContaining({ color: "#515151", fontSize: 13 }),
+    });
+    expect(candle.yAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#414141" } },
+      axisLabel: expect.objectContaining({ color: "#616161", fontSize: 13 }),
+    });
+    expect((candle.series as LooseObject[])[0].label).toMatchObject({
+      show: true,
+      color: "#121212",
+      fontSize: 13,
+    });
+  });
+
   it("K 线图默认红涨绿跌并映射 OHLC 顺序", () => {
     const option = buildCandlestickOption({
       title: "K线",

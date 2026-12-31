@@ -11,8 +11,9 @@ export const CHART_PALETTE = [
   "#F97316",
 ];
 
-export function chartColor(index: number): string {
-  if (index < 0) return CHART_PALETTE[0];
+export function chartColor(index: number, primary?: string): string {
+  if (index < 0) return primary || CHART_PALETTE[0];
+  if (index === 0 && primary) return primary;
   return CHART_PALETTE[index % CHART_PALETTE.length];
 }
 

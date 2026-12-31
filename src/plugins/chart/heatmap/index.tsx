@@ -2,6 +2,8 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { color, text, textArea, toggle } from "/@/components/attrs/schema";
 import {
+  chartAxisFields,
+  chartDataItemStyleFields,
   chartLabelFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -23,7 +25,11 @@ class HeatmapChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.heatmap")),
     ...chartTooltipFields(),
-    ...chartLabelFields({ showDefault: false }),
+    ...chartLabelFields({ showDefault: false }).filter(
+      (field) => field.key !== "labelColor"
+    ),
+    ...chartDataItemStyleFields({ showColor: false }),
+    ...chartAxisFields(),
     chartUnitField(),
     text(
       "xLabels",

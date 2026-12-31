@@ -53,6 +53,7 @@ export type {
   ComponentValues,
 } from "./components/attrs/schema";
 export {
+  chartAxisFields,
   chartLabelFields,
   chartDataItemStyleFields,
   chartLegendDisplayFields,
@@ -64,6 +65,8 @@ export {
   chartUnitField,
 } from "./plugins/chart/commonFields";
 export type {
+  ChartAxisFieldsOptions,
+  ChartDataItemStyleFieldsOptions,
   ChartLabelFieldsOptions,
   ChartLegendDisplayFieldsOptions,
   ChartLegendFieldOptions,

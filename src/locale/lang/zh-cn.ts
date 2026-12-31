@@ -98,6 +98,7 @@ const zh = {
     "chart.field.blocksVisible": "显示图块",
     "chart.field.direction": "坐标反转",
     "chart.field.itemColor": "数据项颜色",
+    "chart.field.itemFontColor": "数据项字体颜色",
     "chart.field.itemFontFamily": "数据项字体",
     "chart.field.itemFontSize": "数据项大小",
     "chart.field.labelBackground": "标签填充",

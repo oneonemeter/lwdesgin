@@ -35,4 +35,13 @@
 | 柱状图 / 条形图 | `shape-bar` | `items` | 每行 `名称\|数值[\|颜色]`；`direction` 可切换横向 |
 | 折线图 | `shape-line` | `rows` | `categories` 为系列名（`\|` 分隔）；`rows` 每行 `时间\|值1\|值2…`，列顺序对应系列 |
 
+### 坐标轴与数据项样式
+
+带 X / Y 坐标轴的图表（折线、柱状、散点、象形柱、热力图、K 线）共用两组配置字段：
+
+- **坐标轴**（`chartAxisFields`）：`xAxisShow` / `yAxisShow`（显示坐标轴）、`xAxisColor` / `yAxisColor`（轴线颜色）、`xAxisFontColor` / `yAxisFontColor`（轴文字颜色）、`xAxisBound` / `yAxisBound`（留白）。
+- **数据项**（`chartDataItemStyleFields`）：`itemColor`（数据项颜色，默认 `#386db3`；多系列时作用于首个系列，其余沿用色板）、`itemFontColor`（数据项字体颜色，控制数据标签、柱状图分类文字等）、`itemFontSize`（数据项字号，默认 12）、`itemFontFamily`（数据项字体）。
+
+热力图使用 `lowColor` / `highColor` 控制渐变色带，K 线图使用 `upColor` / `downColor` 控制涨跌颜色，这两类图表不提供 `itemColor`，但保留数据项字体颜色、字号与字体配置。
+
 所有新增图表共用标题（`chartTitleFields`）、提示框（`chartTooltipFields`）、标签（`chartLabelFields`）与单位字段，标签可通过 `isShow` 单独关闭；数据解析位于 `src/plugins/chart/chartData.ts`，ECharts 选项生成位于 `src/plugins/chart/chartOptions.ts`，均有独立单测覆盖（`test/ChartWidgets.test.ts`）。

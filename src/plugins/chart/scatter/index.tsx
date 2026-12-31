@@ -2,6 +2,8 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { number, text, textArea } from "/@/components/attrs/schema";
 import {
+  chartAxisFields,
+  chartDataItemStyleFields,
   chartLabelFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -22,17 +24,11 @@ class ScatterChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.scatter")),
     ...chartTooltipFields(),
-    ...chartLabelFields({ showDefault: false }),
-    textArea(
-      "points",
-      translate("chart.field.points"),
-      translate("chart.scatter.defaultPoints"),
-      { description: translate("chart.field.pointsDesc") }
+    ...chartLabelFields({ showDefault: false }).filter(
+      (field) => field.key !== "labelColor"
     ),
-    number("symbolSize", translate("chart.field.symbolSize"), 12, {
-      min: 2,
-      max: 100,
-    }),
+    ...chartDataItemStyleFields(),
+    ...chartAxisFields(),
     text(
       "xAxisName",
       translate("chart.field.xAxisName"),
@@ -44,6 +40,16 @@ class ScatterChartPlugin extends CommonComponentPlugin {
       translate("chart.field.yAxisName"),
       translate("chart.scatter.defaultYAxisName"),
       { maxLength: 20 }
+    ),
+    number("symbolSize", translate("chart.field.symbolSize"), 12, {
+      min: 2,
+      max: 100,
+    }),
+    textArea(
+      "points",
+      translate("chart.field.points"),
+      translate("chart.scatter.defaultPoints"),
+      { description: translate("chart.field.pointsDesc") }
     ),
   ];
 

@@ -98,6 +98,7 @@ const en = {
     "chart.field.blocksVisible": "Show blocks",
     "chart.field.direction": "Axis reversal",
     "chart.field.itemColor": "Data item color",
+    "chart.field.itemFontColor": "Data item font color",
     "chart.field.itemFontFamily": "Data item font",
     "chart.field.itemFontSize": "Data item size",
     "chart.field.labelBackground": "Label fill",

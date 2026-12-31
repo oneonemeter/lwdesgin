@@ -2,6 +2,8 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { color, textArea } from "/@/components/attrs/schema";
 import {
+  chartAxisFields,
+  chartDataItemStyleFields,
   chartLabelFields,
   chartNodeAttrs,
   chartTitleFields,
@@ -22,7 +24,11 @@ class CandlestickChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.candlestick")),
     ...chartTooltipFields(),
-    ...chartLabelFields({ showDefault: false }),
+    ...chartLabelFields({ showDefault: false }).filter(
+      (field) => field.key !== "labelColor"
+    ),
+    ...chartDataItemStyleFields({ showColor: false }),
+    ...chartAxisFields(),
     textArea(
       "data",
       translate("chart.field.ohlc"),

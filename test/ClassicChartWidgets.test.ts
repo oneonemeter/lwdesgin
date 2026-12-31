@@ -216,6 +216,80 @@ describe("经典图表 ECharts 选项生成", () => {
     });
   });
 
+  it("柱状图区分数据项颜色与字体颜色，并应用字号与 X/Y 轴配置", () => {
+    const option = buildBarOption({
+      title: "分项",
+      items: "供暖|82\n制冷|46",
+      direction: "chart.direction.top",
+      itemColor: "#aa0000",
+      itemFontColor: "#00aa00",
+      itemFontSize: 16,
+      xAxisColor: "#111111",
+      yAxisColor: "#222222",
+      yAxisFontColor: "#333333",
+      maxValue: 100,
+      isShow: true,
+    }) as LooseObject;
+    const series = (option.series as LooseObject[])[0];
+    expect(series.data).toEqual([
+      expect.objectContaining({
+        value: 82,
+        itemStyle: { color: "#aa0000" },
+        label: expect.objectContaining({ color: "#00aa00", fontSize: 16 }),
+      }),
+      expect.objectContaining({
+        value: 46,
+        itemStyle: { color: "#57C181" },
+        label: expect.objectContaining({ color: "#00aa00", fontSize: 16 }),
+      }),
+    ]);
+    expect(option.xAxis).toMatchObject({
+      axisLine: { lineStyle: { color: "#111111" } },
+      axisLabel: expect.objectContaining({ color: "#00aa00", fontSize: 16 }),
+    });
+    expect(option.yAxis).toMatchObject({
+      axisLine: { lineStyle: { color: "#222222" } },
+      axisLabel: expect.objectContaining({ color: "#333333", fontSize: 16 }),
+    });
+  });
+
+  it("折线图应用数据项颜色、字体颜色与 X/Y 轴显示配置", () => {
+    const option = buildLineOption({
+      title: "趋势",
+      categories: "负荷|流量",
+      rows: "08:00|1|2\n09:00|3|4",
+      itemColor: "#aa0000",
+      itemFontColor: "#00aa00",
+      itemFontSize: 15,
+      xAxisShow: false,
+      xAxisColor: "#111111",
+      xAxisFontColor: "#222222",
+      xAxisBound: false,
+      yAxisShow: false,
+      yAxisColor: "#333333",
+      yAxisFontColor: "#444444",
+      lengendIsShow: true,
+    }) as LooseObject;
+    const series = option.series as LooseObject[];
+    expect(series[0].lineStyle).toMatchObject({ color: "#aa0000" });
+    expect(series[1].lineStyle).toMatchObject({ color: "#57C181" });
+    expect((option.legend as LooseObject).textStyle).toMatchObject({
+      color: "#00aa00",
+      fontSize: 15,
+    });
+    expect(option.xAxis).toMatchObject({
+      show: false,
+      boundaryGap: false,
+      axisLine: { lineStyle: { color: "#111111" } },
+      axisLabel: expect.objectContaining({ color: "#222222", fontSize: 15 }),
+    });
+    expect(option.yAxis).toMatchObject({
+      show: false,
+      axisLine: { lineStyle: { color: "#333333" } },
+      axisLabel: expect.objectContaining({ color: "#444444", fontSize: 15 }),
+    });
+  });
+
   it("折线图生成多系列、面积填充与时间轴", () => {
     const option = buildLineOption({
       title: "趋势",

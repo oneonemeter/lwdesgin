@@ -75,13 +75,6 @@ function tooltipOf(
   };
 }
 
-function labelStyle(values: ChartValues, defaultColor = "#333333") {
-  return {
-    show: values.isShow === true,
-    color: str(values.labelColor, defaultColor),
-    backgroundColor: str(values.labelBackgroundColor, "transparent"),
-  };
-}
 
 function gridOption(values: ChartValues, extra: Record<string, unknown> = {}) {
   const showTitle = values.showTitle !== false;
@@ -95,25 +88,97 @@ function gridOption(values: ChartValues, extra: Record<string, unknown> = {}) {
   };
 }
 
-function categoryAxis(data: string[]) {
+function itemPrimary(values: ChartValues, fallback = CHART_PALETTE[0]): string {
+  return str(values.itemColor, fallback);
+}
+
+function itemPalette(values: ChartValues): string[] {
+  return [itemPrimary(values), ...CHART_PALETTE.slice(1)];
+}
+
+function itemFontFamily(values: ChartValues) {
+  return getFontFamily(values.itemFontFamily);
+}
+
+function itemFontSize(values: ChartValues, fallback = 12) {
+  return num(values.itemFontSize, fallback);
+}
+
+/** 数据项文字样式（数据标签等）。 */
+function itemTextStyle(values: ChartValues, fallbackColor = "black") {
+  return {
+    color: str(values.itemFontColor, fallbackColor),
+    fontFamily: itemFontFamily(values),
+    fontSize: itemFontSize(values),
+  };
+}
+
+function axisVisible(values: ChartValues, axis: "x" | "y") {
+  return values[`${axis}AxisShow`] !== false;
+}
+
+function axisBoundaryGap(values: ChartValues, axis: "x" | "y") {
+  return values[`${axis}AxisBound`] ?? true;
+}
+
+/** 坐标轴文字样式：轴文字颜色 + 数据项字体与字号。 */
+function axisTextStyle(
+  values: ChartValues,
+  axis: "x" | "y",
+  fallbackColor = "black"
+) {
+  return {
+    color: str(
+      values[axis === "x" ? "xAxisFontColor" : "yAxisFontColor"],
+      fallbackColor
+    ),
+    fontFamily: itemFontFamily(values),
+    fontSize: itemFontSize(values),
+  };
+}
+
+function axisLineOptions(
+  values: ChartValues,
+  axis: "x" | "y",
+  fallbackColor = "black"
+) {
+  return {
+    lineStyle: {
+      color: str(
+        values[axis === "x" ? "xAxisColor" : "yAxisColor"],
+        fallbackColor
+      ),
+    },
+  };
+}
+
+function categoryAxis(
+  values: ChartValues,
+  data: string[],
+  axis: "x" | "y"
+) {
   return {
     type: "category" as const,
     data,
-    axisLine: { lineStyle: { color: AXIS_LINE } },
+    show: axisVisible(values, axis),
+    boundaryGap: axisBoundaryGap(values, axis),
+    axisLine: axisLineOptions(values, axis),
     axisTick: { show: false },
-    axisLabel: { color: AXIS_LABEL, fontSize: 11 },
+    axisLabel: axisTextStyle(values, axis),
     splitLine: { show: false },
   };
 }
 
-function valueAxis(name?: string) {
+function valueAxis(values: ChartValues, axis: "x" | "y", name?: string) {
   return {
     type: "value" as const,
+    show: axisVisible(values, axis),
     ...(name ? { name } : {}),
-    nameTextStyle: { color: AXIS_LABEL, fontSize: 11 },
-    axisLine: { show: false },
+    nameTextStyle: axisTextStyle(values, axis),
+    boundaryGap: axisBoundaryGap(values, axis),
+    axisLine: axisLineOptions(values, axis),
     axisTick: { show: false },
-    axisLabel: { color: AXIS_LABEL, fontSize: 11 },
+    axisLabel: axisTextStyle(values, axis),
     splitLine: { lineStyle: { color: SPLIT_LINE } },
   };
 }
@@ -137,7 +202,7 @@ export function buildScatterOption(values: ChartValues) {
   const showTitle = values.showTitle !== false;
 
   return {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: tooltipOf(values, "item", (params) => {
       const data = Array.isArray(params.value) ? params.value : [];
@@ -146,7 +211,7 @@ export function buildScatterOption(values: ChartValues) {
     legend: {
       show: entries.length > 1,
       top: 0,
-      textStyle: { color: AXIS_LABEL, fontSize: 11 },
+      textStyle: itemTextStyle(values, AXIS_LABEL),
     },
     grid: {
       left: 32,
@@ -157,27 +222,31 @@ export function buildScatterOption(values: ChartValues) {
     },
     xAxis: {
       type: "value" as const,
+      show: axisVisible(values, "x"),
       name: str(values.xAxisName, ""),
       nameLocation: "middle" as const,
       nameGap: 28,
-      nameTextStyle: { color: AXIS_LABEL, fontSize: 11 },
+      nameTextStyle: axisTextStyle(values, "x", AXIS_LABEL),
+      boundaryGap: axisBoundaryGap(values, "x"),
       scale: true,
-      axisLine: { lineStyle: { color: AXIS_LINE } },
+      axisLine: axisLineOptions(values, "x"),
       axisTick: { show: false },
-      axisLabel: { color: AXIS_LABEL, fontSize: 11 },
+      axisLabel: axisTextStyle(values, "x"),
       splitLine: { lineStyle: { color: SPLIT_LINE } },
     },
     yAxis: {
       type: "value" as const,
+      show: axisVisible(values, "y"),
       name: str(values.yAxisName, ""),
       nameLocation: "middle" as const,
       nameGap: 34,
       nameRotate: 90,
-      nameTextStyle: { color: AXIS_LABEL, fontSize: 11 },
+      nameTextStyle: axisTextStyle(values, "y", AXIS_LABEL),
+      boundaryGap: axisBoundaryGap(values, "y"),
       scale: true,
-      axisLine: { show: false },
+      axisLine: axisLineOptions(values, "y"),
       axisTick: { show: false },
-      axisLabel: { color: AXIS_LABEL, fontSize: 11 },
+      axisLabel: axisTextStyle(values, "y"),
       splitLine: { lineStyle: { color: SPLIT_LINE } },
     },
     series: entries.map(([name, list], index) => ({
@@ -188,10 +257,10 @@ export function buildScatterOption(values: ChartValues) {
         value: [point.x, point.y],
         symbolSize: point.size ?? baseSize,
       })),
-      itemStyle: { color: chartColor(index), opacity: 0.85 },
+      itemStyle: { color: chartColor(index, itemPrimary(values)), opacity: 0.85 },
       label: {
-        ...labelStyle(values),
         show: values.isShow === true,
+        ...itemTextStyle(values),
         position: "top" as const,
       },
     })),
@@ -203,7 +272,7 @@ export function buildPictorialBarOption(values: ChartValues) {
   const items = parseNamedValues(values.items);
   const symbol = str(values.symbol, "circle");
   const size = Math.max(4, num(values.symbolSize, 18));
-  const color = str(values.itemColor, CHART_PALETTE[0]);
+  const color = itemPrimary(values);
   const unit = str(values.unit, "");
   const maxValue = items.reduce((max, item) => Math.max(max, item.value), 1);
 
@@ -213,8 +282,12 @@ export function buildPictorialBarOption(values: ChartValues) {
       return `${params.marker ?? ""}${params.name ?? ""}: ${valueText(params.value)}${unit}`;
     }),
     grid: gridOption(values),
-    xAxis: categoryAxis(items.map((item) => item.name)),
-    yAxis: valueAxis(),
+    xAxis: categoryAxis(
+      values,
+      items.map((item) => item.name),
+      "x"
+    ),
+    yAxis: valueAxis(values, "y"),
     series: [
       {
         type: "pictorialBar" as const,
@@ -228,7 +301,8 @@ export function buildPictorialBarOption(values: ChartValues) {
         data: items.map((item) => ({ value: item.value })),
         itemStyle: { color },
         label: {
-          ...labelStyle(values),
+          show: values.isShow !== false,
+          ...itemTextStyle(values),
           position: "top" as const,
           formatter: `{c}${unit}`,
         },
@@ -311,22 +385,8 @@ export function buildHeatmapOption(values: ChartValues) {
       return `${xLabel} · ${yLabel}<br/>${item[2] ?? ""}${unit}`;
     }),
     grid: gridOption(values, { bottom: showVisualMap ? 56 : 24 }),
-    xAxis: {
-      type: "category" as const,
-      data: xLabels,
-      axisLine: { lineStyle: { color: AXIS_LINE } },
-      axisTick: { show: false },
-      axisLabel: { color: AXIS_LABEL, fontSize: 11 },
-      splitLine: { show: false },
-    },
-    yAxis: {
-      type: "category" as const,
-      data: yLabels,
-      axisLine: { lineStyle: { color: AXIS_LINE } },
-      axisTick: { show: false },
-      axisLabel: { color: AXIS_LABEL, fontSize: 11 },
-      splitLine: { show: false },
-    },
+    xAxis: categoryAxis(values, xLabels, "x"),
+    yAxis: categoryAxis(values, yLabels, "y"),
     visualMap: showVisualMap
       ? {
           min: minValue,
@@ -349,7 +409,8 @@ export function buildHeatmapOption(values: ChartValues) {
           itemStyle: { shadowBlur: 8, shadowColor: "rgba(0,0,0,0.35)" },
         },
         label: {
-          ...labelStyle(values),
+          show: values.isShow === true,
+          ...itemTextStyle(values),
           formatter: (params: TooltipParam) => {
             const item = Array.isArray(params.value) ? params.value : [];
             const value = item[2];
@@ -489,14 +550,8 @@ export function buildCandlestickOption(values: ChartValues) {
       axisPointer: { type: "cross" as const },
     },
     grid: gridOption(values),
-    xAxis: categoryAxis(dates),
-    yAxis: {
-      scale: true,
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { color: AXIS_LABEL, fontSize: 11 },
-      splitLine: { lineStyle: { color: SPLIT_LINE } },
-    },
+    xAxis: categoryAxis(values, dates, "x"),
+    yAxis: { ...valueAxis(values, "y"), scale: true },
     series: [
       {
         type: "candlestick" as const,
@@ -508,7 +563,10 @@ export function buildCandlestickOption(values: ChartValues) {
           borderColor: upColor,
           borderColor0: downColor,
         },
-        label: labelStyle(values),
+        label: {
+          show: values.isShow === true,
+          ...itemTextStyle(values),
+        },
       },
     ],
   };
@@ -679,26 +737,27 @@ export function buildBarOption(values: ChartValues) {
   const items = parseNamedValues(values.items);
   const unit = str(values.unit, "");
   const horizontal = Reverse(values.direction) === "left";
-  const fontFamily = getFontFamily(values.itemFontFamily);
-  const fontSize = num(values.itemFontSize, 12);
-  const itemColor = str(values.itemColor, "black");
-  const categoryLabel = { color: itemColor, fontFamily, fontSize };
+  const fontFamily = itemFontFamily(values);
+  const fontSize = itemFontSize(values);
+  const textColor = str(values.itemFontColor, "black");
+  const primary = itemPrimary(values);
+  const categoryLabel = { color: textColor, fontFamily, fontSize };
   const max = num(values.maxValue, 100);
   const splitLine = { lineStyle: { color: SPLIT_LINE } };
   const names = items.map((item) => item.name);
   const data = items.map((item, index) => ({
     name: item.name,
     value: item.value,
-    itemStyle: { color: item.color ?? chartColor(index) },
+    itemStyle: { color: item.color ?? chartColor(index, primary) },
     label: {
-      color: itemColor,
+      color: textColor,
       fontFamily,
       fontSize,
       backgroundColor: str(values.labelBackgroundColor, "transparent"),
     },
   }));
 
-  const categoryAxis = (showKey: string, colorKey: string, boundKey: string) => ({
+  const barCategoryAxis = (showKey: string, colorKey: string, boundKey: string) => ({
     type: "category" as const,
     data: names,
     show: values[showKey] !== false,
@@ -708,7 +767,7 @@ export function buildBarOption(values: ChartValues) {
     axisLabel: categoryLabel,
     splitLine: { show: false },
   });
-  const valueAxis = (
+  const barValueAxis = (
     showKey: string,
     colorKey: string,
     fontKey: string,
@@ -720,7 +779,7 @@ export function buildBarOption(values: ChartValues) {
     boundaryGap: values[boundKey] ?? true,
     axisLine: { lineStyle: { color: str(values[colorKey], "black") } },
     axisTick: { show: false },
-    axisLabel: { color: str(values[fontKey], "black"), fontSize: 11 },
+    axisLabel: { color: str(values[fontKey], "black"), fontFamily, fontSize },
     splitLine,
   });
 
@@ -735,17 +794,18 @@ export function buildBarOption(values: ChartValues) {
       : undefined;
 
   return {
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: tooltipOf(values, "item", (params) =>
       `${params.marker ?? ""}${params.name ?? ""} : ${valueText(params.value)}${unit}`
     ),
     grid: gridOption(values),
     xAxis: horizontal
-      ? valueAxis("xAxisShow", "xAxisColor", "xAxisFontColor", "xAxisBound")
-      : categoryAxis("xAxisShow", "xAxisColor", "xAxisBound"),
+      ? barValueAxis("xAxisShow", "xAxisColor", "xAxisFontColor", "xAxisBound")
+      : barCategoryAxis("xAxisShow", "xAxisColor", "xAxisBound"),
     yAxis: horizontal
-      ? categoryAxis("yAxisShow", "yAxisColor", "yAxisBound")
-      : valueAxis("yAxisShow", "yAxisColor", "yAxisFontColor", "yAxisBound"),
+      ? barCategoryAxis("yAxisShow", "yAxisColor", "yAxisBound")
+      : barValueAxis("yAxisShow", "yAxisColor", "yAxisFontColor", "yAxisBound"),
     series: [
       {
         type: "bar" as const,
@@ -769,8 +829,8 @@ export function buildBarOption(values: ChartValues) {
 /** 折线图选项。 */
 export function buildLineOption(values: ChartValues) {
   const { xLabels, series: datasets } = parseSeriesRows(values.categories, values.rows);
-  const fontFamily = getFontFamily(values.itemFontFamily);
-  const fontSize = num(values.itemFontSize, 12);
+  const fontFamily = itemFontFamily(values);
+  const fontSize = itemFontSize(values);
   const legendShow = values.lengendIsShow !== false;
   const showTitle = values.showTitle !== false;
   const gridTop = showTitle
@@ -799,7 +859,7 @@ export function buildLineOption(values: ChartValues) {
       : undefined;
 
   return {
-    color: CHART_PALETTE,
+    color: itemPalette(values),
     title: titleOf(values),
     tooltip: {
       ...tooltipOf(values, "axis"),
@@ -810,7 +870,7 @@ export function buildLineOption(values: ChartValues) {
       top: 0,
       data: datasets.map((dataset) => dataset.name),
       textStyle: {
-        color: str(values.lengendColor, AXIS_LABEL),
+        color: str(values.itemFontColor, str(values.lengendColor, AXIS_LABEL)),
         fontFamily,
         fontSize,
       },
@@ -837,25 +897,21 @@ export function buildLineOption(values: ChartValues) {
     },
     xAxis: {
       type: "category" as const,
-      boundaryGap: values.xAxisBound ?? true,
+      boundaryGap: axisBoundaryGap(values, "x"),
       data: xLabels,
-      show: values.xAxisShow !== false,
-      axisLine: { lineStyle: { color: str(values.xAxisColor, "black") } },
+      show: axisVisible(values, "x"),
+      axisLine: axisLineOptions(values, "x"),
       axisTick: { show: false },
-      axisLabel: {
-        color: str(values.xAxisFontColor, "black"),
-        fontFamily,
-        fontSize,
-      },
+      axisLabel: axisTextStyle(values, "x"),
       splitLine: { show: false },
     },
     yAxis: {
       type: "value" as const,
-      show: values.yAxisShow !== false,
-      boundaryGap: values.yAxisBound ?? true,
-      axisLine: { lineStyle: { color: str(values.yAxisColor, "black") } },
+      show: axisVisible(values, "y"),
+      boundaryGap: axisBoundaryGap(values, "y"),
+      axisLine: axisLineOptions(values, "y"),
       axisTick: { show: false },
-      axisLabel: { color: str(values.yAxisFontColor, "black") },
+      axisLabel: axisTextStyle(values, "y"),
       splitLine: { lineStyle: { color: SPLIT_LINE } },
     },
     series: datasets.map((dataset, index) => ({
@@ -864,8 +920,8 @@ export function buildLineOption(values: ChartValues) {
       smooth: false,
       showSymbol: false,
       symbol: "circle",
-      lineStyle: { color: chartColor(index), width: 1.5 },
-      itemStyle: { color: chartColor(index) },
+      lineStyle: { color: chartColor(index, itemPrimary(values)), width: 1.5 },
+      itemStyle: { color: chartColor(index, itemPrimary(values)) },
       ...(areaStyle ? { areaStyle } : {}),
       data: dataset.values,
     })),

@@ -371,10 +371,9 @@
                   "titleDirection": "chart.position.left",
                   "showTitle": false,
                   "lengendIsShow": true,
-                  "lengendColor": "#cbd5e1",
                   "itemFontFamily": "form.textbox.font.default",
                   "itemFontSize": 11,
-                  "itemColor": "#cbd5e1",
+                  "itemColor": "#386db3",
                   "xAxisShow": true,
                   "xAxisColor": "#334155",
                   "xAxisFontColor": "#94a3b8",
@@ -388,7 +387,8 @@
                   "areaIsShow": true,
                   "areaColor": "rgba(45, 212, 191, 0.22)",
                   "categories": "负荷 (kW)|流量 (m³/h)",
-                  "rows": "08:00|412|26\n10:00|438|29\n12:00|456|31\n14:00|470|33\n16:00|448|30\n18:00|492|35\n20:00|510|38\n22:00|468|32"
+                  "rows": "08:00|412|26\n10:00|438|29\n12:00|456|31\n14:00|470|33\n16:00|448|30\n18:00|492|35\n20:00|510|38\n22:00|468|32",
+                  "itemFontColor": "#cbd5e1"
                 }
               }
             },
@@ -411,10 +411,9 @@
                   "titleDirection": "chart.position.left",
                   "showTitle": false,
                   "lengendIsShow": true,
-                  "lengendColor": "#cbd5e1",
                   "itemFontFamily": "form.textbox.font.default",
                   "itemFontSize": 11,
-                  "itemColor": "#cbd5e1",
+                  "itemColor": "#386db3",
                   "xAxisShow": true,
                   "xAxisColor": "#334155",
                   "xAxisFontColor": "#94a3b8",
@@ -428,7 +427,8 @@
                   "areaIsShow": false,
                   "areaColor": "transparent",
                   "categories": "供水温度 (°C)|回水温度 (°C)",
-                  "rows": "08:00|78|66\n10:00|80|67\n12:00|81|68\n14:00|82|69\n16:00|84|70\n18:00|85|71\n20:00|83|69\n22:00|82|68"
+                  "rows": "08:00|78|66\n10:00|80|67\n12:00|81|68\n14:00|82|69\n16:00|84|70\n18:00|85|71\n20:00|83|69\n22:00|82|68",
+                  "itemFontColor": "#cbd5e1"
                 }
               }
             },
@@ -451,7 +451,7 @@
                   "showTitle": false,
                   "itemFontFamily": "form.textbox.font.default",
                   "itemFontSize": 12,
-                  "itemColor": "#e2e8f0",
+                  "itemColor": "#386db3",
                   "xAxisShow": true,
                   "xAxisColor": "#334155",
                   "xAxisFontColor": "#94a3b8",
@@ -473,7 +473,8 @@
                   "unit": "",
                   "showBackground": false,
                   "maxValue": 100,
-                  "items": "供暖|82|#2dd4bf\n制冷|46|#fbbf24\n照明|63|#4ade80\n动力|74|#f87171\n其他|38|#a78bfa"
+                  "items": "供暖|82|#2dd4bf\n制冷|46|#fbbf24\n照明|63|#4ade80\n动力|74|#f87171\n其他|38|#a78bfa",
+                  "itemFontColor": "#e2e8f0"
                 }
               }
             },

@@ -38,6 +38,7 @@ export interface valuesInterface {
     itemFontFamily?: string;
     itemFontSize?: number;
     itemColor?: string;
+    itemFontColor?: string;
     tooltipShow?: boolean;
     tooltipBackgroundColor?: string;
     tooltipColor?: string;

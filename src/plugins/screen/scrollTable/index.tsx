@@ -6,7 +6,7 @@ import { isRuntimeMode } from "/@/utils/runtimeMode";
 import {
   SCREEN_ACCENT,
   SCREEN_FILL,
-  SCREEN_PANEL_BORDER,
+  SCREEN_BORDER,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
   animationName,
@@ -59,7 +59,7 @@ function ScrollTableView({ node, values }: ScrollTableViewProps) {
           values.stripe !== false && rowIndex % 2 === 1
             ? SCREEN_FILL
             : "transparent",
-        borderBottom: `1px solid ${SCREEN_PANEL_BORDER}`,
+        borderBottom: SCREEN_BORDER,
       }}
     >
       {Array.from({ length: columnCount }).map((_, cellIndex) => (
@@ -107,7 +107,7 @@ function ScrollTableView({ node, values }: ScrollTableViewProps) {
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        border: `1px solid ${SCREEN_PANEL_BORDER}`,
+        border: SCREEN_BORDER,
         borderRadius: 6,
       }}
     >
@@ -121,7 +121,7 @@ function ScrollTableView({ node, values }: ScrollTableViewProps) {
             fontSize,
             fontWeight: 600,
             color: headerColor,
-            borderBottom: `1px solid ${SCREEN_PANEL_BORDER}`,
+            borderBottom: SCREEN_BORDER,
             background: SCREEN_FILL,
           }}
         >

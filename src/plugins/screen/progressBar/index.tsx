@@ -39,7 +39,7 @@ class ScreenProgressBar extends CommonComponentPlugin {
     }),
     text("unit", translate("screen.field.unit"), "", { maxLength: 12 }),
     toggle("showText", translate("screen.progress.showText"), true),
-    number("height", translate("screen.field.thickness"), 10, {
+    number("height", translate("screen.field.thickness"), 6, {
       min: 2,
       max: 60,
       step: 1,
@@ -58,7 +58,7 @@ class ScreenProgressBar extends CommonComponentPlugin {
       typeof values.trackColor === "string" && values.trackColor
         ? values.trackColor
         : SCREEN_TRACK;
-    const thickness = clamp(toNumber(values.height, 10), 2, 60);
+    const thickness = clamp(toNumber(values.height, 6), 2, 60);
     const precision = toNumber(values.precision, 0);
     const unit = String(values.unit ?? "");
     const showText = values.showText !== false;
@@ -89,7 +89,7 @@ class ScreenProgressBar extends CommonComponentPlugin {
               r={radius}
               fill="none"
               stroke={trackColor}
-              strokeWidth={Math.max(4, thickness * 0.8)}
+              strokeWidth={clamp(thickness * 0.8, 2, 12)}
             />
             <circle
               cx="50"
@@ -97,7 +97,7 @@ class ScreenProgressBar extends CommonComponentPlugin {
               r={radius}
               fill="none"
               stroke={barColor}
-              strokeWidth={Math.max(4, thickness * 0.8)}
+              strokeWidth={clamp(thickness * 0.8, 2, 12)}
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={offset}

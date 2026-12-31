@@ -3,8 +3,8 @@ import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { color, number, text, toggle } from "/@/components/attrs/schema";
 import {
   SCREEN_ACCENT,
+  SCREEN_BORDER,
   SCREEN_FILL,
-  SCREEN_PANEL_BORDER,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
 } from "../shared";
@@ -51,8 +51,8 @@ class ScreenPanelCard extends CommonComponentPlugin {
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
-          borderRadius: 8,
-          border: values.border !== false ? `1px solid ${SCREEN_PANEL_BORDER}` : "none",
+          borderRadius: 6,
+          border: values.border !== false ? SCREEN_BORDER : "none",
           overflow: "hidden",
           background: `linear-gradient(180deg, ${SCREEN_FILL}, transparent 40%)`,
         }}
@@ -64,15 +64,15 @@ class ScreenPanelCard extends CommonComponentPlugin {
               alignItems: "center",
               gap: 8,
               padding: "8px 12px",
-              borderBottom: `1px solid ${SCREEN_PANEL_BORDER}`,
+              borderBottom: SCREEN_BORDER,
               flexShrink: 0,
             }}
           >
             <span
               style={{
-                width: 3,
+                width: 2,
                 height: fontSize,
-                borderRadius: 2,
+                borderRadius: 1,
                 background: accent,
                 flexShrink: 0,
               }}

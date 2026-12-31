@@ -80,9 +80,9 @@ class ScreenTitleBar extends CommonComponentPlugin {
           {values.showAccent !== false ? (
             <span
               style={{
-                width: 4,
+                width: 2,
                 height: fontSize,
-                borderRadius: 2,
+                borderRadius: 1,
                 background: `linear-gradient(180deg, ${accent}, transparent)`,
                 flexShrink: 0,
               }}

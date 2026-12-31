@@ -2,7 +2,7 @@ import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { text, toggle } from "/@/components/attrs/schema";
 import { isRuntimeMode } from "/@/utils/runtimeMode";
-import { SCREEN_PANEL_BORDER, SCREEN_TEXT_DIM } from "../shared";
+import { SCREEN_BORDER, SCREEN_TEXT_DIM } from "../shared";
 import iframeIcon from "./iframe.svg";
 
 /** 内嵌网页：设计态不拦截鼠标事件，运行时正常交互 */
@@ -24,8 +24,7 @@ class ScreenIframe extends CommonComponentPlugin {
   render({ values }) {
     const url = String(values.url ?? "").trim();
     const runtime = isRuntimeMode();
-    const border =
-      values.border !== false ? `1px solid ${SCREEN_PANEL_BORDER}` : "none";
+    const border = values.border !== false ? SCREEN_BORDER : "none";
     return (
       <div
         style={{
@@ -33,7 +32,7 @@ class ScreenIframe extends CommonComponentPlugin {
           height: "100%",
           boxSizing: "border-box",
           border,
-          borderRadius: 4,
+          borderRadius: 6,
           overflow: "hidden",
           background: url ? "#fff" : "transparent",
           display: "flex",

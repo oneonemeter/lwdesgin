@@ -15,6 +15,10 @@ export const SCREEN_WARN = "var(--lw-screen-warn, #d97706)";
 export const SCREEN_DANGER = "var(--lw-screen-danger, #dc2626)";
 export const SCREEN_TRACK = "var(--lw-screen-track, rgba(0, 0, 0, 0.1))";
 
+/** 统一线条：所有大屏组件的边框与分隔线使用同一 1px 线宽 */
+export const SCREEN_LINE_WIDTH = 1;
+export const SCREEN_BORDER = `${SCREEN_LINE_WIDTH}px solid ${SCREEN_PANEL_BORDER}`;
+
 export type StatusTone = "ok" | "warn" | "danger" | "info" | "idle";
 
 export function toNumber(value: unknown, fallback = 0): number {

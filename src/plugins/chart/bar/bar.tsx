@@ -198,7 +198,8 @@ const Bar = (props: IProps) => {
           silent: markLineShow,             //基线显示 隐藏   
           lineStyle: {
               normal: {
-                  color: markLineColor   // 这儿设置安全基线颜色
+                  color: markLineColor,   // 这儿设置安全基线颜色
+                  width: 1,
               }
           },
           data: markLineShow ?

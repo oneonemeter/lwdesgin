@@ -124,6 +124,7 @@ export const LineChart = (props: ChartProps) => {
                                 color: item.color, //折线点的颜色
                                 lineStyle: {
                                     color: item.color, //折线的颜色
+                                    width: 1.5,
                                 },
                             },
                         },
@@ -209,6 +210,7 @@ export const LineChart = (props: ChartProps) => {
                             color: item.color, //折线点的颜色
                             lineStyle: {
                                 color: item.color, //折线的颜色
+                                width: 1.5,
                             },
                         },
                     },

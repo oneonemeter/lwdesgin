@@ -8,7 +8,7 @@ import {
   toggle,
 } from "/@/components/attrs/schema";
 import {
-  SCREEN_PANEL_BORDER,
+  SCREEN_BORDER,
   SCREEN_TEXT,
   SCREEN_TEXT_DIM,
   formatMetric,
@@ -86,7 +86,7 @@ class ScreenKpi extends CommonComponentPlugin {
           flexDirection: "column",
           justifyContent: "center",
           gap: 4,
-          border: values.border !== false ? `1px solid ${SCREEN_PANEL_BORDER}` : "none",
+          border: values.border !== false ? SCREEN_BORDER : "none",
           borderRadius: 6,
           textAlign: align as "left" | "center" | "right",
           overflow: "hidden",

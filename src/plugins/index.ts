@@ -95,6 +95,19 @@ function ensureBuiltinPlugins() {
 }
 
 /**
+ * 切换语言后重新实例化内置组件，让组件名称与属性字段按新语言重新计算。
+ * 插件 id / shape 名保持不变，已有画布节点仍可正常渲染。
+ */
+function reloadBuiltinPlugins() {
+  builtinPluginIds.forEach((id) => pluginManager.unregister(id));
+  builtinPluginIds = [];
+  builtinLoaded = false;
+  ensureBuiltinPlugins();
+}
+
+export { reloadBuiltinPlugins };
+
+/**
  * 组件库（Stencil）封装：从 PluginManager 读取分组并渲染可拖拽节点。
  */
 class StencilEx {
@@ -154,6 +167,10 @@ class StencilEx {
   load(graph: Graph): Element {
     this.graph = graph;
     this.options.target = graph;
+    // 切换语言后刷新组件库标题、搜索框与空状态文案
+    this.options.title = translate("plugins.compList");
+    this.options.placeholder = translate("plugins.search");
+    this.options.notFoundText = translate("plugins.notFoundText");
     this.options.groups = this.getGroups();
     this.stencil = new Stencil(this.options);
     this.loadPlugins(graph);

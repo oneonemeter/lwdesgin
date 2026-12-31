@@ -1,11 +1,40 @@
+/* 界面皮肤变量：亮色（默认）与暗色，通过 html[data-lw-theme] 切换 */
+:global(:root) {
+  --lw-app-bg: #f5f6f8;
+  --lw-panel-bg: #ffffff;
+  --lw-panel-bg-soft: #f7f9fb;
+  --lw-border-color: rgba(0, 0, 0, 0.08);
+  --lw-text-color: #1f1f1f;
+  --lw-text-muted: #666666;
+  --lw-canvas-bg: #f0f0f0;
+  --lw-accent: #1677ff;
+  --lw-accent-bg: #e6f4ff;
+  --lw-accent-border: #91caff;
+  --lw-result-bg: #eeeeee;
+}
+
+:global(html[data-lw-theme="dark"]) {
+  --lw-app-bg: #141414;
+  --lw-panel-bg: #1b1f27;
+  --lw-panel-bg-soft: #1f242e;
+  --lw-border-color: rgba(255, 255, 255, 0.12);
+  --lw-text-color: #e6e6e6;
+  --lw-text-muted: #a0a0a0;
+  --lw-canvas-bg: #141414;
+  --lw-accent: #4096ff;
+  --lw-accent-bg: rgba(64, 150, 255, 0.16);
+  --lw-accent-border: rgba(64, 150, 255, 0.5);
+  --lw-result-bg: #2a2f3a;
+}
+
 .page {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #f5f6f8;
-  color: #1f1f1f;
+  background: var(--lw-app-bg);
+  color: var(--lw-text-color);
 }
 
 .header {
@@ -14,8 +43,8 @@
   display: flex;
   align-items: center;
   padding: 0 16px;
-  background: #fff;
-  border-bottom: 1px solid #e8e8e8;
+  background: var(--lw-panel-bg);
+  border-bottom: 1px solid var(--lw-border-color);
 }
 
 .title {
@@ -32,21 +61,21 @@
 .left,
 .right {
   flex-shrink: 0;
-  background: #fff;
+  background: var(--lw-panel-bg);
   display: flex;
   flex-direction: column;
 }
 
 .left {
   width: 260px;
-  border-right: 1px solid #e8e8e8;
+  border-right: 1px solid var(--lw-border-color);
   position: relative;
   overflow: hidden;
 }
 
 .right {
   width: 280px;
-  border-left: 1px solid #e8e8e8;
+  border-left: 1px solid var(--lw-border-color);
   overflow: auto;
 }
 
@@ -55,8 +84,8 @@
   line-height: 36px;
   padding: 0 12px;
   font-size: 13px;
-  color: #666;
-  border-bottom: 1px solid #f0f0f0;
+  color: var(--lw-text-muted);
+  border-bottom: 1px solid var(--lw-border-color);
   flex-shrink: 0;
 }
 
@@ -99,8 +128,8 @@
   align-items: center;
   gap: 4px;
   padding: 0 8px;
-  background: #f7f9fb;
-  border-bottom: 1px solid #e8e8e8;
+  background: var(--lw-panel-bg-soft);
+  border-bottom: 1px solid var(--lw-border-color);
 }
 
 .canvasWrap {
@@ -118,7 +147,7 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: #f0f0f0;
+  background: var(--lw-canvas-bg);
 }
 
 .previewExit {
@@ -135,8 +164,8 @@
   bottom: 12px;
   width: 200px;
   height: 140px;
-  background: #fff;
-  border: 1px solid #d9d9d9;
+  background: var(--lw-panel-bg);
+  border: 1px solid var(--lw-border-color);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   z-index: 10;
   overflow: hidden;
@@ -152,8 +181,8 @@
   z-index: 1000;
   min-width: 160px;
   padding: 4px 0;
-  background: #fff;
-  border: 1px solid #f0f0f0;
+  background: var(--lw-panel-bg);
+  border: 1px solid var(--lw-border-color);
   border-radius: 6px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
@@ -170,5 +199,39 @@
   display: block;
   margin-bottom: 4px;
   font-size: 12px;
-  color: #666;
+  color: var(--lw-text-muted);
+}
+
+/* 暗色皮肤：覆盖 X6 组件库与工具栏的内置浅色样式 */
+:global(html[data-lw-theme="dark"]) {
+  :global(.x6-widget-stencil) {
+    color: #d9d9d9;
+    background: transparent;
+  }
+  :global(.x6-widget-stencil-title),
+  :global(.x6-widget-stencil-group > .x6-widget-stencil-group-title) {
+    color: #d9d9d9;
+    background: #232936;
+  }
+  :global(.x6-widget-stencil-title:hover),
+  :global(.x6-widget-stencil-group > .x6-widget-stencil-group-title:hover) {
+    color: #ffffff;
+  }
+  :global(.x6-widget-stencil input[type="search"]) {
+    color: #e6e6e6;
+    background: #232936;
+    border-color: #3a4252;
+  }
+  :global(.x6-widget-stencil-search-text) {
+    color: #d9d9d9;
+  }
+  :global(.x6-toolbar) {
+    background: transparent;
+  }
+  :global(.x6-toolbar .x6-toolbar-item) {
+    color: #d9d9d9;
+  }
+  :global(.x6-toolbar .x6-toolbar-item:hover) {
+    background: rgba(255, 255, 255, 0.08);
+  }
 }

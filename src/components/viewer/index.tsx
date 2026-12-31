@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, CSSProperties, useCallback } from "react";
 import { Graph, Cell } from "@antv/x6";
 import { DeploymentUnitOutlined } from "@ant-design/icons";
 import { AppConfig, Page } from "/@/options/appOptions";
-import { Button, Card, ConfigProvider, message, Tooltip, Spin } from "antd";
+import { Button, Card, ConfigProvider, message, Tooltip, Spin, theme as antdTheme } from "antd";
 import intl from "react-intl-universal";
 import { useRouter } from "next/router";
 import StencilEx from "/@/plugins";
@@ -37,6 +37,7 @@ import { dbclickedit } from "/@/plugins/texteditor";
 import { Canvas3DStage } from "/@/components/canvas3d/Canvas3DStage";
 import { translate } from "/@/utils/translate";
 import {
+    RUNTIME_THEME_TOKENS,
     RuntimeDebugPanel,
     RuntimeSession,
     RuntimeStore,
@@ -232,6 +233,19 @@ const Viewer = (props) => {
                     : config.options.scroller.background;
                 if (options.background) {
                     options.background.position = "inherit";
+                }
+                // 大屏暗色 / 工业风主题使用深色画布背景，浅色主题沿用页面配置背景
+                if (props.runtime) {
+                    const runtimeTheme = normalizePageRuntime(
+                        config.pages[currentPageIndex]?.runtime
+                    ).theme;
+                    if (runtimeTheme !== "light") {
+                        options.background = {
+                            ...(options.background || {}),
+                            color: RUNTIME_THEME_TOKENS[runtimeTheme].bg,
+                            position: "inherit",
+                        };
+                    }
                 }
 
                 if (config.pages[currentPageIndex].scale) {
@@ -508,8 +522,12 @@ const Viewer = (props) => {
         appConfig?.pages?.[currentPageIndex]?.runtime
     );
     const viewerThemeStyle = runtimeThemeVars(pageRuntime.theme) as CSSProperties;
+    const viewerAntdTheme =
+        pageRuntime.theme === "light"
+            ? VIEWER_THEME
+            : { ...VIEWER_THEME, algorithm: antdTheme.darkAlgorithm };
     return (
-        <ConfigProvider theme={VIEWER_THEME}>
+        <ConfigProvider theme={viewerAntdTheme}>
             <div className={styles.view} style={viewerThemeStyle}>
             {/* {
                 window.parent.location.href.includes(

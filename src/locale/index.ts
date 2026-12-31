@@ -38,12 +38,21 @@ class locale {
     }
 
     use(name: string): void {
-        dayjs.locale(name);
-        intl.load(this.getLocale() as LooseObject);
+        const target = name === "en" ? "en" : "zh-CN";
+        this.name = target;
+        dayjs.locale(target === "en" ? "en" : "zh-cn");
+        // 用 init 重新指定 currentLocale，切换语言后 intl.get 立即读取新语言
+        intl.init({
+            currentLocale: target,
+            locales: {
+                "zh-CN": zhLocale,
+                "zh-cn": zhLocale,
+                en: enLocale,
+            },
+        });
         if (typeof localStorage !== "undefined") {
-            localStorage.setItem("lang", name);
+            localStorage.setItem("lang", target);
         }
-        this.name = name;
     }
 
     getLang() {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Button, Input, Popconfirm, Tooltip } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import type { Page } from "/@/options/appOptions";
@@ -11,6 +12,8 @@ export interface PageBarProps {
   onAdd: () => void;
   onRemove: (index: number) => void;
   onRename: (index: number, title: string) => void;
+  /** 页签栏右侧扩展区域（如主题 / 语言切换） */
+  extra?: ReactNode;
 }
 
 /** 设计器多页面标签栏：切换、新增、删除、双击重命名 */
@@ -21,6 +24,7 @@ export function PageBar({
   onAdd,
   onRemove,
   onRename,
+  extra,
 }: PageBarProps) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
@@ -53,8 +57,8 @@ export function PageBar({
         height: 34,
         flexShrink: 0,
         padding: "0 8px",
-        background: "#fff",
-        borderBottom: "1px solid #ececec",
+        background: "var(--lw-panel-bg)",
+        borderBottom: "1px solid var(--lw-border-color)",
         overflowX: "auto",
       }}
     >
@@ -76,9 +80,11 @@ export function PageBar({
               cursor: "pointer",
               whiteSpace: "nowrap",
               fontSize: 12,
-              color: active ? "#1677ff" : "#555",
-              background: active ? "#e6f4ff" : "transparent",
-              border: active ? "1px solid #91caff" : "1px solid transparent",
+              color: active ? "var(--lw-accent)" : "var(--lw-text-muted)",
+              background: active ? "var(--lw-accent-bg)" : "transparent",
+              border: active
+                ? "1px solid var(--lw-accent-border)"
+                : "1px solid transparent",
             }}
           >
             {editingIndex === index ? (
@@ -128,6 +134,20 @@ export function PageBar({
           style={{ flexShrink: 0 }}
         />
       </Tooltip>
+      {extra ? (
+        <div
+          style={{
+            marginLeft: "auto",
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            flexShrink: 0,
+            paddingLeft: 8,
+          }}
+        >
+          {extra}
+        </div>
+      ) : null}
     </div>
   );
 }

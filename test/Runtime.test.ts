@@ -803,3 +803,34 @@ describe("screen shared helpers", () => {
     expect(statusLabel("自定义状态")).toBe("自定义状态");
   });
 });
+describe("RuntimeStore 节点归属", () => {
+  it("节点 id 匹配当前画布时归属为真，其他画布节点为假", () => {
+    const node = createNode("n1", "shape-screen-kpi", { value: 0 });
+    const foreign = createNode("n2", "shape-screen-kpi", { value: 0 });
+    const store = new RuntimeStore({ graph: createGraph([node]) });
+    expect(store.ownsNode(node)).toBe(true);
+    expect(store.ownsNode(foreign)).toBe(false);
+    expect(store.ownsNode(null)).toBe(false);
+  });
+
+  it("X6 节点的 model 指向 Model 实例时仍可判定归属", () => {
+    const graphModel = { name: "model" };
+    const node = {
+      id: "n1",
+      getData: () => ({}),
+      model: graphModel,
+    };
+    const foreign = {
+      id: "n2",
+      getData: () => ({}),
+      model: { name: "other" },
+    };
+    const graph = {
+      getCells: () => [node],
+      model: graphModel,
+    } as RuntimeGraphLike & { model: unknown };
+    const store = new RuntimeStore({ graph });
+    expect(store.ownsNode(node)).toBe(true);
+    expect(store.ownsNode(foreign)).toBe(false);
+  });
+});

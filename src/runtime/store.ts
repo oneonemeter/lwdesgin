@@ -321,15 +321,20 @@ export class RuntimeStore implements RuntimeSourceHost {
   ownsNode(node: RuntimeNodeLike | null | undefined): boolean {
     if (!node) return false;
     if (!this.graph) return true;
-    const model = (node as { model?: unknown }).model;
-    if (model) return model === this.graph;
+    // 优先按节点 id 在当前画布中查找，避免设计态与预览画布相互干扰
     const id = node.id;
-    if (!id || typeof this.graph.getCellById !== "function") return false;
-    try {
-      return this.graph.getCellById(id) === node;
-    } catch {
-      return false;
+    if (id && typeof this.graph.getCellById === "function") {
+      try {
+        return this.graph.getCellById(id) === node;
+      } catch {
+        return false;
+      }
     }
+    // 兜底：X6 节点的 model 指向 Graph 的 Model 实例，而不是 Graph 本身
+    const model = (node as { model?: unknown }).model;
+    if (!model) return false;
+    const graphModel = (this.graph as { model?: unknown }).model;
+    return graphModel ? model === graphModel : model === this.graph;
   }
 
   private getScope(extraScope?: Record<string, unknown>): Record<string, unknown> {

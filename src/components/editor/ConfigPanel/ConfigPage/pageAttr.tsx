@@ -186,7 +186,7 @@ const PageAttr = memo((props: IndexProps) => {
         // setCustomResolution(backgroundOption.size)
         return () => {
             graph.off(GraphEvent.onScale, onScale);
-            if (minimap) {
+            if (minimap && minimap.parentElement === minimapHost) {
                 minimapHost?.removeChild(minimap);
             }
         };

@@ -70,7 +70,7 @@ export function ActionsEditor({
             display: "flex",
             flexDirection: "column",
             gap: 4,
-            background: "#fafafa",
+            background: "var(--lw-panel-bg-soft)",
           }}
         >
           <div style={{ display: "flex", gap: 4, alignItems: "center" }}>

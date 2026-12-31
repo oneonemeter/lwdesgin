@@ -61,8 +61,16 @@ export function applyCssGrid(graph: Graph): () => void {
       : options.args
         ? [options.args]
         : [];
-    const minorColor = args[0]?.color || "#d6d6d6";
-    const majorColor = args[1]?.color || "#c0c0c0";
+    // 暗色皮肤下使用低对比度白色网格线，亮色保持页面配置的网格颜色
+    const darkTheme =
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.lwTheme === "dark";
+    const minorColor = darkTheme
+      ? "rgba(255, 255, 255, 0.06)"
+      : args[0]?.color || "#d6d6d6";
+    const majorColor = darkTheme
+      ? "rgba(255, 255, 255, 0.1)"
+      : args[1]?.color || "#c0c0c0";
     const factor = Math.max(2, args[1]?.factor || 4);
     const minorThickness = Math.max(1, args[0]?.thickness || 1);
     const majorThickness = Math.max(1, args[1]?.thickness || 1);

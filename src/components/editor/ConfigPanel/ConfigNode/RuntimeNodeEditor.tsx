@@ -98,7 +98,7 @@ export function RuntimeNodeEditor({ id }: { id: string }) {
             padding: 6,
             border: "1px solid #ececec",
             borderRadius: 6,
-            background: "#fafafa",
+            background: "var(--lw-panel-bg-soft)",
           }}
         >
           <div style={{ display: "flex", gap: 4, alignItems: "center" }}>

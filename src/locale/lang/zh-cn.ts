@@ -296,8 +296,6 @@ const zh = {
     "form.textbox.font.simsun": "宋体",
     "form.textbox.text": "文本",
     "form.textbox.visible": "是否显示",
-    "form.time": "时间显示",
-    "form.time.now": "当前时间为：",
     "general.altitude": "高度",
     "general.amplitude": "幅度",
     "general.animation": "动画",
@@ -736,5 +734,13 @@ const zh = {
     "shell.page.removeConfirm": "确定删除当前页面？",
     "shell.page.renameHint": "双击重命名",
     "shell.page.untitled": "未命名",
+    "appearance.dark": "暗色",
+    "appearance.light": "亮色",
+    "appearance.switchToEn": "切换为英文",
+    "appearance.switchToZh": "切换为中文",
+    "appearance.toDark": "切换到暗色",
+    "appearance.toLight": "切换到亮色",
+    "shell.demo.back": "返回设计器",
+    "shell.demo.open": "示例大屏",
 };
 export default zh;

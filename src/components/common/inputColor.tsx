@@ -2,6 +2,8 @@ import React, { useCallback, useState, CSSProperties, useRef } from "react";
 import { SketchPicker } from "react-color";
 import { useEffect } from "react";
 import tinycolor from "tinycolor2";
+import { SCREEN_PRESET_COLORS } from "./presetColors";
+
 interface IProps {
     value: string;
     onChange: (val) => void;
@@ -141,27 +143,7 @@ export const DebouncedColor = (props: IProps) => {
                         onClick={() => setDisplayColorPicker(false)}
                     />
                     <SketchPicker
-                        presetColors={[
-                            "#D0021B",
-                            "#F5A623",
-                            "#F8E71C",
-                            "#8B572A",
-                            "#7ED321",
-                            "#417505",
-                            "#BD10E0",
-                            "#4A90E2",
-                            "#50E3C2",
-                            "#B8E986",
-                            "#000000",
-                            "#4A4A4A",
-                            "#9B9B9B",
-                            "#064066",
-                            "#1D2D39",
-                            "#07213A",
-                            "#080D1C",
-                            "#0F2B24",
-                            "#FFFFFF",
-                        ]}
+                        presetColors={SCREEN_PRESET_COLORS}
                         disableAlpha={props.disableAlpha || false}
                         color={tinycolor(colorInputValue).toRgb()}
                         onChange={changeColor}

@@ -187,7 +187,7 @@ export function RuntimePageEditor({ pageIndex }: RuntimePageEditorProps) {
     display: "flex",
     flexDirection: "column" as const,
     gap: 4,
-    background: "#fafafa",
+    background: "var(--lw-panel-bg-soft)",
   };
 
   return (

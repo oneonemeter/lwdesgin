@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
-import { Button, Layout, message } from "antd";
-import { CloseOutlined } from "@ant-design/icons";
+import {
+  Button,
+  ConfigProvider,
+  Layout,
+  message,
+  theme as antdTheme,
+  Tooltip,
+} from "antd";
+import {
+  CloseOutlined,
+  MoonOutlined,
+  SunOutlined,
+  TranslationOutlined,
+} from "@ant-design/icons";
 import { Cell, Node } from "@antv/x6";
 import { cloneDeep } from "lodash";
 import locale from "/@/locale";
@@ -13,7 +25,7 @@ import { MenuEx } from "/@/components/editor/Menu";
 import { ControlBar } from "/@/components/editor/ControlBar";
 import Viewer from "/@/components/viewer";
 import { useDesignerHost } from "/@/host/DesignerHost";
-import StencilEx from "/@/plugins/index";
+import StencilEx, { reloadBuiltinPlugins } from "/@/plugins/index";
 import { Canvas3DStage } from "/@/components/canvas3d/Canvas3DStage";
 import { Operate } from "/@/components/editor/graph/operate";
 import {
@@ -28,15 +40,31 @@ import { dismissGroup } from "/@/components/editor/Menu/groupComponent";
 import editorStyles from "/@/components/editor/index.module.less";
 import styles from "./designer.module.less";
 import { translate } from "/@/utils/translate";
+import { normalizePageRuntime } from "/@/runtime";
 
 
 const { Content, Sider } = Layout;
 
+export interface DesignerPageProps {
+  /** 提供后页签栏右侧显示「示例大屏」入口 */
+  onOpenDemo?: () => void;
+}
+
 /**
- * 单体组态页：中间画布与右侧属性
+ * 单体组态页：中间画布与右侧属性；页签栏右侧支持亮/暗换肤与中英文切换
  */
-export function DesignerPage() {
+export function DesignerPage(props: DesignerPageProps = {}) {
   const [ready, setReady] = useState(false);
+  const [themeMode, setThemeMode] = useState<"light" | "dark">(() => {
+    if (
+      typeof localStorage !== "undefined" &&
+      localStorage.getItem("lw-theme") === "dark"
+    ) {
+      return "dark";
+    }
+    return "light";
+  });
+  const [lang, setLang] = useState(() => locale.intl().getLang());
   const [pageIndex, setPageIndex] = useState(0);
   const [, refreshPages] = useState(0);
   const [selectType, setSelectType] = useState(SelectType.Page);
@@ -92,7 +120,7 @@ export function DesignerPage() {
         events: [],
         watchers: [],
         sources: [],
-        theme: "light",
+        theme: themeMode,
         fit: "contain",
       },
     });
@@ -137,6 +165,45 @@ export function DesignerPage() {
   };
 
   const closePreview = () => setPreviewConfig(null);
+
+  /** 同步界面皮肤：html 标记 + 设计画布背景与网格 */
+  const applyThemeToCanvas = (mode: "light" | "dark") => {
+    document.documentElement.dataset.lwTheme = mode;
+    document.body.style.background = mode === "dark" ? "#141414" : "";
+    const graph = EditorGraph.graph;
+    if (!graph) return;
+    graph.drawBackground({ color: mode === "dark" ? "#141414" : "#f0f0f0" });
+    (graph as unknown as { drawGrid?: () => void }).drawGrid?.();
+  };
+
+  useEffect(() => {
+    if (!ready) return;
+    applyThemeToCanvas(themeMode);
+  }, [ready, themeMode]);
+
+  const toggleTheme = () => {
+    const next = themeMode === "dark" ? "light" : "dark";
+    setThemeMode(next);
+    try {
+      localStorage.setItem("lw-theme", next);
+    } catch {
+      // 存储不可用时仅切换本次会话
+    }
+    // 当前页面的大屏主题跟随整体换肤，预览时背景与组件配色保持一致
+    const page = EditorGraph.appConfig?.pages?.[pageIndex];
+    if (page) {
+      page.runtime = normalizePageRuntime({ ...(page.runtime ?? {}), theme: next });
+      refreshPages((value) => value + 1);
+    }
+  };
+
+  const toggleLang = () => {
+    const next = lang === "en" ? "zh-CN" : "en";
+    locale.intl().use(next);
+    setLang(next);
+    // 重新实例化内置组件，让组件名称与属性字段按新语言刷新
+    reloadBuiltinPlugins();
+  };
 
   useEffect(() => {
     if (!previewConfig) return undefined;
@@ -272,7 +339,16 @@ export function DesignerPage() {
   }, []);
 
   return (
-    <div className={styles.page}>
+    <ConfigProvider
+      locale={locale.intl().getAntdLocale()}
+      theme={{
+        algorithm:
+          themeMode === "dark"
+            ? antdTheme.darkAlgorithm
+            : antdTheme.defaultAlgorithm,
+      }}
+    >
+      <div className={styles.page}>
       <div id="minimap" style={{ display: "none" }} />
       <div id="menu" style={{ display: "none" }}>
         {ready && (
@@ -295,7 +371,7 @@ export function DesignerPage() {
           style={{ display: "flex", height: "100%" }}
         >
           <Sider
-            theme="light"
+            theme={themeMode}
             width={260}
             className={editorStyles.leftSider}
           >
@@ -320,6 +396,55 @@ export function DesignerPage() {
                 onAdd={addPage}
                 onRemove={removePage}
                 onRename={renamePage}
+                extra={
+                  <>
+                    {props.onOpenDemo ? (
+                      <Button size="small" onClick={props.onOpenDemo}>
+                        {translate("shell.demo.open")}
+                      </Button>
+                    ) : null}
+                    <Tooltip
+                      title={translate(
+                        themeMode === "dark"
+                          ? "appearance.toLight"
+                          : "appearance.toDark"
+                      )}
+                    >
+                      <Button
+                        size="small"
+                        icon={
+                          themeMode === "dark" ? (
+                            <SunOutlined />
+                          ) : (
+                            <MoonOutlined />
+                          )
+                        }
+                        onClick={toggleTheme}
+                      >
+                        {translate(
+                          themeMode === "dark"
+                            ? "appearance.light"
+                            : "appearance.dark"
+                        )}
+                      </Button>
+                    </Tooltip>
+                    <Tooltip
+                      title={translate(
+                        lang === "en"
+                          ? "appearance.switchToZh"
+                          : "appearance.switchToEn"
+                      )}
+                    >
+                      <Button
+                        size="small"
+                        icon={<TranslationOutlined />}
+                        onClick={toggleLang}
+                      >
+                        {lang === "en" ? "ZH" : "EN"}
+                      </Button>
+                    </Tooltip>
+                  </>
+                }
               />
             )}
             <div id="pannel" className={styles.canvasHost}>
@@ -330,7 +455,7 @@ export function DesignerPage() {
               {ready && <ControlBar />}
             </div>
           </Content>
-          <Sider theme="light" className={editorStyles.config} width={330}>
+          <Sider theme={themeMode} className={editorStyles.config} width={330}>
             {ready && <ConfigPanel key={pageIndex} pageIndex={pageIndex} />}
           </Sider>
         </Layout>
@@ -353,6 +478,7 @@ export function DesignerPage() {
           </Button>
         </div>
       )}
-    </div>
+      </div>
+    </ConfigProvider>
   );
 }

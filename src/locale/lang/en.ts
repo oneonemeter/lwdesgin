@@ -296,8 +296,6 @@ const en = {
     "form.textbox.font.simsun": "SimSun",
     "form.textbox.text": "Text",
     "form.textbox.visible": "Visible",
-    "form.time": "Time display",
-    "form.time.now": "Current time:",
     "general.altitude": "Height",
     "general.amplitude": "Amplitude",
     "general.animation": "Animation",
@@ -736,5 +734,13 @@ const en = {
     "shell.page.removeConfirm": "Delete this page?",
     "shell.page.renameHint": "Double-click to rename",
     "shell.page.untitled": "Untitled",
+    "appearance.dark": "Dark",
+    "appearance.light": "Light",
+    "appearance.switchToEn": "Switch to English",
+    "appearance.switchToZh": "Switch to Chinese",
+    "appearance.toDark": "Switch to dark",
+    "appearance.toLight": "Switch to light",
+    "shell.demo.back": "Back to designer",
+    "shell.demo.open": "Screen demo",
 };
 export default en;

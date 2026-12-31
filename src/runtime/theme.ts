@@ -1,6 +1,7 @@
 import type { RuntimeThemeName } from "./types";
 
 interface RuntimeThemeTokens {
+  bg: string;
   panel: string;
   panelBorder: string;
   text: string;
@@ -16,6 +17,7 @@ interface RuntimeThemeTokens {
 /** 大屏运行时主题 token：浅色（默认）、深色、工业风 */
 export const RUNTIME_THEME_TOKENS: Record<RuntimeThemeName, RuntimeThemeTokens> = {
   dark: {
+    bg: "#0b1220",
     panel: "rgba(22, 22, 24, 0.82)",
     panelBorder: "rgba(255, 255, 255, 0.22)",
     text: "#f2f2f2",
@@ -28,6 +30,7 @@ export const RUNTIME_THEME_TOKENS: Record<RuntimeThemeName, RuntimeThemeTokens> 
     track: "rgba(255, 255, 255, 0.14)",
   },
   light: {
+    bg: "#f0f0f0",
     panel: "rgba(255, 255, 255, 0.94)",
     panelBorder: "rgba(0, 0, 0, 0.16)",
     text: "#333333",
@@ -40,6 +43,7 @@ export const RUNTIME_THEME_TOKENS: Record<RuntimeThemeName, RuntimeThemeTokens> 
     track: "rgba(0, 0, 0, 0.1)",
   },
   industrial: {
+    bg: "#071a18",
     panel: "rgba(16, 34, 32, 0.82)",
     panelBorder: "rgba(0, 200, 170, 0.4)",
     text: "#e8fffb",
@@ -60,6 +64,7 @@ export function runtimeThemeVars(theme?: string): Record<string, string> {
     : "light") as RuntimeThemeName;
   const tokens = RUNTIME_THEME_TOKENS[key];
   return {
+    "--lw-screen-bg": tokens.bg,
     "--lw-screen-panel": tokens.panel,
     "--lw-screen-panel-border": tokens.panelBorder,
     "--lw-screen-text": tokens.text,

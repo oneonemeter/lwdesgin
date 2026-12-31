@@ -30,7 +30,7 @@ const EXPECTED_SHAPES = [
   "shape-screen-progress",
   "shape-screen-status-tag",
   "shape-screen-rich-text",
-  "shape-screen-scroll-table",
+  "shape-screen-data-table",
   "shape-screen-marquee",
 ];
 

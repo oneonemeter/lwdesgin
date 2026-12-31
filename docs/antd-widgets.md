@@ -115,7 +115,7 @@ export function AntdWidgetProvider({
 
 ## 1. 数据表格 DataTable（screen 分组）
 
-定位：配置化数据表格，补足 `scrollTable` 缺少的列定义、排序、分页、合并行样式；数据来自 `rows` 字段，运行时可整体绑定数组变量。
+定位：唯一的表格组件。标准模式使用 antd `Table`（列宽/对齐、分页、边框、尺寸）；开启 `autoScroll` 后切换为轻量滚动渲染，运行态对超出容器的行做无缝轮播。原「滚动表格」已合并进本组件并删除。数据来自 `rows` 字段，运行时可整体绑定数组变量。
 
 ```ts
 import { translate } from "/@/utils/translate";
@@ -153,20 +153,43 @@ class ScreenDataTable extends CommonComponentPlugin {
       { description: translate("screen.table.rowsDesc") }
     ),
     toggle("showHeader", translate("screen.field.showHeader"), true),
+    toggle("autoScroll", translate("screen.table.autoScroll"), false),
+    number("speed", translate("screen.field.speed"), 30, {
+      min: 5,
+      max: 300,
+      visibleWhen: when((v) => v.autoScroll === true),
+    }),
+    number("rowHeight", translate("screen.table.rowHeight"), 32, {
+      min: 18,
+      max: 100,
+      visibleWhen: when((v) => v.autoScroll === true),
+    }),
     toggle("stripe", translate("screen.table.stripe"), true),
-    toggle("bordered", translate("screen.dataTable.bordered"), false),
-    toggle("pagination", translate("screen.dataTable.pagination"), false),
+    toggle("bordered", translate("screen.dataTable.bordered"), false, {
+      visibleWhen: when((v) => v.autoScroll !== true),
+    }),
+    toggle("pagination", translate("screen.dataTable.pagination"), false, {
+      visibleWhen: when((v) => v.autoScroll !== true),
+    }),
     number("pageSize", translate("screen.dataTable.pageSize"), 6, {
       min: 1,
       max: 50,
       step: 1,
-      visibleWhen: when((v) => v.pagination === true),
+      visibleWhen: when(
+        (v) => v.autoScroll !== true && v.pagination === true
+      ),
     }),
-    select("size", translate("screen.field.size"), "middle", [
-      { value: "small", labelKey: "screen.field.size.small" },
-      { value: "middle", labelKey: "screen.field.size.middle" },
-      { value: "large", labelKey: "screen.field.size.large" },
-    ]),
+    select(
+      "size",
+      translate("screen.field.size"),
+      "middle",
+      [
+        { value: "small", labelKey: "screen.field.size.small" },
+        { value: "middle", labelKey: "screen.field.size.middle" },
+        { value: "large", labelKey: "screen.field.size.large" },
+      ],
+      { visibleWhen: when((v) => v.autoScroll !== true) }
+    ),
     number("fontSize", translate("screen.field.fontSize"), 14, {
       min: 10,
       max: 32,
@@ -191,21 +214,24 @@ export default ScreenDataTable;
 | `columns` | textArea | `设备\|name\n状态\|status\n数值\|value` | 每行一列：`标题\|字段\|宽度\|对齐`，字段为行对象属性名，宽度与对齐可省略 |
 | `rows` | textArea | `1#循环泵\|运行\|65`<br>`2#循环泵\|停止\|0`<br>`补水泵\|运行\|42` | `\|` 分隔文本行（按列顺序映射）；也支持 JSON 对象数组（按 `dataIndex` 取值） |
 | `showHeader` | toggle | `true` | 显示表头 |
+| `autoScroll` | toggle | `false` | 滚动模式：开启后改用轻量渲染，运行态无缝轮播，隐藏分页/边框/尺寸字段 |
+| `speed` | number | `30` | 滚动速度（px/s），仅 `autoScroll=true` 时显示 |
+| `rowHeight` | number | `32` | 行高（px），仅 `autoScroll=true` 时显示 |
 | `stripe` | toggle | `true` | 斑马纹 |
-| `bordered` | toggle | `false` | 网格线（映射 antd `bordered`） |
-| `pagination` | toggle | `false` | 分页 |
-| `pageSize` | number | `6` | 仅 `pagination=true` 时显示 |
-| `size` | select | `middle` | antd 表格密度 |
+| `bordered` | toggle | `false` | 网格线（映射 antd `bordered`，仅标准模式） |
+| `pagination` | toggle | `false` | 分页（仅标准模式） |
+| `pageSize` | number | `6` | 仅标准模式且 `pagination=true` 时显示 |
+| `size` | select | `middle` | antd 表格密度（仅标准模式） |
 | `fontSize` | number | `14` | 通过 `ConfigProvider` token 生效 |
 | `color` / `headerColor` | color | `""` | 留空走 `--lw-screen-text` / accent，与其它大屏组件一致 |
 | `emptyText` | text | `暂无数据` | 空态文案 |
 
 渲染要点：
 
-- `columns` 解析为 antd `ColumnsType`：`{ title, dataIndex, width?, align? }`；`rows` 复用 `parseTableRows` 归一化为 `string[][]`，比例映射列，再转 `Record<string, string>` 供 antd 使用。
-- 设计态：表格内容 `pointerEvents: none`，避免抢走 X6 拖拽；分页控件也一并禁用点击。
-- `pagination` 关闭时用 `pagination={false}`，开启时传 `{ pageSize, showSizeChanger: false, hideOnSinglePage: false }`。
-- 运行态绑定：`rows` 对应变量（`valueType: "any"`，可为对象数组或二维数组）；表格本身只读，不写回变量。
+- `columns` 统一解析为 `{ title, dataIndex, width?, align? }`；`rows` 归一化为按 `dataIndex` 取值的记录数组。两种模式共用同一套解析结果。
+- 标准模式：`columns` 映射为 antd `ColumnsType`；设计态整块 `pointerEvents: none`，避免抢走 X6 拖拽；`pagination` 关闭时用 `pagination={false}`，开启时传 `{ pageSize, showSizeChanger: false, hideOnSinglePage: false }`。
+- 滚动模式（`autoScroll`）：`scrollView.tsx` 用 flex 渲染表头与行，列宽取 `width`、对齐取 `align`（缺省首列左对齐、其余居中）；仅在运行态且行数大于 1 时按 `rows.length * rowHeight / speed` 计算时长做 `translateY(-50%)` 无缝循环，设计态静态展示便于编辑。
+- 运行态绑定：`rows` 对应变量（`valueType: "any"`，可为对象数组、二维数组或文本行）；表格本身只读，不写回变量。
 
 ## 2. 警告提示 Alert（screen 分组）
 
@@ -502,13 +528,13 @@ export default DatePicker;
 | `form.datePicker.allowClear` | 允许清除 | Allow clear |
 | `form.datePicker.background` | 背景颜色 | Background |
 
-> 现有 `screen.table.columns` / `screen.table.columnsDesc` 属于 `scrollTable`，语义不同，不修改；数据表格使用独立的 `screen.dataTable.*` 键。
+> 原 `scrollTable` 独有的 `screen.scrollTable`、`screen.table.columns` / `columnsDesc` / `defaultColumns` 键已随组件合并删除；表格与滚动字段复用 `screen.table.autoScroll` / `rowHeight` / `rows` / `stripe` / `headerColor` / `empty` 以及 `screen.dataTable.*`。
 
 ## 6. 实施顺序与验收
 
 1. `antd/widgetTheme.tsx` + `antd/widgetRuntime.ts`（主题上下文 + 设计态交互禁用）。
 2. `screen/alert` → `form/slider`（结构最简单，先验证主题与双向绑定链路）。
-3. `screen/dataTable`（列解析、分页、样式 token 覆盖）。
+3. `screen/dataTable`（列解析、分页、样式 token 覆盖；合并原 `scrollTable` 的 `autoScroll/speed/rowHeight` 滚动模式）。
 4. `form/datePicker`（单日期 / 范围 / 时间三种状态与回写）。
 5. 语言包、图标（4 个 svg）、测试 `test/AntdWidgets.test.ts`：
    - 四个插件的 `fields` 默认值、`runtime.valuePath` 与分组；
@@ -520,6 +546,6 @@ export default DatePicker;
 ## 7. 已知边界
 
 - `Alert` 的 `description` 暂不支持独立绑定，仅 `message` 可绑定；需要时后续再扩展 `RuntimeBinding` 的多值路径。
-- `DataTable` 第一版只读，行点击 / 选中写回变量（`selectedRow`）放到后续。
+- `DataTable` 第一版只读，行点击 / 选中写回变量（`selectedRow`）放到后续；标准模式与滚动模式渲染路径不同（antd Table / 轻量 flex），样式密度略有差异。
 - 日期范围双向绑定变量为数组，下游取值需用下标表达式；如希望变量拆成 `start` / `end` 两个变量，需要扩展组件为双值绑定，当前运行时只支持单一 `valuePath`。
 - antd 弹层（日期面板、下拉）挂载到 `document.body`，设计态被 `pointerEvents: none` 禁用不会弹出；运行态在 Viewer 中弹层 z-index 若被画布遮挡，需要统一调整 `zIndexPopup` token。

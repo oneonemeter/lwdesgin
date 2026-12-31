@@ -65,6 +65,9 @@ describe("Ant Design 画布组件声明", () => {
     );
     expect(tableValues).toMatchObject({
       showHeader: true,
+      autoScroll: false,
+      speed: 30,
+      rowHeight: 32,
       stripe: true,
       bordered: false,
       pagination: false,
@@ -124,9 +127,21 @@ describe("Ant Design 画布组件声明", () => {
 
   it("条件字段按当前值显隐", () => {
     const tableFields = new ScreenDataTable().getResolvedFields();
-    const pageSize = tableFields.find((field) => field.key === "pageSize");
-    expect(pageSize?.visibleWhen?.({ pagination: false })).toBe(false);
-    expect(pageSize?.visibleWhen?.({ pagination: true })).toBe(true);
+    const fieldOf = (key: string) =>
+      tableFields.find((field) => field.key === key);
+    expect(fieldOf("pageSize")?.visibleWhen?.({ pagination: false })).toBe(false);
+    expect(fieldOf("pageSize")?.visibleWhen?.({ pagination: true })).toBe(true);
+    expect(
+      fieldOf("pageSize")?.visibleWhen?.({ pagination: true, autoScroll: true })
+    ).toBe(false);
+    expect(fieldOf("speed")?.visibleWhen?.({ autoScroll: false })).toBe(false);
+    expect(fieldOf("speed")?.visibleWhen?.({ autoScroll: true })).toBe(true);
+    expect(fieldOf("rowHeight")?.visibleWhen?.({ autoScroll: true })).toBe(true);
+    expect(fieldOf("bordered")?.visibleWhen?.({ autoScroll: true })).toBe(false);
+    expect(fieldOf("bordered")?.visibleWhen?.({ autoScroll: false })).toBe(true);
+    expect(fieldOf("pagination")?.visibleWhen?.({ autoScroll: true })).toBe(
+      false
+    );
 
     const dateFields = new DatePicker().getResolvedFields();
     const placeholder = dateFields.find((field) => field.key === "placeholder");
@@ -182,6 +197,36 @@ describe("数据表格列与行解析", () => {
     ).toEqual([
       { name: "主泵", status: "运行" },
       { name: "循环泵", status: "停止" },
+    ]);
+  });
+
+  it("滚动模式复用同一套列与行解析，超出行高时按行轮播", () => {
+    const columns = parseDataTableColumns(
+      "时间|time|90\n设备|device|110\n等级|level|60|center\n描述|message"
+    );
+    const rows = parseDataTableRows(
+      "10:24:05|1# 循环泵|警告|电流偏高\n10:21:48|板式换热器|提示|温差偏离",
+      columns
+    );
+    expect(columns).toEqual([
+      { title: "时间", dataIndex: "time", width: 90 },
+      { title: "设备", dataIndex: "device", width: 110 },
+      { title: "等级", dataIndex: "level", width: 60, align: "center" },
+      { title: "描述", dataIndex: "message" },
+    ]);
+    expect(rows).toEqual([
+      {
+        time: "10:24:05",
+        device: "1# 循环泵",
+        level: "警告",
+        message: "电流偏高",
+      },
+      {
+        time: "10:21:48",
+        device: "板式换热器",
+        level: "提示",
+        message: "温差偏离",
+      },
     ]);
   });
 

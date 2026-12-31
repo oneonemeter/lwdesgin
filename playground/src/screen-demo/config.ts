@@ -84,7 +84,7 @@ const COPY = {
     loadRate: "负荷率",
     pressure: "管网压力",
     efficiency: "系统能效",
-    alarmColumns: "时间|设备|等级|描述",
+    alarmColumns: "时间|time|90\n设备|device|110\n等级|level|60|center\n描述|message",
     alarmRows:
       "10:24:05|1# 循环泵|警告|电流偏高\n10:21:48|板式换热器|提示|温差偏离设定值\n10:18:12|补水阀|提示|阀门开度已调整\n10:09:36|循环泵组|提示|切换至备用泵运行\n09:58:20|管网压力|警告|压力接近上限\n09:42:03|通信网关|正常|链路恢复",
     barItems: [
@@ -128,7 +128,7 @@ const COPY = {
     loadRate: "Load Rate",
     pressure: "Network Pressure",
     efficiency: "System Efficiency",
-    alarmColumns: "Time|Device|Level|Message",
+    alarmColumns: "Time|time|80\nDevice|device|120\nLevel|level|70|center\nMessage|message",
     alarmRows:
       "10:24:05|Pump 1|Warning|Current too high\n10:21:48|Heat Exchanger|Info|Temp diff out of range\n10:18:12|Make-up Valve|Info|Valve opening adjusted\n10:09:36|Pump Group|Info|Switched to standby pump\n09:58:20|Network Pressure|Warning|Pressure near upper limit\n09:42:03|Gateway|Normal|Link restored",
     barItems: [
@@ -663,7 +663,7 @@ export function buildScreenDemoConfig(
 
   // ---------- 右中：告警滚动表格 ----------
   nodes.push(
-    makeNode("shape-screen-scroll-table", 1424, 708, 464, 204, {
+    makeNode("shape-screen-data-table", 1424, 708, 464, 204, {
       columns: copy.alarmColumns,
       rows: copy.alarmRows,
       showHeader: true,

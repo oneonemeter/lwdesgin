@@ -444,16 +444,6 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
             <div id="stencil" className={editorStyles.stencil} />
           </Sider>
           <Content className={`${editorStyles.panel} ${styles.centerColumn}`}>
-            <div className={editorStyles.toolbar}>
-              {ready && (
-                <ToolBarEx
-                  canPaste={canPaste}
-                  canRedo={canRedo}
-                  canUndo={canUndo}
-                  handleClick={handleClick}
-                />
-              )}
-            </div>
             {ready && (
               <PageBar
                 pages={EditorGraph.appConfig?.pages ?? []}
@@ -532,6 +522,16 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
                 }
               />
             )}
+            <div className={editorStyles.toolbar}>
+              {ready && (
+                <ToolBarEx
+                  canPaste={canPaste}
+                  canRedo={canRedo}
+                  canUndo={canUndo}
+                  handleClick={handleClick}
+                />
+              )}
+            </div>
             <div id="pannel" className={styles.canvasHost}>
               {/* 页面整体保持 2D 平面；3D 场景由画布内的「3D 视口」组件独立渲染 */}
               <Canvas3DStage mode="2d" className={styles.canvas}>

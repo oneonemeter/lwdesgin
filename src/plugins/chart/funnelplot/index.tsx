@@ -9,6 +9,7 @@ import {
   chartTitleFields,
   chartTooltipFields,
   chartUnitField,
+  namedColorItems,
 } from "../commonFields";
 import { Funnelplot } from "./funnelplot";
 import funnelplotIcon from "./funnelplot.svg";
@@ -36,7 +37,10 @@ class Funnelplotchart extends CommonComponentPlugin {
       showColor: false,
     }),
     ...chartTooltipFields(),
-    ...chartDataItemStyleFields({ fontColorDefault: "#ffffff" }),
+    ...chartDataItemStyleFields({
+      fontColorDefault: "#ffffff",
+      resolveItems: namedColorItems,
+    }),
     ...chartLabelFields({ showColor: false }),
     select("showDataType", translate("chart.field.labelContent"), "chart.dataDisplay.data", [
       "chart.dataDisplay.data",

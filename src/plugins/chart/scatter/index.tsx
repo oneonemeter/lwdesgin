@@ -8,6 +8,7 @@ import {
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
+  scatterColorItems,
 } from "../commonFields";
 import ScatterChart from "./ScatterChart";
 import icon from "./scatter.svg";
@@ -27,7 +28,7 @@ class ScatterChartPlugin extends CommonComponentPlugin {
     ...chartLabelFields({ showDefault: false }).filter(
       (field) => field.key !== "labelColor"
     ),
-    ...chartDataItemStyleFields(),
+    ...chartDataItemStyleFields({ resolveItems: scatterColorItems }),
     ...chartAxisFields(),
     text(
       "xAxisName",

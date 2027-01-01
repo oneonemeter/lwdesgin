@@ -7,6 +7,7 @@ import {
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
+  sankeyColorItems,
 } from "../commonFields";
 import SankeyChart from "./SankeyChart";
 import icon from "./sankey.svg";
@@ -23,7 +24,7 @@ class SankeyChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.sankey")),
     ...chartTooltipFields(),
-    ...chartDataItemStyleFields(),
+    ...chartDataItemStyleFields({ resolveItems: sankeyColorItems }),
     ...chartLabelFields({ showColor: false }),
     textArea(
       "links",

@@ -66,7 +66,9 @@ export {
 } from "./plugins/chart/commonFields";
 export type {
   ChartAxisFieldsOptions,
+  ChartColorItem,
   ChartDataItemStyleFieldsOptions,
+  ChartItemColorsResolver,
   ChartLabelFieldsOptions,
   ChartLegendDisplayFieldsOptions,
   ChartLegendFieldOptions,

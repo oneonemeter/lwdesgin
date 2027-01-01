@@ -255,7 +255,10 @@ describe("新增图表 ECharts 选项生成", () => {
       symbolBoundingData: 20,
       itemStyle: { color: "#123456" },
     });
-    expect(series.data).toEqual([{ value: 10 }, { value: 20 }]);
+    expect(series.data).toEqual([
+      { value: 10, itemStyle: { color: "#123456" } },
+      { value: 20, itemStyle: { color: "#57C181" } },
+    ]);
     expect(series.label).toMatchObject({ show: true, formatter: "{c}℃" });
   });
 
@@ -362,7 +365,11 @@ describe("新增图表 ECharts 选项生成", () => {
     }) as LooseObject;
     const series = (option.series as LooseObject[])[0];
     expect(series).toMatchObject({ type: "sankey" });
-    expect(series.data).toEqual([{ name: "A" }, { name: "B" }, { name: "C" }]);
+    expect(series.data).toEqual([
+      { name: "A", itemStyle: { color: "#386db3" } },
+      { name: "B", itemStyle: { color: "#57C181" } },
+      { name: "C", itemStyle: { color: "#2CABE2" } },
+    ]);
     expect(series.links).toHaveLength(2);
   });
 

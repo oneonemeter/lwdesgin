@@ -15,6 +15,7 @@ import {
   chartTitleFields,
   chartTooltipFields,
   chartUnitField,
+  namedColorItems,
 } from "../commonFields";
 import { Bar } from "./bar";
 import barIcon from "./bar.svg";
@@ -33,7 +34,7 @@ class Barchart extends CommonComponentPlugin {
   };
   fields = [
     ...chartTitleFields(translate("chart.type.bar")),
-    ...chartDataItemStyleFields(),
+    ...chartDataItemStyleFields({ resolveItems: namedColorItems }),
     toggle("xAxisShow", translate("chart.field.xAxisShow"), true),
     color("xAxisColor", translate("chart.field.xAxisColor"), "black"),
     color("xAxisFontColor", translate("chart.field.xAxisText"), "black", {

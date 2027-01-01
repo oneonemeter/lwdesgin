@@ -12,6 +12,7 @@ import {
   chartLegendDisplayFields,
   chartNodeAttrs,
   chartTitleFields,
+  seriesColorItems,
 } from "../commonFields";
 import { Line } from "./line";
 import lineIcon from "./line.svg";
@@ -33,7 +34,7 @@ class Linechart extends CommonComponentPlugin {
       maxLength: 32,
     }),
     ...chartLegendDisplayFields({ showColor: false }),
-    ...chartDataItemStyleFields(),
+    ...chartDataItemStyleFields({ resolveItems: seriesColorItems }),
     ...chartAxisFields(),
     toggle("areaIsShow", translate("chart.field.areaFill"), false),
     toggle("imgChoice", translate("chart.field.tools"), true),

@@ -8,6 +8,7 @@ import {
   chartTitleFields,
   chartTooltipFields,
   chartUnitField,
+  hierarchyColorItems,
 } from "../commonFields";
 import SunburstChart from "./SunburstChart";
 import icon from "./sunburst.svg";
@@ -24,7 +25,10 @@ class SunburstChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.sunburst")),
     ...chartTooltipFields(),
-    ...chartDataItemStyleFields({ fontColorDefault: "#ffffff" }),
+    ...chartDataItemStyleFields({
+      fontColorDefault: "#ffffff",
+      resolveItems: hierarchyColorItems,
+    }),
     ...chartLabelFields({ showColor: false }),
     chartUnitField(),
     textArea(

@@ -9,6 +9,7 @@ import {
   chartTitleFields,
   chartTooltipFields,
   chartUnitField,
+  namedColorItems,
 } from "../commonFields";
 import PictorialBarChart from "./PictorialBarChart";
 import icon from "./pictorialBar.svg";
@@ -26,7 +27,10 @@ class PictorialBarChartPlugin extends CommonComponentPlugin {
     ...chartTitleFields(translate("chart.pictorialBar")),
     ...chartTooltipFields(),
     ...chartLabelFields().filter((field) => field.key !== "labelColor"),
-    ...chartDataItemStyleFields({ colorDefault: "#386db3" }),
+    ...chartDataItemStyleFields({
+      colorDefault: "#386db3",
+      resolveItems: namedColorItems,
+    }),
     ...chartAxisFields(),
     chartUnitField(),
     select("symbol", translate("chart.field.symbol"), "circle", [

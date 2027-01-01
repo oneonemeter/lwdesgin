@@ -1,6 +1,11 @@
-import type { AttributeField } from "/@/components/attrs/core/types";
+import {
+  type AttributeField,
+  type AttributeValues,
+  AttributeType,
+} from "/@/components/attrs/core/types";
 import {
   color,
+  custom,
   legend,
   number,
   select,
@@ -9,7 +14,17 @@ import {
 } from "/@/components/attrs/schema";
 import { translate } from "/@/utils/translate";
 import { Location } from "/@/plugins/commonPlugins/location";
-import { CHART_PALETTE } from "./chartData";
+import {
+  CHART_PALETTE,
+  groupScatterPoints,
+  parseHierarchy,
+  parseNamedValues,
+  parseSankey,
+  parseScatterPoints,
+  parseSeriesRows,
+  parseThemeRiver,
+  resolveItemColor,
+} from "./chartData";
 
 /** 图表节点共用的透明背景。 */
 export const chartNodeAttrs = {
@@ -120,15 +135,121 @@ export const chartFontFamilyOptions = [
   "form.textbox.font.kaiti",
 ];
 
+export interface ChartColorItem {
+  name: string;
+  color: string;
+  /** 分项颜色映射键，缺省使用 name */
+  key?: string;
+}
+
+export type ChartItemColorsResolver = (
+  values: AttributeValues
+) => ChartColorItem[];
+
 export interface ChartDataItemStyleFieldsOptions {
   colorDefault?: string;
   fontColorDefault?: string;
   fontSizeDefault?: number;
   fontFamilyDefault?: string;
   showColor?: boolean;
+  /** 提供后输出分项颜色字段 itemColors，按数据项分别设置颜色 */
+  resolveItems?: ChartItemColorsResolver;
 }
 
-/** 数据项样式：数据项颜色、字体颜色、字号与字体。 */
+function itemPrimaryColor(values: AttributeValues): string {
+  const raw = values.itemColor;
+  return typeof raw === "string" && raw.trim() ? raw.trim() : CHART_PALETTE[0];
+}
+
+function resolveColorItems(
+  values: AttributeValues,
+  entries: { name: string; inlineColor?: string }[]
+): ChartColorItem[] {
+  const primary = itemPrimaryColor(values);
+  return entries.map((entry, index) => ({
+    name: entry.name,
+    color: resolveItemColor(
+      values.itemColors,
+      entry.name,
+      index,
+      primary,
+      entry.inlineColor
+    ),
+  }));
+}
+
+/** 名称-数值类数据（饼图、漏斗、柱状、象形柱）的分项颜色解析。 */
+export function namedColorItems(values: AttributeValues): ChartColorItem[] {
+  return resolveColorItems(
+    values,
+    parseNamedValues(values.items).map((item) => ({
+      name: item.name,
+      inlineColor: item.color,
+    }))
+  );
+}
+
+/** 折线图按系列名解析分项颜色。 */
+export function seriesColorItems(values: AttributeValues): ChartColorItem[] {
+  return resolveColorItems(
+    values,
+    parseSeriesRows(values.categories, values.rows).series.map((series) => ({
+      name: series.name,
+    }))
+  );
+}
+
+/** 主题河流图按分类解析分项颜色。 */
+export function themeRiverColorItems(values: AttributeValues): ChartColorItem[] {
+  return resolveColorItems(
+    values,
+    parseThemeRiver(values.categories, values.rows).categories.map((name) => ({
+      name,
+    }))
+  );
+}
+
+/** 散点图分项颜色：有系列名时按系列分组，否则按散点逐点列出。 */
+export function scatterColorItems(values: AttributeValues): ChartColorItem[] {
+  const points = parseScatterPoints(values.points);
+  const hasSeries = points.some((point) => Boolean(point.series));
+  if (hasSeries) {
+    const groups = groupScatterPoints(points, translate("chart.scatter"));
+    return resolveColorItems(
+      values,
+      groups.map(([name]) => ({ name }))
+    );
+  }
+  const primary = itemPrimaryColor(values);
+  return points.map((point, index) => {
+    const label = `(${point.x}, ${point.y})`;
+    return {
+      name: label,
+      key: String(index),
+      color: resolveItemColor(values.itemColors, label, index, primary),
+    };
+  });
+}
+
+/** 桑基图按节点解析分项颜色。 */
+export function sankeyColorItems(values: AttributeValues): ChartColorItem[] {
+  return resolveColorItems(
+    values,
+    parseSankey(values.links).nodes.map((node) => ({ name: node.name }))
+  );
+}
+
+/** 矩形树图 / 旭日图按顶层节点解析分项颜色（子节点继承顶层颜色）。 */
+export function hierarchyColorItems(values: AttributeValues): ChartColorItem[] {
+  return resolveColorItems(
+    values,
+    parseHierarchy(values.data).map((node) => ({ name: node.name }))
+  );
+}
+
+/**
+ * 数据项样式：数据项颜色、分项颜色（可选）、字体颜色、字号与字体。
+ */
 export function chartDataItemStyleFields(
   options: ChartDataItemStyleFieldsOptions = {}
 ): AttributeField[] {
@@ -141,6 +262,20 @@ export function chartDataItemStyleFields(
         options.colorDefault ?? CHART_PALETTE[0]
       )
     );
+    if (options.resolveItems) {
+      fields.push(
+        custom(
+          "itemColors",
+          translate("chart.field.itemColors"),
+          AttributeType.ItemColors,
+          {},
+          {
+            description: translate("chart.field.itemColorsDesc"),
+            props: { resolveItems: options.resolveItems },
+          }
+        )
+      );
+    }
   }
   fields.push(
     color(

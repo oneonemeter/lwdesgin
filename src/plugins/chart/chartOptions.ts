@@ -4,7 +4,7 @@ import { Location, Reverse } from "/@/plugins/commonPlugins/location";
 import { getFontFamily } from "/@/utils/fontFamily";
 import {
   CHART_PALETTE,
-  chartColor,
+  groupScatterPoints,
   parseHierarchy,
   parseLabelList,
   parseMatrix,
@@ -14,6 +14,8 @@ import {
   parseScatterPoints,
   parseSeriesRows,
   parseThemeRiver,
+  pickItemColorOverride,
+  resolveItemColor,
   type ScatterPoint,
 } from "./chartData";
 
@@ -94,6 +96,22 @@ function itemPrimary(values: ChartValues, fallback = CHART_PALETTE[0]): string {
 
 function itemPalette(values: ChartValues): string[] {
   return [itemPrimary(values), ...CHART_PALETTE.slice(1)];
+}
+
+/** 数据项最终颜色：分项覆盖 > 数据内联颜色 > 主色/色板。 */
+function itemColorOf(
+  values: ChartValues,
+  index: number,
+  name?: string,
+  inlineColor?: string
+): string {
+  return resolveItemColor(
+    values.itemColors,
+    name,
+    index,
+    itemPrimary(values),
+    inlineColor
+  );
 }
 
 function itemFontFamily(values: ChartValues) {
@@ -194,15 +212,10 @@ export function buildScatterOption(values: ChartValues) {
   const points = parseScatterPoints(values.points);
   const baseSize = Math.max(2, num(values.symbolSize, 12));
   const fallbackName = translate("chart.scatter");
-  const groups = new Map<string, ScatterPoint[]>();
-  points.forEach((point) => {
-    const key = point.series || fallbackName;
-    const list = groups.get(key) ?? [];
-    list.push(point);
-    groups.set(key, list);
-  });
-  const entries: [string, ScatterPoint[]][] = groups.size
-    ? Array.from(groups.entries())
+  const hasSeries = points.some((point) => Boolean(point.series));
+  const groups = groupScatterPoints(points, fallbackName);
+  const entries: [string, ScatterPoint[]][] = groups.length
+    ? groups
     : [[fallbackName, []]];
   const unit = str(values.unit, "");
   const showTitle = values.showTitle !== false;
@@ -259,11 +272,15 @@ export function buildScatterOption(values: ChartValues) {
       name,
       type: "scatter" as const,
       symbolSize: baseSize,
-      data: list.map((point) => ({
+      data: list.map((point, pointIndex) => ({
         value: [point.x, point.y],
         symbolSize: point.size ?? baseSize,
+        // 无系列名时按散点序号逐点配色，有系列名时沿用系列颜色
+        ...(hasSeries
+          ? {}
+          : { itemStyle: { color: itemColorOf(values, pointIndex) } }),
       })),
-      itemStyle: { color: chartColor(index, itemPrimary(values)), opacity: 0.85 },
+      itemStyle: { color: itemColorOf(values, index, name), opacity: 0.85 },
       label: {
         show: values.isShow === true,
         ...itemTextStyle(values),
@@ -278,7 +295,6 @@ export function buildPictorialBarOption(values: ChartValues) {
   const items = parseNamedValues(values.items);
   const symbol = str(values.symbol, "circle");
   const size = Math.max(4, num(values.symbolSize, 18));
-  const color = itemPrimary(values);
   const unit = str(values.unit, "");
   const maxValue = items.reduce((max, item) => Math.max(max, item.value), 1);
 
@@ -304,8 +320,11 @@ export function buildPictorialBarOption(values: ChartValues) {
         symbolSize: size,
         symbolMargin: "20%",
         symbolBoundingData: maxValue,
-        data: items.map((item) => ({ value: item.value })),
-        itemStyle: { color },
+        data: items.map((item, index) => ({
+          value: item.value,
+          itemStyle: { color: itemColorOf(values, index, item.name, item.color) },
+        })),
+        itemStyle: { color: itemPrimary(values) },
         label: {
           show: values.isShow !== false,
           ...itemTextStyle(values),
@@ -319,12 +338,15 @@ export function buildPictorialBarOption(values: ChartValues) {
 
 /** 主题河流图选项。 */
 export function buildThemeRiverOption(values: ChartValues) {
-  const { data } = parseThemeRiver(values.categories, values.rows);
+  const { data, categories } = parseThemeRiver(values.categories, values.rows);
   const showTitle = values.showTitle !== false;
   const showLegend = values.lengendIsShow !== false;
+  const colors = categories.length
+    ? categories.map((name, index) => itemColorOf(values, index, name))
+    : itemPalette(values);
 
   return {
-    color: itemPalette(values),
+    color: colors,
     title: titleOf(values),
     legend: {
       show: showLegend,
@@ -428,9 +450,21 @@ export function buildHeatmapOption(values: ChartValues) {
   };
 }
 
+/** 顶层节点仅在用户单独覆盖颜色时写入 itemStyle，保留 ECharts 默认的层级配色。 */
+function colorizeHierarchyTopNodes(values: ChartValues, data: ReturnType<typeof parseHierarchy>) {
+  return data.map((node, index) => {
+    const override = pickItemColorOverride(
+      values.itemColors,
+      node.name,
+      index
+    );
+    return override ? { ...node, itemStyle: { color: override } } : node;
+  });
+}
+
 /** 矩形树图选项。 */
 export function buildTreemapOption(values: ChartValues) {
-  const data = parseHierarchy(values.data);
+  const data = colorizeHierarchyTopNodes(values, parseHierarchy(values.data));
   const showTitle = values.showTitle !== false;
   const unit = str(values.unit, "");
 
@@ -468,7 +502,7 @@ export function buildTreemapOption(values: ChartValues) {
 
 /** 旭日图选项。 */
 export function buildSunburstOption(values: ChartValues) {
-  const data = parseHierarchy(values.data);
+  const data = colorizeHierarchyTopNodes(values, parseHierarchy(values.data));
   const unit = str(values.unit, "");
 
   return {
@@ -508,6 +542,10 @@ export function buildSankeyOption(values: ChartValues) {
   if (!links.length) {
     return { ...base, series: [] };
   }
+  const data = nodes.map((node, index) => ({
+    ...node,
+    itemStyle: { color: itemColorOf(values, index, node.name) },
+  }));
   return {
     ...base,
     series: [
@@ -522,7 +560,7 @@ export function buildSankeyOption(values: ChartValues) {
         nodeGap: 12,
         nodeAlign: "justify" as const,
         emphasis: { focus: "adjacency" as const },
-        data: nodes,
+        data,
         links,
         label: {
           show: values.isShow !== false,
@@ -589,11 +627,10 @@ export function buildPieOption(values: ChartValues) {
   const tooltipPercent =
     str(values.showDataType, "chart.dataDisplay.data") === "chart.dataDisplay.percent";
   const labelShow = values.isShow !== false;
-  const primary = itemPrimary(values);
   const data = items.map((item, index) => ({
     name: item.name,
     value: item.value,
-    itemStyle: { color: item.color ?? chartColor(index, primary) },
+    itemStyle: { color: itemColorOf(values, index, item.name, item.color) },
   }));
 
   return {
@@ -689,11 +726,10 @@ export function buildFunnelOption(values: ChartValues) {
   const tooltipPercent =
     str(values.showDataType, "chart.dataDisplay.data") === "chart.dataDisplay.percent";
   const maxItemValue = items.reduce((max, item) => Math.max(max, item.value), 0);
-  const primary = itemPrimary(values);
   const data = items.map((item, index) => ({
     name: item.name,
     value: item.value,
-    itemStyle: { color: item.color ?? chartColor(index, primary) },
+    itemStyle: { color: itemColorOf(values, index, item.name, item.color) },
   }));
 
   return {
@@ -750,7 +786,6 @@ export function buildBarOption(values: ChartValues) {
   const fontFamily = itemFontFamily(values);
   const fontSize = itemFontSize(values);
   const textColor = str(values.itemFontColor, "black");
-  const primary = itemPrimary(values);
   const categoryLabel = { color: textColor, fontFamily, fontSize };
   const max = num(values.maxValue, 100);
   const splitLine = { lineStyle: { color: SPLIT_LINE } };
@@ -758,7 +793,7 @@ export function buildBarOption(values: ChartValues) {
   const data = items.map((item, index) => ({
     name: item.name,
     value: item.value,
-    itemStyle: { color: item.color ?? chartColor(index, primary) },
+    itemStyle: { color: itemColorOf(values, index, item.name, item.color) },
     label: {
       color: textColor,
       fontFamily,
@@ -924,16 +959,19 @@ export function buildLineOption(values: ChartValues) {
       axisLabel: axisTextStyle(values, "y"),
       splitLine: { lineStyle: { color: SPLIT_LINE } },
     },
-    series: datasets.map((dataset, index) => ({
-      name: dataset.name,
-      type: "line" as const,
-      smooth: false,
-      showSymbol: false,
-      symbol: "circle",
-      lineStyle: { color: chartColor(index, itemPrimary(values)), width: 1.5 },
-      itemStyle: { color: chartColor(index, itemPrimary(values)) },
-      ...(areaStyle ? { areaStyle } : {}),
-      data: dataset.values,
-    })),
+    series: datasets.map((dataset, index) => {
+      const seriesColor = itemColorOf(values, index, dataset.name);
+      return {
+        name: dataset.name,
+        type: "line" as const,
+        smooth: false,
+        showSymbol: false,
+        symbol: "circle",
+        lineStyle: { color: seriesColor, width: 1.5 },
+        itemStyle: { color: seriesColor },
+        ...(areaStyle ? { areaStyle } : {}),
+        data: dataset.values,
+      };
+    }),
   };
 }

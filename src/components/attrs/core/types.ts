@@ -12,6 +12,7 @@ export enum AttributeType {
   NumberInput = "numberInput",
   Switch = "switch",
   ColorInput = "colorInput",
+  ItemColors = "itemColors",
   Select = "select",
   Radio = "radio",
   Legend = "lengend",

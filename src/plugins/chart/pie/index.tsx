@@ -9,6 +9,7 @@ import {
   chartTitleFields,
   chartTooltipFields,
   chartUnitField,
+  namedColorItems,
 } from "../commonFields";
 import { Pie } from "./pie";
 import pieIcon from "./pie.svg";
@@ -38,7 +39,7 @@ class Piechart extends CommonComponentPlugin {
       "chart.dataDisplay.data",
       "chart.dataDisplay.percent",
     ]),
-    ...chartDataItemStyleFields(),
+    ...chartDataItemStyleFields({ resolveItems: namedColorItems }),
     ...chartLabelFields({ showLineColor: true, showColor: false }),
     ...chartTooltipFields(),
     select("showDataType", translate("chart.field.tooltipContent"), "chart.dataDisplay.data", [

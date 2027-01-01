@@ -17,6 +17,51 @@ export function chartColor(index: number, primary?: string): string {
   return CHART_PALETTE[index % CHART_PALETTE.length];
 }
 
+/** 分项颜色映射：key 为数据项名称（或序号字符串），value 为颜色。 */
+export type ItemColorMap = Record<string, string>;
+
+/** 过滤非法分项颜色，仅保留非空字符串。 */
+export function normalizeItemColorMap(value: unknown): ItemColorMap {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const map: ItemColorMap = {};
+  Object.entries(value as Record<string, unknown>).forEach(([key, raw]) => {
+    if (typeof raw === "string" && raw.trim()) {
+      map[key] = raw.trim();
+    }
+  });
+  return map;
+}
+
+/** 读取某个数据项的显式分项颜色覆盖（优先名称，其次序号）。 */
+export function pickItemColorOverride(
+  itemColors: unknown,
+  name: string | undefined,
+  index: number
+): string | undefined {
+  const map = normalizeItemColorMap(itemColors);
+  if (name && map[name]) return map[name];
+  return map[String(index)];
+}
+
+/**
+ * 计算数据项最终颜色，优先级：
+ * 分项颜色覆盖（itemColors） > 数据内联颜色 > 主色（首项）与默认色板。
+ */
+export function resolveItemColor(
+  itemColors: unknown,
+  name: string | undefined,
+  index: number,
+  primary: string,
+  inlineColor?: string
+): string {
+  const override = pickItemColorOverride(itemColors, name, index);
+  if (override) return override;
+  if (typeof inlineColor === "string" && inlineColor.trim()) {
+    return inlineColor.trim();
+  }
+  return chartColor(index, primary);
+}
+
 export function toFiniteNumber(value: unknown, fallback = 0): number {
   if (typeof value === "number") {
     return Number.isFinite(value) ? value : fallback;
@@ -167,6 +212,21 @@ export function parseScatterPoints(input: unknown): ScatterPoint[] {
     );
   }
   return points;
+}
+
+/** 按系列名分组散点，保持首次出现顺序，供选项生成与分项颜色解析复用。 */
+export function groupScatterPoints(
+  points: ScatterPoint[],
+  fallbackName: string
+): [string, ScatterPoint[]][] {
+  const groups = new Map<string, ScatterPoint[]>();
+  points.forEach((point) => {
+    const key = point.series || fallbackName;
+    const list = groups.get(key) ?? [];
+    list.push(point);
+    groups.set(key, list);
+  });
+  return Array.from(groups.entries());
 }
 
 export interface NamedValue {

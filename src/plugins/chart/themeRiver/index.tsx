@@ -8,6 +8,7 @@ import {
   chartNodeAttrs,
   chartTitleFields,
   chartTooltipFields,
+  themeRiverColorItems,
 } from "../commonFields";
 import ThemeRiverChart from "./ThemeRiverChart";
 import icon from "./themeRiver.svg";
@@ -26,7 +27,7 @@ class ThemeRiverChartPlugin extends CommonComponentPlugin {
     ...chartTooltipFields(),
     ...chartLegendDisplayFields({ showColor: false }),
     ...chartLabelFields({ showColor: false }),
-    ...chartDataItemStyleFields(),
+    ...chartDataItemStyleFields({ resolveItems: themeRiverColorItems }),
     text(
       "categories",
       translate("chart.field.categories"),

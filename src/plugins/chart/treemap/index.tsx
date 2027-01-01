@@ -8,6 +8,7 @@ import {
   chartTitleFields,
   chartTooltipFields,
   chartUnitField,
+  hierarchyColorItems,
 } from "../commonFields";
 import TreemapChart from "./TreemapChart";
 import icon from "./treemap.svg";
@@ -24,7 +25,10 @@ class TreemapChartPlugin extends CommonComponentPlugin {
   fields = [
     ...chartTitleFields(translate("chart.treemap")),
     ...chartTooltipFields(),
-    ...chartDataItemStyleFields({ fontColorDefault: "#ffffff" }),
+    ...chartDataItemStyleFields({
+      fontColorDefault: "#ffffff",
+      resolveItems: hierarchyColorItems,
+    }),
     ...chartLabelFields({ showColor: false }),
     chartUnitField(),
     textArea(

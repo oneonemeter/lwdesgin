@@ -15,7 +15,7 @@
 | 组件 | id | 主数据字段 | 默认格式 |
 | --- | --- | --- | --- |
 | 散点图 / 气泡图 | `shape-scatter` | `points` | 每行 `x,y[,气泡大小[,系列名]]`，或 JSON `[[x,y,size?,series?]]` / `[{ x, y, size?, series? }]` |
-| 象形柱图 | `shape-pictorial-bar` | `items` | 每行 `名称\|数值`，或 JSON 数组 / 对象 |
+| 象形柱图 | `shape-pictorial-bar` | `items` | 每行 `名称\|数值[\|颜色]`，或 JSON 数组 / 对象 |
 | 主题河流图 | `shape-theme-river` | `rows` | `categories` 为分类（`\|` 分隔）；`rows` 每行 `时间\|值1\|值2…`，时间建议 `YYYY-MM-DD` |
 | 热力图 | `shape-heatmap` | `matrix` | `xLabels` / `yLabels` 为分类；`matrix` 每行对应一个 Y 分类，列值用 `\|` 或逗号分隔 |
 | 矩形树图 | `shape-treemap` | `data` | 每行 `路径\|数值`，路径用 `/` 分隔层级，例如 `供暖/一次网\|260`；也支持 JSON 树 |
@@ -30,7 +30,7 @@
 | 组件 | id | 主数据字段 | 格式 |
 | --- | --- | --- | --- |
 | 饼图 | `shape-pie` | `items` | 每行 `名称\|数值[\|颜色]`；也支持 JSON 数组或对象 |
-| 雷达图 | `shape-radar` | `items` | 每行 `指标\|数值[\|颜色]`；`maxValue` 为指标满量程（默认 100） |
+| 雷达图 | `shape-radar` | `items` | 每行 `指标\|数值`；`maxValue` 为指标满量程（默认 100） |
 | 漏斗图 | `shape-funnelplot` | `items` | 每行 `阶段\|数值[\|颜色]`；漏斗量程自动取最大值 |
 | 柱状图 / 条形图 | `shape-bar` | `items` | 每行 `名称\|数值[\|颜色]`；`direction` 可切换横向 |
 | 折线图 | `shape-line` | `rows` | `categories` 为系列名（`\|` 分隔）；`rows` 每行 `时间\|值1\|值2…`，列顺序对应系列 |
@@ -40,9 +40,10 @@
 带 X / Y 坐标轴的图表（折线、柱状、散点、象形柱、热力图、K 线）共用两组配置字段：
 
 - **坐标轴**（`chartAxisFields`）：`xAxisShow` / `yAxisShow`（显示坐标轴）、`xAxisColor` / `yAxisColor`（轴线颜色）、`xAxisFontColor` / `yAxisFontColor`（轴文字颜色）、`xAxisBound` / `yAxisBound`（留白）。
-- **数据项**（`chartDataItemStyleFields`）：`itemColor`（数据项颜色，默认 `#386db3`；多系列时作用于首个系列，其余沿用色板）、`itemFontColor`（数据项字体颜色，控制数据标签、柱状图分类文字等）、`itemFontSize`（数据项字号，默认 12）、`itemFontFamily`（数据项字体）。
+- **数据项**（`chartDataItemStyleFields`）：`itemColor`（数据项主色，默认 `#386db3`；多系列时作用于首个系列/首项，其余沿用色板）、`itemColors`（分项颜色，按面板列出各数据项并逐项取色，可选）、`itemFontColor`（数据项字体颜色，控制数据标签、柱状图分类文字等）、`itemFontSize`（数据项字号，默认 12）、`itemFontFamily`（数据项字体）。
+- **分项颜色**（`itemColors`，字段类型 `itemColors`，默认 `{}`）：属性面板的“分项颜色”会列出当前数据项并逐个提供取色器，只记录被单独覆盖的项（可点“恢复默认”清除）。颜色优先级为 `itemColors`（按数据项名称，其次序号）> 数据内联颜色（`items` 第三列 / JSON `color`）> `itemColor` 与默认色板。支持图表：饼图、柱状图/条形图、漏斗图、象形柱图、折线图（系列）、主题河流图（分类）、散点图（有系列名按系列，无系列名按散点逐点）、桑基图（节点）、矩形树图/旭日图（顶层节点，子节点继承颜色）。
 
-热力图使用 `lowColor` / `highColor` 控制渐变色带，K 线图使用 `upColor` / `downColor` 控制涨跌颜色，这两类图表不提供 `itemColor`，但保留数据项字体颜色、字号与字体配置；雷达图由 `areaColor` 控制填充颜色，同样提供字体颜色、字号与字体配置。
+热力图使用 `lowColor` / `highColor` 控制渐变色带，K 线图使用 `upColor` / `downColor` 控制涨跌颜色，这两类图表不提供 `itemColor`，但保留数据项字体颜色、字号与字体配置；雷达图由 `areaColor` 控制填充颜色，同样提供字体颜色、字号与字体配置；仪表盘没有分项颜色。
 
 其余图表（饼图、漏斗图、主题河流图、矩形树图、旭日图、桑基图）也统一提供 `itemColor`（主色/首个系列颜色）、`itemFontColor`、`itemFontSize`、`itemFontFamily`，作用于数据标签、图例等文字；仪表盘使用原有的 `chartColor` / `chartSize`（数值）与 `scaleColor` / `scaleSize`（刻度）。
 

@@ -1,15 +1,11 @@
 import { useEffect, useState, useRef } from "react";
-import { Row, Col } from "/@/components/common/Grid";
-import { Tabs, Slider, Divider, InputNumber, Select, message, Switch, Tooltip } from "antd";
+import { Tabs, Divider, InputNumber, message } from "antd";
 import EditorGraph from "../../graph";
 import { Cell, Node } from "@antv/x6";
 import intl from "react-intl-universal";
-import { Debounced } from "/@/utils/debounced";
 import { AnimationNode } from "./animation";
 import { debounce } from "lodash";
 import { EventNode } from "./event";
-import { colorCache } from "./animationOption";
-import { DebouncedColor } from "../../../common/inputColor";
 import { X6AttributePanel } from "/@/components/attrs/x6";
 import { RuntimeNodeEditor } from "./RuntimeNodeEditor";
 import {
@@ -28,23 +24,14 @@ interface IProps {
     id: string;
 }
 interface NodeAttrs {
-    stroke: string;
-    strokeWidth: number;
-    fill: string;
     fontSize: number;
     color: string;
     refHeight: number;
     refWidth: number;
     xPosiition: number;
     yPosiition: number;
-    fillPart2: string;
-    fillPart3: string;
     points: string;
-    selectVal: string;
-    rectType: number;
     rotate: number;
-    moveable?: boolean;
-    //  edgeNum:number;
 }
 
 const getPorts = (id: string) => {
@@ -66,23 +53,14 @@ const ConfigNode = (props: IProps) => {
     const { id } = props;
     const [cellName, setCellName] = useState<string>();
     const [attrs, setAttrs] = useState<NodeAttrs>({
-        stroke: "#5F95FF",
-        strokeWidth: 1,
-        fill: "rgba(95,149,255,0.05)",
         fontSize: 13,
         color: "rgba(0,0,0,0.85)",
         refHeight: 0,
         refWidth: 0,
         yPosiition: 0,
         xPosiition: 0,
-        fillPart2: "rgba(95,14,255,0.05)",
-        fillPart3: "rgba(95,14,255,0.05)",
         points: EditorGraph.graph.getCellById(id)?.attr("body/refPoints"),
-        selectVal: "general.cell.body.fill",
-        rectType: 0,
         rotate: 0,
-        //  moveable:false,
-        //  edgeNum:6,
     });
     //defaultPorts
     const [ports, setPorts] = useState({});
@@ -106,64 +84,16 @@ const ConfigNode = (props: IProps) => {
 
             const size = cell.size();
             const position = cell.position();
-            const a = cell.attr("body/fill/stops") as LooseObject[] | undefined;
-            //const rectRx = cell.attr("body/rx");
-            /*let reactTypeValue="直角";
-            if(rectRx == 0){
-                reactTypeValue="直角";
-            }else if(rectRx == 15){
-                reactTypeValue="圆角";
-            }
-            console.log(attrs.rectType);
-            console.log(rectRx);*/
-            // setAttr("rectType",reactTypeValue);
-            if (a) {
-                setAttrs({
-                    stroke: cell.attr("body/stroke"),
-                    strokeWidth: cell.attr("body/strokeWidth"),
-                    fill: a[0]?.color?.toString()
-                        ? a[0].color.toString()
-                        : "rgba(95,14,255,0.05)",
-                    fontSize: cell.attr("text/fontSize"),
-                    color: cell.attr("text/fill"),
-                    refHeight: size.height,
-                    refWidth: size.width,
-                    xPosiition: position.x,
-                    yPosiition: position.y,
-                    fillPart2: a[1]?.color.toString()
-                        ? a[1].color.toString()
-                        : "rgba(95,14,255,0.05)",
-                    fillPart3: a[2]?.color.toString()
-                        ? a[2].color.toString()
-                        : "rgba(95,14,255,0.05)",
-                    points: points,
-                    selectVal: "general.cell.body.gradient",
-                    rectType: cell.attr("body/rx"),
-                    rotate: cell.getAngle(),
-                    //moveable:!(cellRef.current?.data ? (cellRef.current!.data?.moveable==true || cellRef.current!.data?.moveable == undefined) : true),
-                    //edgeNum:points.length,
-                });
-            } else {
-                setAttrs({
-                    stroke: cell.attr("body/stroke"),
-                    strokeWidth: cell.attr("body/strokeWidth"),
-                    fill: cell.attr("body/fill"),
-                    fontSize: cell.attr("text/fontSize"),
-                    color: cell.attr("text/fill"),
-                    refHeight: size.height,
-                    refWidth: size.width,
-                    xPosiition: position.x,
-                    yPosiition: position.y,
-                    fillPart2: cell.attr("body/fill/stops"),
-                    fillPart3: cell.attr("body/fill/stops/color"),
-                    points: points,
-                    selectVal: "general.cell.body.fill",
-                    rectType: cell.attr("body/rx"),
-                    rotate: cell.getAngle(),
-                    //    moveable:!(cellRef.current?.data ? (cellRef.current!.data?.moveable==true || cellRef.current!.data?.moveable == undefined) : true),
-                    // edgeNum:points.length,
-                });
-            }
+            setAttrs({
+                fontSize: cell.attr("text/fontSize"),
+                color: cell.attr("text/fill"),
+                refHeight: size.height,
+                refWidth: size.width,
+                xPosiition: position.x,
+                yPosiition: position.y,
+                points: points,
+                rotate: cell.getAngle(),
+            });
         }
         return () => {
             const graph = EditorGraph.graph;
@@ -209,55 +139,6 @@ const ConfigNode = (props: IProps) => {
             ...prev,
             [key]: val,
         }));
-    };
-
-    const onStrokeChange = (val: string) => {
-        setAttr("stroke", val);
-        cellRef.current!.attr("body/stroke", val);
-    };
-
-    const onStrokeWidthChange = (val: number) => {
-        setAttr("strokeWidth", val);
-        cellRef.current!.attr("body/strokeWidth", val);
-    };
-
-    const onOneColorChange = (val: string) => {
-        cellRef.current!.attr("body/fill", val);
-        setAttr("fill", val);
-        cellRef.current && colorCache.set(cellRef.current, val);
-    };
-    const onFillChange = (val: string) => {
-        cellRef.current!.attr("body/fill", {
-            type: "linearGradient",
-            stops: [{ offset: "20%", color: val }],
-        });
-        setAttr("fill", val);
-    };
-    const onFillChange1 = (val: string) => {
-        //渐变色中间区域
-
-        cellRef.current!.attr("body/fill", {
-            type: "linearGradient",
-            stops: [
-                { offset: "20%", color: attrs.fill },
-                /*{ offset: '20%', color: val },*/
-
-                { offset: "50%", color: val },
-            ],
-        });
-        setAttr("fillPart2", val);
-    };
-    const onFillChange2 = (val: string) => {
-        //渐变色后端区域
-        setAttr("fillPart3", val);
-        cellRef.current!.attr("body/fill", {
-            type: "linearGradient",
-            stops: [
-                { offset: "20%", color: attrs.fill },
-                { offset: "50%", color: attrs.fillPart2 },
-                { offset: "80%", color: val },
-            ],
-        });
     };
 
     const onFontSizeChange = (val: number | null) => {
@@ -317,100 +198,37 @@ const ConfigNode = (props: IProps) => {
             cell.position(position.x, val);
         }
     };
-    const debounced = new Debounced().debouncedChange;
-
     //改变多边形坐标
     const changePoints = (val) => {
         setAttr("points", val);
         cellRef.current!.attr("body/refPoints", val);
-    };
-    const polygonAttr = () => {
-        return (
-            <Row align="middle" justify="center" wrap={false}>
-                <Col span={8}>{translate("editor.node.polygon")}</Col>
-                <Col span={12}>
-                    {/* <Input
-                        type="text"
-                        value={attrs.points}
-                        style={{ width: "100%" }}
-                        onChange={(e) =>
-                            debounced(e, (val) => changePoints(val), 100)
-                        }
-                    /> */}
-                    <Select
-                        value={attrs.points}
-                        onChange={(e) => {
-                            changePoints(e);
-                        }}
-                    >
-                        <Select.Option value={"0,0 30,0 15,-19"}>
-                            {translate("basic.triangle")}
-                        </Select.Option>
-                        <Select.Option value={"0,0 30,0 30,30 0,30"}>
-                            {translate("basic.quadrilateral")}
-                        </Select.Option>
-                        <Select.Option value={"5,0 25,0 30,-15 15,-27 0,-15"}>
-                            {intl.get("basic.Pentagon")}
-                        </Select.Option>
-                        <Select.Option value={"15,0 42,0 57,15 42,30 15,30 0,15"}>
-                            {translate("basic.hexagon")}
-                        </Select.Option>
-                        <Select.Option value={"15,0 25,5 30,15 23,26 7,26 0,15 5,5"}>
-                            {translate("basic.heptagon")}
-                        </Select.Option>
-                        <Select.Option value={"1.414,0 3.414,0 4.828,1.414 4.828,3.414 3.414,4.828 1.414,4.828 0,3.414 0,1.414"}>
-                            {translate("basic.octagon")}
-                        </Select.Option>
-                        <Select.Option value={"5,0 8,1 10,4 9,8 7,10 3,10 1,8 0,4 2,1"}>
-                            {translate("basic.nonagon")}
-                        </Select.Option>
-                        <Select.Option value={"4,0 7,0 10,1 11,4 10,7 7,8 4,8 1,7 0,4 1,1"}>
-                            {translate("basic.decagon")}
-                        </Select.Option>
-                    </Select>
-                </Col>
-            </Row>
-        );
-    };
-    const showOff = (e) => {
-        const val = e;
-        setAttr("selectVal", val);
-        if (val === "general.cell.body.fill")
-            cellRef.current!.attr("body/fill", "rgba(95,14,255,0)");
-    };
-    const changeRect = (e) => {
-        // let val = e.target.value;
-
-        setAttr("rectType", e);
-        const cell = cellRef.current as Node;
-        cell.attr("body/rx", e);
-        cell.attr("body/ry", e);
-    };
-    const showOneColor = () => {
-        if (
-            (attrs.selectVal ? attrs.selectVal : "general.cell.body.fill") ==
-            "general.cell.body.fill"
-        ) {
-            return "inline";
-        } else {
-            return "none";
-        }
-    };
-    const showFillColor = () => {
-        if (
-            (attrs.selectVal ? attrs.selectVal : "general.cell.body.fill") ==
-            "general.cell.body.gradient"
-        ) {
-            return "inline";
-        } else {
-            return "none";
-        }
     };
     const changeRotate = (val) => {
         setAttr("rotate", val);
         const cell = cellRef.current as Node;
         cell.rotate(val, { absolute: true });
     };
+    const polygonField = () => (
+        <AttributeField
+            field={{
+                key: "points",
+                label: translate("editor.node.polygon"),
+                type: AttributeType.Select,
+                options: [
+                    { value: "0,0 30,0 15,-19", label: translate("basic.triangle") },
+                    { value: "0,0 30,0 30,30 0,30", label: translate("basic.quadrilateral") },
+                    { value: "5,0 25,0 30,-15 15,-27 0,-15", label: translate("basic.Pentagon") },
+                    { value: "15,0 42,0 57,15 42,30 15,30 0,15", label: translate("basic.hexagon") },
+                    { value: "15,0 25,5 30,15 23,26 7,26 0,15 5,5", label: translate("basic.heptagon") },
+                    { value: "1.414,0 3.414,0 4.828,1.414 4.828,3.414 3.414,4.828 1.414,4.828 0,3.414 0,1.414", label: translate("basic.octagon") },
+                    { value: "5,0 8,1 10,4 9,8 7,10 3,10 1,8 0,4 2,1", label: translate("basic.nonagon") },
+                    { value: "4,0 7,0 10,1 11,4 10,7 7,8 4,8 1,7 0,4 1,1", label: translate("basic.decagon") },
+                ],
+            }}
+            value={attrs.points}
+            onChange={changePoints}
+        />
+    );
     const cellNameBlur = (value: string) => {
         if (value.length == 0) {
             setCellName(cellRef.current?.data.cellName);
@@ -439,38 +257,16 @@ const ConfigNode = (props: IProps) => {
         }
     };
 
-    const applyCustomFill = (value: unknown) => {
-        const cell = cellRef.current;
-        if (!cell) return;
-        if (typeof value === "string") {
-            onOneColorChange(value);
-            setAttr("selectVal", "general.cell.body.fill");
-            return;
-        }
-        if (value && typeof value === "object") {
-            const fill = value as LooseObject;
-            const stops = Array.isArray(fill.stops) ? fill.stops : [];
-            cell.attr("body/fill", fill);
-            if (stops.length) {
-                setAttr("fill", String(stops[0]?.color ?? "rgba(95,14,255,0.05)"));
-                setAttr("fillPart2", String(stops[1]?.color ?? "rgba(95,14,255,0.05)"));
-                setAttr("fillPart3", String(stops[2]?.color ?? "rgba(95,14,255,0.05)"));
-                setAttr("selectVal", "general.cell.body.gradient");
-            }
-        }
-    };
-
     const applyCustomData = (data: Record<string, unknown>) => {
         const cell = cellRef.current;
         if (!cell) return;
         const fields = pluginManager.getAttributeFieldsByShape(cell.shape) ?? [];
         const fieldKeys = new Set(fields.map((field) => field.key));
         const geometryKeys = new Set<string>(NODE_GEOMETRY_KEYS);
-        const styleKeys = new Set<string>(NODE_STYLE_KEYS);
-        const hasStyle = cell.data?.editable != null;
+        const editableCell = cell.data?.editable != null;
         const reservedKeys = new Set<string>([
             ...NODE_GEOMETRY_KEYS,
-            ...(hasStyle ? NODE_STYLE_KEYS : []),
+            ...(editableCell ? NODE_STYLE_KEYS : []),
             ...fields.map((field) => field.key),
             "customDataExtra",
         ]);
@@ -479,11 +275,7 @@ const ConfigNode = (props: IProps) => {
         let valuesChanged = false;
         const extraData: Record<string, unknown> = {};
         Object.entries(data).forEach(([key, value]) => {
-            if (
-                fieldKeys.has(key) &&
-                !geometryKeys.has(key) &&
-                !(hasStyle && styleKeys.has(key))
-            ) {
+            if (fieldKeys.has(key) && !geometryKeys.has(key)) {
                 nextValues[key] = value;
                 valuesChanged = true;
             } else if (!reservedKeys.has(key)) {
@@ -525,18 +317,12 @@ const ConfigNode = (props: IProps) => {
         if (isNumber(data.y)) onrefYChange(data.y);
         if (isNumber(data.rotation)) changeRotate(data.rotation);
 
-        if (hasStyle) {
-            if (typeof data.stroke === "string") onStrokeChange(data.stroke);
-            if (isNumber(data.strokeWidth)) {
-                onStrokeWidthChange(data.strokeWidth);
-            }
+        if (editableCell) {
             if (isNumber(data.fontSize)) onFontSizeChange(data.fontSize);
             if (typeof data.fontColor === "string") {
                 onColorChange(data.fontColor);
             }
-            if (isNumber(data.rectType)) changeRect(data.rectType);
             if (typeof data.points === "string") changePoints(data.points);
-            if ("fill" in data) applyCustomFill(data.fill);
         }
     };
 
@@ -563,150 +349,108 @@ const ConfigNode = (props: IProps) => {
             setPorts(false);
         }
     };
-    const styleRect = () => {
-        return (
-            <div>
-                <Row align="middle" justify="center">
-                    <Col span={8}>{translate("config.node.rectStyle")}</Col>
-                    <Col span={12}>
-                        <Select
-                            value={attrs.rectType ? attrs.rectType : 0}
-                            onChange={changeRect.bind(this)}
-                        >
-                            <Select.Option value={0}>
-                                {intl.get("general.cell.body.rect")}
-                            </Select.Option>
-                            <Select.Option value={15}>
-                                {intl.get("general.cell.body.fillet")}
-                            </Select.Option>
-                        </Select>
-                    </Col>
-                </Row>
-            </div>
-        );
-    };
-    const styleAttr = () => {
-        return (
-            <div>
-                <Divider titlePlacement="start">
-                    {intl.get("general.style")}
-                </Divider>
-                {cellRef.current != null &&
-                    cellRef.current.data != null &&
-                    cellRef.current.data.editable != null &&
-                    cellRef.current.data.isPolygon != null &&
-                    polygonAttr()}
-                {/* <Row align="middle" justify="center" wrap={false}>
-                    <Col span={8}>旋转角度:</Col>
-                    <Col span={12}>
-                        <InputNumber
-                            value={attrs.rotate}
-                            onChange={changeRotate}
-                        />
-                    </Col>
-                </Row> */}
-                <Row align="middle" justify="center">
-                    <Col span={8}>{intl.get("general.cell.body.stroke")}</Col>
-                    <Col span={12}>
-                        <DebouncedColor
-                            value={attrs?.stroke}
-                            style={{ width: "100%" }}
-                            onChange={onStrokeChange}
-                        />
-                    </Col>
-                </Row>
-                <Row align="middle" justify="center">
-                    <Col span={8}>
-                        {intl.get("general.cell.body.strokeWidth")}
-                    </Col>
-                    <Col span={10}>
-                        <Slider
-                            min={0}
-                            max={5}
-                            step={1}
-                            value={attrs.strokeWidth}
-                            onChange={onStrokeWidthChange}
-                        />
-                    </Col>
-                    <Col span={2}>
-                        <div className="result">{attrs.strokeWidth}</div>
-                    </Col>
-                </Row>
-                <Row align="middle" justify="center">
-                    <Col span={8}>
-                        <Select
-                            value={
-                                attrs.selectVal
-                                    ? attrs.selectVal
-                                    : "general.cell.body.fill"
-                            }
-                            onChange={showOff.bind(this)}
-                        >
-                            <Select.Option value="general.cell.body.fill">
-                                {intl.get("general.cell.body.fill")}
-                            </Select.Option>
-                            <Select.Option value="general.cell.body.gradient">
-                                {intl.get("general.cell.body.gradient")}
-                            </Select.Option>
-                        </Select>
-                    </Col>
-                    <Col span={12} style={{ display: showOneColor() }}>
-                        <DebouncedColor
-                            value={attrs?.fill != "transparent" ? attrs?.fill : "#ffffffff"}
-                            style={{ width: "100%" }}
-                            onChange={onOneColorChange}
-                        />
-                    </Col>
-                    <Col span={12} style={{ display: showFillColor() }}>
-                        <DebouncedColor
-                            value={attrs?.fill != "transparent" ? attrs?.fill : "#ffffffff"}
-                            style={{ width: "100%" }}
-                            onChange={onFillChange}
-                        />
-                        <DebouncedColor
-                            value={attrs?.fillPart2 != "transparent" ? attrs?.fillPart2 : "#ffffffff"}
-                            style={{ width: "100%" }}
-                            onChange={onFillChange1}
-                        />
-                        <DebouncedColor
-                            value={attrs?.fillPart3 != "transparent" ? attrs?.fillPart3 : "#ffffffff"}
-                            style={{ width: "100%" }}
-                            onChange={onFillChange2}
-                        />
-                    </Col>
-                </Row>
-                {cellRef.current != null &&
-                    cellRef.current.data != null &&
-                    cellRef.current.data.editable != null &&
-                    cellRef.current.shape === "rect" &&
-                    styleRect()}
-                <Divider titlePlacement="start">{intl.get("general.font")}</Divider>
-                <Row align="middle" justify="center">
-                    <Col span={8}>{intl.get("general.cell.fontSize")}</Col>
-                    <Col span={10}>
-                        <InputNumber
-                            min={1}
-                            max={100}
-                            value={attrs.fontSize}
-                            onChange={onFontSizeChange}
-                        />
-                    </Col>
-                    <Col span={2}></Col>
-                </Row>
-                <Row align="middle" justify="center">
-                    <Col span={8}>{intl.get("general.cell.fill")}</Col>
-                    <Col span={12}>
-                        <DebouncedColor
-                            value={attrs.color}
-                            style={{ width: "100%" }}
-                            onChange={(val) => onColorChange(val)}
-                        />
-                    </Col>
-                </Row>
-            </div>
-        );
-    };
 
+    const geometryCellStyle = {
+        display: "flex",
+        alignItems: "center",
+        gap: 4,
+        flex: "1 1 0",
+        minWidth: 0,
+    } as const;
+
+    const geometryLabelStyle = {
+        flex: "0 0 auto",
+        fontSize: 12,
+        lineHeight: "20px",
+        whiteSpace: "nowrap",
+        color: "var(--lw-text-color)",
+    } as const;
+
+    /** 尺寸与位置：两行紧凑布局（W/H 一行，X/Y/旋转 一行） */
+    const renderGeometryFields = () => {
+        const resolution = EditorGraph.appConfig.resolution;
+        const inputStyle = { flex: "1 1 0", minWidth: 0, width: "100%" } as const;
+        return (
+            <div
+                style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                    padding: "0 8px",
+                    marginBottom: 6,
+                }}
+            >
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <label style={geometryCellStyle} title="W">
+                        <span style={geometryLabelStyle}>W</span>
+                        <InputNumber
+                            size="small"
+                            controls={false}
+                            min={1}
+                            max={resolution.width}
+                            value={attrs.refWidth}
+                            onChange={onrefWidhtChange}
+                            style={inputStyle}
+                        />
+                    </label>
+                    <label style={geometryCellStyle} title="H">
+                        <span style={geometryLabelStyle}>H</span>
+                        <InputNumber
+                            size="small"
+                            controls={false}
+                            min={1}
+                            max={resolution.height}
+                            value={attrs.refHeight}
+                            onChange={onrefHeightChange}
+                            style={inputStyle}
+                        />
+                    </label>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <label style={geometryCellStyle} title="X">
+                        <span style={geometryLabelStyle}>X</span>
+                        <InputNumber
+                            size="small"
+                            controls={false}
+                            min={0}
+                            max={resolution.width - attrs.refWidth}
+                            value={Math.round(attrs.xPosiition * 100) / 100}
+                            onChange={onrefXChange}
+                            style={inputStyle}
+                        />
+                    </label>
+                    <label style={geometryCellStyle} title="Y">
+                        <span style={geometryLabelStyle}>Y</span>
+                        <InputNumber
+                            size="small"
+                            controls={false}
+                            min={0}
+                            max={resolution.height - attrs.refHeight}
+                            value={Math.round(attrs.yPosiition * 100) / 100}
+                            onChange={onrefYChange}
+                            style={inputStyle}
+                        />
+                    </label>
+                    <label
+                        style={geometryCellStyle}
+                        title={translate("editor.node.rotation")}
+                    >
+                        <span style={geometryLabelStyle}>
+                            {translate("editor.node.rotationShort")}
+                        </span>
+                        <InputNumber
+                            size="small"
+                            controls={false}
+                            precision={1}
+                            value={attrs.rotate || 0}
+                            onChange={changeRotate}
+                            style={inputStyle}
+                        />
+                    </label>
+                </div>
+            </div>
+        );
+    };
     return (
         <Tabs defaultActiveKey="1" centered items={[
             {
@@ -722,64 +466,7 @@ const ConfigNode = (props: IProps) => {
                         <Divider titlePlacement="start">
                             {intl.get("general.size_position")}
                         </Divider>
-                        <AttributeField
-                            field={{
-                                key: "width",
-                                label: "W:",
-                                type: AttributeType.NumberInput,
-                                min: 1,
-                                max: EditorGraph.appConfig.resolution.width,
-                            }}
-                            value={attrs.refWidth}
-                            onChange={onrefWidhtChange}
-                        />
-                        <AttributeField
-                            field={{
-                                key: "height",
-                                label: "H:",
-                                type: AttributeType.NumberInput,
-                                min: 1,
-                                max: EditorGraph.appConfig.resolution.height,
-                            }}
-                            value={attrs.refHeight}
-                            onChange={onrefHeightChange}
-                        />
-                        <AttributeField
-                            field={{
-                                key: "x",
-                                label: "X:",
-                                type: AttributeType.NumberInput,
-                                min: 0,
-                                max:
-                                    EditorGraph.appConfig.resolution.width -
-                                    attrs.refWidth,
-                            }}
-                            value={Math.round(attrs.xPosiition * 100) / 100}
-                            onChange={onrefXChange}
-                        />
-                        <AttributeField
-                            field={{
-                                key: "y",
-                                label: "Y:",
-                                type: AttributeType.NumberInput,
-                                min: 0,
-                                max:
-                                    EditorGraph.appConfig.resolution.height -
-                                    attrs.refHeight,
-                            }}
-                            value={Math.round(attrs.yPosiition * 100) / 100}
-                            onChange={onrefYChange}
-                        />
-                        <AttributeField
-                            field={{
-                                key: "rotation",
-                                label: translate("editor.node.rotation"),
-                                type: AttributeType.NumberInput,
-                                precision: 1,
-                            }}
-                            value={attrs.rotate || 0}
-                            onChange={changeRotate}
-                        />
+                        {renderGeometryFields()}
                         {/* <Row align="middle" justify="start" wrap={false}>
                         <Col span={2}></Col>
                         <Col span={5}>快速定位</Col>
@@ -908,10 +595,6 @@ const ConfigNode = (props: IProps) => {
                             ></Switch>
                         </Col>
                     </Row> */}
-                        {cellRef.current != null &&
-                            cellRef.current.data != null &&
-                            cellRef.current.data.editable != null &&
-                            styleAttr()}
                         {cellRef.current != null && (
                             <div>
                                 <Divider titlePlacement="start">
@@ -932,6 +615,35 @@ const ConfigNode = (props: IProps) => {
                                         cellNameBlur((cellName ?? "").trim());
                                     }}
                                 />
+                                {cellRef.current?.data?.editable != null && (
+                                    <>
+                                        <AttributeField
+                                            field={{
+                                                key: "fontSize",
+                                                label: intl.get("general.cell.fontSize"),
+                                                type: AttributeType.NumberInput,
+                                                min: 1,
+                                                max: 100,
+                                            }}
+                                            value={attrs.fontSize}
+                                            onChange={(value) =>
+                                                onFontSizeChange(value as number | null)
+                                            }
+                                        />
+                                        <AttributeField
+                                            field={{
+                                                key: "fontColor",
+                                                label: intl.get("general.cell.fill"),
+                                                type: AttributeType.ColorInput,
+                                            }}
+                                            value={attrs.color}
+                                            onChange={(value) =>
+                                                onColorChange(String(value ?? ""))
+                                            }
+                                        />
+                                    </>
+                                )}
+                                {cellRef.current?.data?.isPolygon != null && polygonField()}
                                 {(() => {
                                     const cell = cellRef.current;
                                     const fields =

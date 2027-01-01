@@ -1,7 +1,7 @@
 import type { Node } from "@antv/x6";
 import { describe, expect, it } from "vitest";
 import type { AttributeField } from "/@/components/attrs/core/types";
-import { buildNodeCustomData } from "/@/components/editor/ConfigPanel/ConfigNode/customData";
+import { buildNodeCustomData, NODE_STYLE_KEYS } from "/@/components/editor/ConfigPanel/ConfigNode/customData";
 
 const createNode = (editable: boolean): Node =>
   ({
@@ -44,17 +44,13 @@ describe("node custom data", () => {
       height: 78,
       rotation: 15,
       title: "真实标题",
-      stroke: "#ff0000",
-      strokeWidth: 3,
-      fill: "#00ff00",
       fontSize: 20,
       fontColor: "#0000ff",
-      rectType: 15,
       points: "0,0 1,1",
     });
   });
 
-  it("原生图形节点才包含样式参数", () => {
+  it("原生图形节点才包含文本与多边形数据", () => {
     expect(buildNodeCustomData(createNode(false), fields)).toEqual({
       name: "节点",
       x: 12,
@@ -64,6 +60,10 @@ describe("node custom data", () => {
       rotation: 15,
       title: "真实标题",
     });
+  });
+
+  it("基础图形数据只保留文本与多边形参数，不再重复旧样式键", () => {
+    expect([...NODE_STYLE_KEYS]).toEqual(["fontSize", "fontColor", "points"]);
   });
 
   it("保留没有对应节点参数的自定义数据", () => {

@@ -24,6 +24,7 @@ import {
 import { X6CellContext } from "./X6CellContext";
 import {
   BASE_RADIUS_KEY,
+  BASE_STYLE_KEYS,
   applyNativeBaseStyle,
   isBaseStyleKey,
 } from "../schema/baseStyle";
@@ -77,6 +78,18 @@ export function X6AttributePanel({
     };
     applyNativeBaseStyle(cell, current, { onlyNonDefault: true });
   }, [cell, fields]);
+
+  // 自定义数据 JSON 等外部修改基础样式时，同样同步回原生图形的 SVG attrs
+  const prevBaseRef = useRef<{ cell: Cell; values: AttributeValues } | null>(null);
+  useEffect(() => {
+    if (cell.shape.startsWith("shape-")) return;
+    const prev = prevBaseRef.current;
+    prevBaseRef.current = { cell, values };
+    if (!prev || prev.cell !== cell) return;
+    const changed = BASE_STYLE_KEYS.filter((key) => values[key] !== prev.values[key]);
+    if (!changed.length) return;
+    applyNativeBaseStyle(cell, values, { onlyNonDefault: true, forceKeys: changed });
+  }, [cell, values]);
 
   const handleChange = (
     key: string,

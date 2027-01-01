@@ -1,6 +1,5 @@
 import type { UploadFile } from "antd/lib/upload/interface";
 import { translate } from "/@/utils/translate";
-import { prefix } from "/@/utils/config";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { AttributeType } from "/@/components/attrs/core";
 import { custom } from "/@/components/attrs/schema";
@@ -20,23 +19,7 @@ class SlideShow extends CommonComponentPlugin {
       "fileList",
       translate("form.slideshow.images"),
       AttributeType.ImageList,
-      [
-        {
-          uid: "a",
-          url: `${prefix}/static/slideshow/slide1.png`,
-          name: translate("form.slideshow.image1"),
-        },
-        {
-          uid: "b",
-          url: `${prefix}/static/slideshow/slide2.png`,
-          name: translate("form.slideshow.image2"),
-        },
-        {
-          uid: "c",
-          url: `${prefix}/static/slideshow/slide3.png`,
-          name: translate("form.slideshow.image3"),
-        },
-      ],
+      [],
       {
         props: {
           fileNamePrefix: translate("general.image"),

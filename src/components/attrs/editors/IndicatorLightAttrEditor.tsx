@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- 归一化工具与编辑器组件放在一起便于维护 */
 import { Input, InputNumber, Select, Switch, Button } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import type { AttributeRendererProps } from "../core/types";

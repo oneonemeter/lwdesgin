@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- 边动画的类型/归一化工具与面板放在一起便于维护 */
 import React, { useEffect, useState, useRef } from "react";
 import { Row, Col } from "/@/components/common/Grid";
 import { Slider, Select, Switch, Divider, InputNumber } from "antd";
@@ -6,67 +7,65 @@ import { Edge } from "@antv/x6";
 import { DebouncedColor } from "../../../common/inputColor";
 import EditorGraph from "../../graph";
 import { translate } from "/@/utils/translate";
-import BindOption from "/@/components/common/bindOption";
-import type { commonConfig, DataType } from "/@/interface/bindConfig";
+import {
+    Animation,
+    EdgeMotionPoint,
+    EDGE_MOTION_POINTS,
+    EDGE_TOKEN_POINTS,
+    defaultEdgeAnimation,
+    normalizeEdgeAnimation,
+} from "./animationOption";
 
-export interface Animation {
-    value: boolean | number;
-    point: string;
-    pointcolor: string;
-    r: number;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    frequency: number;
-    timeLength: number;
-    config?: LooseObject;
-    dataType?: string;
-}
-
-const defaultObj: Animation = {
-    value: false,
-    point: "circle",
-    pointcolor: "#e14689",
-    r: 2,
-    x: -2,
-    y: -1.5,
-    width: 4,
-    height: 3,
-    frequency: 500,
-    timeLength: 4000,
-    config: {
-        noCR: true,
-        scopeCR: true,
-        behavior: "switch",
-        condition: [true],
-        boolValue: [true, false],
-        switchLabel: [translate("animation.on")]
-    },
-    dataType:"boolean",
+export type {
+    Animation,
+    EdgeMotionPoint,
 };
+export {
+    EDGE_MOTION_POINTS,
+    EDGE_TOKEN_POINTS,
+    normalizeEdgeAnimation,
+};
+
+const pointOptions: { value: EdgeMotionPoint; labelKey: string }[] = [
+    { value: "circle", labelKey: "general.dot" },
+    { value: "waterDrop", labelKey: "general.effect.waterDrop" },
+    { value: "arrow", labelKey: "general.effect.arrow" },
+    { value: "flow", labelKey: "general.effect.flow" },
+    { value: "breath", labelKey: "general.effect.breath" },
+    { value: "rect", labelKey: "general.rectangular" },
+];
 
 export const AnimationEdge = (props) => {
     const { id } = props;
     const { Option } = Select;
     const edgeRef = useRef<Edge | undefined>(undefined);
-    const [animation, setAnimations] = useState<Animation>(EditorGraph.graph?.getCellById(props.id)?.data?.values?.animation || defaultObj);
+    const [animation, setAnimations] = useState<Animation>(
+        normalizeEdgeAnimation(
+            EditorGraph.graph?.getCellById(props.id)?.data?.values?.animation
+        )
+    );
 
     useEffect(() => {
         const cellView = EditorGraph.graph?.findViewByCell(id);
         if (cellView && cellView.isEdgeView()) edgeRef.current = cellView.cell;
         const data: LooseObject = edgeRef.current?.getData();
-        if (data?.values?.animation) {
-            setAnimations(data.values.animation);
-        } else {
-            setAnimations(defaultObj);
-        }
+        setAnimations(normalizeEdgeAnimation(data?.values?.animation));
     }, [id]);
 
     useEffect(() => {
         if (!animation) return;
-        edgeRef.current?.setData({ values: { animation } }, { silent: true });
-    }, [animation]);
+        const cell = edgeRef.current;
+        if (!cell) return;
+        // replaceData 整体写入，确保旧工程的条件配置字段被真正移除
+        const data = cell.getData() ?? {};
+        cell.replaceData(
+            {
+                ...data,
+                values: { ...(data.values ?? {}), animation },
+            },
+            { silent: true }
+        );
+    }, [animation, animation?.value]);
 
     const setAnimation = (key: string, val: LooseValue) => {
         setAnimations((prev) => ({
@@ -75,14 +74,23 @@ export const AnimationEdge = (props) => {
         }));
     };
 
-    const isShow = (checked: boolean) => setAnimation("value", checked);
-    const onPointChange = (val: string) => setAnimation("point", val);
-    const onsetRChange = (val: number) => setAnimation("r", val);
-    const onPointColorChange = (val: string) => setAnimation("pointcolor", val);
-    const onsetWidthChange = (val: number) => setAnimation("width", val);
-    const onsetHeightChange = (val: number) => setAnimation("height", val);
-    const onsetFrequency = (val: number | null) => setAnimation("frequency", val);
-    const onsetTimeLength = (val: number | null) => setAnimation("timeLength", val);
+    /** 开关直接控制播放，同时清掉旧工程的条件配置 */
+    const toggleAnimation = (checked: boolean) => {
+        setAnimations((prev) => ({
+            ...prev,
+            value: checked,
+            dataType: "boolean",
+            config: undefined,
+        }));
+    };
+
+    const isToken = EDGE_TOKEN_POINTS.includes(animation.point);
+    const isLine = animation.point === "flow" || animation.point === "breath";
+    const sizeLabel = isLine
+        ? translate("general.lineWidth")
+        : animation.point === "circle"
+          ? translate("general.dotSize")
+          : translate("general.motionSize");
 
     return (
         <div
@@ -97,45 +105,9 @@ export const AnimationEdge = (props) => {
                 </Divider>
                 <Col span={8}>{intl.get("general.playAnimation")}</Col>
                 <Col span={12} style={{ display: "flex" }}>
-                {/* {animation.dataType == "boolean" && <Switch
-                        style={{ margin: "5px 10px 0 0" }}
-                        checked={animation.value}
-                        onClick={(e)=>{
-                            isShow(e);
-                        }}
-                    />} */}
-                    <BindOption
-                        value={animation.value}
-                        dataType={animation?.dataType as DataType}
-                        config={(animation?.config ||  {
-                            noCR: true,
-                            scopeCR: true,
-                            behavior: "switch",
-                            condition: [true],
-                            boolValue: [true, false],
-                switchLabel: [translate("animation.on")]
-                        }) as commonConfig}
-                        onValueChange={(value)=>{
-                            setAnimation('value',value)
-                        }}
-                        onChange={(config, dataType) => {
-                            if (dataType == 'boolean') {
-                                setAnimations({
-                                    ...animation,
-                                    value:Boolean(animation.value),
-                                    config,
-                                    dataType,
-                                })
-                            }
-                            if (dataType == 'number') {
-                                setAnimations({
-                                    ...animation,
-                                    value: Number(animation.value),
-                                    config,
-                                    dataType,
-                                })
-                            }
-                        }}
+                    <Switch
+                        checked={Boolean(animation.value)}
+                        onClick={(checked) => toggleAnimation(checked)}
                     />
                 </Col>
             </Row>
@@ -145,14 +117,13 @@ export const AnimationEdge = (props) => {
                     <Select
                         style={{ width: "100%" }}
                         value={animation.point}
-                        onChange={onPointChange}
+                        onChange={(val) => setAnimation("point", val)}
                     >
-                        <Option value="circle">
-                            {intl.get("general.dot")}
-                        </Option>
-                        <Option value="rect">
-                            {intl.get("general.rectangular")}
-                        </Option>
+                        {pointOptions.map((item) => (
+                            <Option value={item.value} key={item.value}>
+                                {translate(item.labelKey)}
+                            </Option>
+                        ))}
                     </Select>
                 </Col>
             </Row>
@@ -162,18 +133,7 @@ export const AnimationEdge = (props) => {
                     <DebouncedColor
                         value={animation.pointcolor}
                         style={{ width: "100%" }}
-                        onChange={onPointColorChange}
-                    />
-                </Col>
-            </Row>
-            <Row align="middle" justify="center">
-                <Col span={8}>{intl.get("general.frequency")}</Col>
-                <Col span={12}>
-                    <InputNumber
-                        min={100}
-                        value={animation.frequency}
-                        style={{ width: "100%" }}
-                        onChange={onsetFrequency}
+                        onChange={(val) => setAnimation("pointcolor", val)}
                     />
                 </Col>
             </Row>
@@ -184,20 +144,33 @@ export const AnimationEdge = (props) => {
                         min={1000}
                         value={animation?.timeLength}
                         style={{ width: "100%" }}
-                        onChange={onsetTimeLength}
+                        onChange={(val) => setAnimation("timeLength", val)}
                     />
                 </Col>
             </Row>
-            {animation.point == "circle" && (
+            {isToken && (
                 <Row align="middle" justify="center">
-                    <Col span={8}>{intl.get("general.dotSize")}</Col>
+                    <Col span={8}>{intl.get("general.frequency")}</Col>
+                    <Col span={12}>
+                        <InputNumber
+                            min={100}
+                            value={animation.frequency}
+                            style={{ width: "100%" }}
+                            onChange={(val) => setAnimation("frequency", val)}
+                        />
+                    </Col>
+                </Row>
+            )}
+            {animation.point !== "rect" && (
+                <Row align="middle" justify="center">
+                    <Col span={8}>{sizeLabel}</Col>
                     <Col span={10}>
                         <Slider
                             min={1}
                             max={12}
                             step={1}
                             value={animation?.r}
-                            onChange={onsetRChange}
+                            onChange={(val) => setAnimation("r", val)}
                         />
                     </Col>
                     <Col span={2}>
@@ -215,7 +188,7 @@ export const AnimationEdge = (props) => {
                                 max={12}
                                 step={1}
                                 value={animation?.width}
-                                onChange={onsetWidthChange}
+                                onChange={(val) => setAnimation("width", val)}
                             />
                         </Col>
                         <Col span={2}>
@@ -232,7 +205,7 @@ export const AnimationEdge = (props) => {
                                 max={12}
                                 step={1}
                                 value={animation?.height}
-                                onChange={onsetHeightChange}
+                                onChange={(val) => setAnimation("height", val)}
                             />
                         </Col>
                         <Col span={2}>

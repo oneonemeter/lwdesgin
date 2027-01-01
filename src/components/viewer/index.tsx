@@ -14,7 +14,6 @@ import {
     animationInit,
     changeNodeDataEvent,
     isShow,
-    nodeClickOrDbClickEvent,
     signalEvent,
     soundPlay,
 } from "../editor/ConfigPanel/ConfigNode/event/eventMethod";
@@ -277,25 +276,12 @@ const Viewer = (props) => {
             signalEvent(EditorGraph.graph);
             changeNodeDataEvent(EditorGraph.graph);
             changeEdgeDataEvent(EditorGraph.graph);
-            nodeClickOrDbClickEvent(EditorGraph.graph, "click");
-            nodeClickOrDbClickEvent(EditorGraph.graph, "dblclick");
             EditorGraph.graph?.fromJSON(
                 appConfig.pages[currentPageIndex]?.pageData || []
             );
 
             animationInit(EditorGraph.graph);
 
-            graph!.current?.on("node:mouseenter", ({ cell, e }) => {
-                const p = graph!.current.clientToGraph(e.clientX, e.clientY);
-                if (cell?.data?.values?.eventAttr?.eventOptions.length > 0) {
-                    const element = options.container?.querySelector(
-                        `[data-cell-id="${cell.id}"]`
-                    );
-                    if (element?.getAttribute("style") != "cursor:pointer") {
-                        element?.setAttribute("style", "cursor:pointer");
-                    }
-                }
-            });
             graph!.current?.on("node:mouseleave", ({ cell, e }) => {
                 cell.removeTools();
             });

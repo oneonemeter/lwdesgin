@@ -5,7 +5,6 @@ import { Cell, Node } from "@antv/x6";
 import intl from "react-intl-universal";
 import { AnimationNode } from "./animation";
 import { debounce } from "lodash";
-import { EventNode } from "./event";
 import { X6AttributePanel } from "/@/components/attrs/x6";
 import { RuntimeNodeEditor } from "./RuntimeNodeEditor";
 import {
@@ -684,11 +683,6 @@ const ConfigNode = (props: IProps) => {
             },
             {
                 key: "3",
-                label: intl.get("general.scriptProp"),
-                children: <EventNode id={id} />
-            },
-            {
-                key: "4",
                 label: translate("runtime.tab.interaction"),
                 children: <RuntimeNodeEditor id={id} />
             }

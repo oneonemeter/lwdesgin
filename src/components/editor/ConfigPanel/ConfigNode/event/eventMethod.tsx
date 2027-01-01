@@ -1,5 +1,4 @@
-import { Cell, EdgeView, Vector, Node, Graph } from "@antv/x6";
-import { message } from "antd";
+import { EdgeView, Node, Graph } from "@antv/x6";
 import EditorGraph from "../../../graph";
 import { animationFn } from "../../ConfigEdge/eventMethod";
 import { IAnimations } from "../animation";
@@ -9,9 +8,6 @@ import {
     colorCache,
     weakPosition,
 } from "../animationOption";
-import { EventAttr, eventType } from ".";
-import { debounce } from "lodash";
-import { translate } from "/@/utils/translate";
 import { isRuntimeMode } from "/@/utils/runtimeMode";
 import { getConfigValue } from "/@/utils/bindOptionProcess";
 
@@ -234,77 +230,6 @@ const eventTrigger = (
     
 };
 
-// graph event
-
-interface IGraphData {
-    graph: Graph;
-    cell: Cell;
-}
-const runJsOnce = (cell, scriptText) => {
-    const graphData: IGraphData = {
-        graph: EditorGraph.graph,
-        cell,
-    };
-    (window as LooseObject).graphData = graphData;
-    const runJs = new Function(scriptText);
-    runJs();
-    message.success(translate("event.scriptSuccess"));
-};
-
-const triggerFn = function (
-    cell: Cell,
-    eventType: eventType | undefined = undefined
-) {
-    const prevData: LooseObject = cell.getData();
-    if (prevData?.values?.eventAttr) {
-        const { eventOptions } = prevData.values.eventAttr as EventAttr;
-        if (eventOptions?.length > 0) {
-            eventOptions.forEach((eventOption) => {
-                if (eventOption.type !== eventType && eventType != undefined)
-                    return;
-                switch (eventOption.behavior) {
-                    case "openUrl":
-                        if (eventOption.url) {
-                            const { url } = eventOption;
-                            debounce(() => {
-                                window.open(url);
-                            }, 200)();
-                        }
-                        break;
-                    case "runJs":
-                        if (eventOption.scriptText) {
-                            try {
-                                runJsOnce(cell, eventOption.scriptText);
-                            } catch (error) {
-                                message.error(translate("event.runjs.err"));
-                            }
-                        }
-                        break;
-                }
-            });
-        }
-    }
-};
-let TimeFn;
-
-const nodeClickOrDbClickEvent = (
-    graph: Graph,
-    eventType: eventType
-) => {
-    eventType == "click" &&
-        graph?.on("node:click", ({ cell }) => {
-            clearTimeout(TimeFn);
-            TimeFn = setTimeout(function () {
-                triggerFn(cell, eventType);
-            }, 200);
-        });
-    eventType == "dblclick" &&
-        graph?.on("node:dblclick", ({ cell }) => {
-            clearTimeout(TimeFn);
-            triggerFn(cell, eventType);
-        });
-};
-
 const animationInit = (graph: Graph): void => {
     const cells = graph?.getCells();
     const inner = isRuntimeMode();
@@ -346,8 +271,5 @@ export {
     eventTrigger,
     signalEvent,
     changeNodeDataEvent,
-    nodeClickOrDbClickEvent,
-    triggerFn,
-    runJsOnce,
     animationInit,
 };

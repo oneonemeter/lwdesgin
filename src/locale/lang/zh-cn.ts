@@ -538,6 +538,7 @@ const zh = {
     "runtime.binding.mode.oneWay": "单向（变量 → 组件）",
     "runtime.binding.mode.twoWay": "双向（组件 ⇄ 变量）",
     "runtime.binding.target.animation": "播放动画",
+    "runtime.binding.target.lineColor": "线条颜色",
     "runtime.binding.target.color": "文字颜色",
     "runtime.binding.target.disabled": "禁用",
     "runtime.binding.target.fill": "填充色",

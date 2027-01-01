@@ -538,6 +538,7 @@ const en = {
     "runtime.binding.mode.oneWay": "One-way (variable to component)",
     "runtime.binding.mode.twoWay": "Two-way (component and variable)",
     "runtime.binding.target.animation": "Play animation",
+    "runtime.binding.target.lineColor": "Line color",
     "runtime.binding.target.color": "Text color",
     "runtime.binding.target.disabled": "Disabled",
     "runtime.binding.target.fill": "Fill color",

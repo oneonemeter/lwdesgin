@@ -162,7 +162,7 @@ const eventTrigger = (
     cellEffect: string,
     node: Node,
     animation: IAnimations,
-    graph: Graph
+    graph?: Graph
 ) => {
     const { amplitude, interval, loopFor, color, value } = animation;
     try {
@@ -174,9 +174,7 @@ const eventTrigger = (
     clearAllAnimatIntervalBycell(node);
     // 根据config处理value
     const matchValue = animation.config ? getConfigValue(animation) : value;
-    const inner = isRuntimeMode();
-    if(inner){
-        switch (cellEffect) {
+    switch (cellEffect) {
             case "leftRight":
             case "upDown":
                 //如果播放动画，则先清空位置属性
@@ -225,9 +223,13 @@ const eventTrigger = (
                 item.fnc(matchValue, node, interval, color);
                 break;
         }
-    }
-    
-    
+};
+
+/** 设计态/运行时通用的节点动画播放入口：面板开关与参数变化时直接调用 */
+export const playNodeAnimation = (cell: Node, animation: IAnimations) => {
+    const effect = animation?.effect;
+    const item = animationEffectsArr.find((eft) => eft.key == effect);
+    eventTrigger(item, effect, cell, animation);
 };
 
 const animationInit = (graph: Graph): void => {

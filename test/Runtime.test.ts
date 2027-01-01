@@ -777,6 +777,78 @@ describe("RuntimeStore 数据源与原生图形同步", () => {
     store.stop();
   });
 
+  it("边连线支持动效/显隐/线条颜色点位绑定", () => {
+    const edge = createNode(
+      "edge-1",
+      "edge",
+      { animation: { value: false } },
+      {
+        bindings: [
+          { id: "e1", target: "animation", expression: "running" },
+          { id: "e2", target: "visible", expression: "show" },
+          { id: "e3", target: "color", expression: "paint" },
+        ],
+      }
+    );
+    edge.isNode = () => false;
+    (edge as unknown as { isEdge: () => boolean }).isEdge = () => true;
+    const setData = vi.fn();
+    const setVisible = vi.fn();
+    (edge as unknown as { setData: unknown }).setData = (patch: LooseObject) => {
+      Object.assign((edge as unknown as { data: LooseObject }).data, patch);
+      setData(patch);
+    };
+    (edge as unknown as { setVisible: unknown }).setVisible = setVisible;
+    const store = new RuntimeStore({
+      graph: createGraph([edge]),
+      pageRuntime: {
+        variables: [
+          { key: "running", type: "boolean", initial: false },
+          { key: "show", type: "boolean", initial: true },
+          { key: "paint", type: "string", initial: "#5a8ee0" },
+        ],
+      },
+    });
+
+    // 动效绑定：表达式结果写入连线 values.animation.value
+    store.setVariable("running", true);
+    expect(setData).toHaveBeenCalledTimes(1);
+    const first = setData.mock.calls[0][0] as {
+      values: { animation: { value: unknown } };
+    };
+    expect(first.values.animation.value).toBe(true);
+
+    // 显隐绑定：走 setVisible
+    store.setVariable("show", false);
+    expect(setVisible).toHaveBeenCalledWith(false);
+    store.setVariable("show", true);
+    expect(setVisible).toHaveBeenLastCalledWith(true);
+
+    // 颜色绑定：作用于线条描边
+    store.setVariable("paint", "#00ff00");
+    expect(edge.attr).toHaveBeenCalledWith("line/stroke", "#00ff00");
+    store.stop();
+  });
+
+  it("无绑定数据的连线不触发同步", () => {
+    const edge = createNode("edge-2", "edge", {});
+    edge.isNode = () => false;
+    const setData = vi.fn();
+    const setVisible = vi.fn();
+    (edge as unknown as { setData: unknown }).setData = setData;
+    (edge as unknown as { setVisible: unknown }).setVisible = setVisible;
+    const store = new RuntimeStore({
+      graph: createGraph([edge]),
+      pageRuntime: {
+        variables: [{ key: "running", type: "boolean", initial: false }],
+      },
+    });
+    store.setVariable("running", true);
+    expect(setData).not.toHaveBeenCalled();
+    expect(setVisible).not.toHaveBeenCalled();
+    store.stop();
+  });
+
   it("切换激活 store 时通知订阅者，重复设置同一 store 不重复通知", () => {
     const listener = vi.fn();
     const off = subscribeActiveRuntimeStore(listener);

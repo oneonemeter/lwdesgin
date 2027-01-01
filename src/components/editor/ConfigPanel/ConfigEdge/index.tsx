@@ -11,6 +11,7 @@ import { Shape } from "@antv/x6";
 import style from "../../ToolBar/index.module.less";
 import { DebouncedColor } from "../../../common/inputColor";
 import { AnimationEdge } from "./animation";
+import { RuntimeNodeEditor } from "../ConfigNode/RuntimeNodeEditor";
 import { translate } from "/@/utils/translate";
 import { useLocale } from "/@/locale/useLocale";
 interface IProps {
@@ -332,6 +333,21 @@ const ConfigEdge = memo((props: IProps) => {
                 key: "2",
                 label: intl.get("general.animationProp"),
                 children: <AnimationEdge id={id} />
+            },
+            {
+                key: "3",
+                label: translate("runtime.tab.interaction"),
+                children: (
+                    <RuntimeNodeEditor
+                        id={id}
+                        targets={["animation", "visible", "color"]}
+                        defaultTarget="animation"
+                        allowEvents={false}
+                        targetLabelKeys={{
+                            color: "runtime.binding.target.lineColor",
+                        }}
+                    />
+                )
             }
         ]}>
             {/* <TabPane tab={intl.get("general.facade")} key="1">

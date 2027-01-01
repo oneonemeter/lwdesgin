@@ -319,19 +319,50 @@ export class RuntimeStore implements RuntimeSourceHost {
     cells.forEach((cell) => {
       const node = cell as RuntimeNodeLike & {
         isNode?: () => boolean;
+        isEdge?: () => boolean;
+        setVisible?: (visible: boolean) => void;
         attr?: (path: string, value: unknown) => void;
         setData?: (data: LooseObject) => void;
       };
-      if (typeof node?.isNode === "function" && !node.isNode()) return;
+      const isEdgeCell =
+        typeof node?.isEdge === "function" ? node.isEdge() : false;
+      const isNodeCell =
+        typeof node?.isNode === "function" ? node.isNode() : !isEdgeCell;
       const data = getNodeData(node);
       if (!data.runtime) return;
       const runtime = normalizeNodeRuntime(data.runtime);
-      // 动效/音乐绑定对所有节点生效（含 React 组件节点）
+      // 动效/音乐绑定对所有节点与连线生效（含 React 组件节点）
       if (this.applyMediaBindings(node, runtime)) return;
+      const bindings = runtime.bindings ?? [];
+      if (isEdgeCell) {
+        // 连线：显隐用 setVisible，颜色绑定作用于线条描边
+        const hasEdgeStyleBinding = bindings.some(
+          (binding) =>
+            binding.enabled !== false &&
+            (binding.target === "visible" || binding.target === "color")
+        );
+        if (!hasEdgeStyleBinding) return;
+        const state = this.resolveNodeState(node, data.values ?? {});
+        try {
+          if (bindings.some((b) => b.target === "visible" && b.enabled !== false)) {
+            node.setVisible?.(state.visible);
+          }
+          if (
+            state.color &&
+            bindings.some((b) => b.target === "color" && b.enabled !== false)
+          ) {
+            node.attr?.("line/stroke", state.color);
+          }
+        } catch {
+          // 原生连线可能已被销毁，忽略
+        }
+        return;
+      }
+      if (!isNodeCell) return;
       const shape = node?.shape ?? "";
       // React 组件由 ComponentShell 应用绑定样式
       if (shape.startsWith("shape-")) return;
-      const hasStyleBinding = runtime.bindings?.some(
+      const hasStyleBinding = bindings.some(
         (binding) =>
           binding.enabled !== false &&
           (binding.target === "visible" ||
@@ -341,14 +372,14 @@ export class RuntimeStore implements RuntimeSourceHost {
       if (!hasStyleBinding) return;
       const state = this.resolveNodeState(node, data.values ?? {});
       try {
-        if (runtime.bindings?.some((b) => b.target === "visible" && b.enabled !== false)) {
+        if (bindings.some((b) => b.target === "visible" && b.enabled !== false)) {
           node.attr?.("body/display", state.visible ? "" : "none");
           node.attr?.("text/display", state.visible ? "" : "none");
         }
-        if (state.fill && runtime.bindings?.some((b) => b.target === "fill" && b.enabled !== false)) {
+        if (state.fill && bindings.some((b) => b.target === "fill" && b.enabled !== false)) {
           node.attr?.("body/fill", state.fill);
         }
-        if (state.color && runtime.bindings?.some((b) => b.target === "color" && b.enabled !== false)) {
+        if (state.color && bindings.some((b) => b.target === "color" && b.enabled !== false)) {
           node.attr?.("text/fill", state.color);
         }
       } catch {

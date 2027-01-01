@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { Row, Col } from "/@/components/common/Grid";
 import { Slider, Select, Switch, Divider, InputNumber } from "antd";
 import intl from "react-intl-universal";
-import { Edge } from "@antv/x6";
+import { Edge, EdgeView } from "@antv/x6";
 import { DebouncedColor } from "../../../common/inputColor";
 import EditorGraph from "../../graph";
 import { translate } from "/@/utils/translate";
@@ -12,9 +12,9 @@ import {
     EdgeMotionPoint,
     EDGE_MOTION_POINTS,
     EDGE_TOKEN_POINTS,
-    defaultEdgeAnimation,
     normalizeEdgeAnimation,
 } from "./animationOption";
+import { animationFn } from "./eventMethod";
 
 export type {
     Animation,
@@ -65,6 +65,9 @@ export const AnimationEdge = (props) => {
             },
             { silent: true }
         );
+        // 开关或参数变化时实时播放/停止动画（设计态与运行时均可预览）
+        const view = EditorGraph.graph?.findViewByCell(cell);
+        if (view?.isEdgeView?.()) animationFn(view as EdgeView, animation);
     }, [animation, animation?.value]);
 
     const setAnimation = (key: string, val: LooseValue) => {

@@ -29,11 +29,29 @@ function readRuntime(cell: Cell | undefined): NodeRuntime {
   return normalizeNodeRuntime(cell?.data?.runtime);
 }
 
+export interface RuntimeBindingEditorProps {
+  id: string;
+  /** 可选的绑定目标集合，默认为节点全量目标 */
+  targets?: RuntimeBindingTarget[];
+  /** 「添加绑定」按钮的默认目标 */
+  defaultTarget?: RuntimeBindingTarget;
+  /** 是否展示节点事件配置（连线没有节点事件） */
+  allowEvents?: boolean;
+  /** 覆盖个别目标的文案 key（如连线把 color 显示为线条颜色） */
+  targetLabelKeys?: Partial<Record<RuntimeBindingTarget, string>>;
+}
+
 /**
- * 节点“交互”页签：值/显隐/样式绑定与节点事件。
- * 配置保存在 node.data.runtime，不污染 values 字段。
+ * 节点/连线「交互」页签：值/显隐/样式/动效绑定与节点事件。
+ * 配置保存在 cell.data.runtime，不污染 values 字段。
  */
-export function RuntimeNodeEditor({ id }: { id: string }) {
+export function RuntimeNodeEditor({
+  id,
+  targets = TARGETS,
+  defaultTarget = "value",
+  allowEvents = true,
+  targetLabelKeys,
+}: RuntimeBindingEditorProps) {
   const [runtime, setRuntime] = useState<NodeRuntime>(() =>
     readRuntime(EditorGraph.graph?.getCellById(id))
   );
@@ -109,9 +127,12 @@ export function RuntimeNodeEditor({ id }: { id: string }) {
               size="small"
               style={{ width: 96 }}
               value={binding.target}
-              options={TARGETS.map((target) => ({
+              options={targets.map((target) => ({
                 value: target,
-                label: translate(`runtime.binding.target.${target}`),
+                label: translate(
+                  targetLabelKeys?.[target] ??
+                    `runtime.binding.target.${target}`
+                ),
               }))}
               onChange={(target: RuntimeBindingTarget) =>
                 updateBinding(index, {
@@ -165,9 +186,9 @@ export function RuntimeNodeEditor({ id }: { id: string }) {
               ...bindings,
               {
                 id: createRuntimeId("binding"),
-                target: "value",
+                target: defaultTarget,
                 expression: "",
-                mode: "oneWay",
+                mode: defaultTarget === "value" ? "oneWay" : undefined,
                 enabled: true,
               },
             ],
@@ -177,14 +198,18 @@ export function RuntimeNodeEditor({ id }: { id: string }) {
         {translate("runtime.binding.add")}
       </Button>
 
-      <div style={{ fontWeight: 600, fontSize: 13, marginTop: 4 }}>
-        {translate("runtime.event.title")}
-      </div>
-      <EventsEditor
-        events={runtime.events ?? []}
-        allowedTypes={["click", "dblclick", "change"]}
-        onChange={(events) => commit({ ...runtime, events })}
-      />
+      {allowEvents && (
+        <>
+          <div style={{ fontWeight: 600, fontSize: 13, marginTop: 4 }}>
+            {translate("runtime.event.title")}
+          </div>
+          <EventsEditor
+            events={runtime.events ?? []}
+            allowedTypes={["click", "dblclick", "change"]}
+            onChange={(events) => commit({ ...runtime, events })}
+          />
+        </>
+      )}
     </div>
   );
 }

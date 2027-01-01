@@ -13,6 +13,7 @@ import {
     needInterval,
     weakPosition,
 } from "./animationOption";
+import { playNodeAnimation } from "./event/eventMethod";
 import tinycolor from "tinycolor2";
 type IAnimationEffects = "upDown" | "leftRight" | "color" | "flashing";
 
@@ -49,14 +50,6 @@ const defaultOption: IAnimations = {
     soundUrl: "",
     soundSwitch: false,
     dataType: "boolean",
-    config: {
-        noCR: true,
-        scopeCR: true,
-        behavior: "switch",
-        condition: [true],
-        boolValue: [true, false],
-        switchLabel: [translate("animation.on")],
-    },
 };
 
 const defaultSoundData: SoundData = {
@@ -64,14 +57,6 @@ const defaultSoundData: SoundData = {
     loopFor: true,
     soundUrl: "",
     dataType: "boolean",
-    config: {
-        noCR: true,
-        scopeCR: true,
-        behavior: "switch",
-        condition: [true],
-        boolValue: [true, false],
-        switchLabel: [translate("animation.on")],
-    },
 };
 
 export const AnimationNode = (props) => {
@@ -79,6 +64,7 @@ export const AnimationNode = (props) => {
     const { Option } = Select;
 
     const nodeRef = useRef<Node | undefined>(undefined);
+    const prevAnimationRef = useRef<IAnimations | undefined>(undefined);
     const [animation, setAnimations] = useState<IAnimations>(
         EditorGraph.graph?.getCellById(props.id)?.data?.values?.animation ||
             defaultOption
@@ -139,6 +125,15 @@ export const AnimationNode = (props) => {
             },
             { silent: true }
         );
+        // 开关或参数变化时实时播放/停止动画（设计态与运行时均可预览）
+        const prev = prevAnimationRef.current;
+        prevAnimationRef.current = animation;
+        if (prev === animation) return;
+        if (cell.isNode?.()) {
+            if (animation.value || Boolean(prev?.value)) {
+                playNodeAnimation(cell, animation);
+            }
+        }
     }, [animation, animation.value, soundData, soundData?.value]);
 
     const setAnimation = (keyName: string, value: LooseValue) => {

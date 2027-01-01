@@ -147,7 +147,7 @@ function simpleVariableKey(expression: string): string | null {
  * 页面运行时 store。
  *
  * 数据流：事件 / 用户输入 / 数据源适配器 → 变量 → 绑定 → 组件视图。
- * 页面只引用变量，实时数据源由适配器写入变量，因此无数据源时页面仍可通过
+ * 页面只引用变量，数据源适配器负责把值写入变量；无数据源时页面仍可通过
  * 初始值、事件动作与本地模拟完整操作。
  */
 export class RuntimeStore implements RuntimeSourceHost {
@@ -874,7 +874,7 @@ export class RuntimeStore implements RuntimeSourceHost {
     this.stop();
   }
 
-  /** 供商业版或测试动态注入适配器（用于不经过页面配置的场景） */
+  /** 动态注入适配器（用于不经过页面配置的场景） */
   attachAdapter(source: RuntimeSourceConfig, adapter: RuntimeDataSourceAdapter) {
     adapter.connect(this, source);
     this.adapters.push({ source, adapter });

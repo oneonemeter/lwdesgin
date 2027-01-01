@@ -1,8 +1,7 @@
 /**
  * 页面可操作运行时：类型定义。
  *
- * 运行时不依赖任何实时数据源。页面只引用「变量」，数据源适配器负责把值写入变量；
- * 商业版可以在外部注册 HTTP / WebSocket / MQTT 适配器，无需改动页面配置。
+ * 运行时不依赖外部数据源。页面只引用「变量」，数据源适配器负责把值写入变量。
  */
 
 export type RuntimeVariableType = "string" | "number" | "boolean" | "any";
@@ -183,7 +182,7 @@ export interface RuntimeNodeState {
   color?: string;
 }
 
-/** 数据源适配器统一接口（商业版实现 HTTP / WS / MQTT 时实现该接口） */
+/** 数据源适配器统一接口 */
 export interface RuntimeDataSourceAdapter {
   readonly type: string;
   connect(store: RuntimeSourceHost, source: RuntimeSourceConfig): void;

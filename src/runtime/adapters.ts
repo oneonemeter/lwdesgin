@@ -9,10 +9,7 @@ type AdapterFactory = () => RuntimeDataSourceAdapter;
 
 const adapterRegistry = new Map<string, AdapterFactory>();
 
-/**
- * 注册数据源适配器（商业版可注册 http / websocket / mqtt 等实现）。
- * 开源版仅内置 local 与 simulate。
- */
+/** 注册数据源适配器；内置 local 与 simulate。 */
 export function registerDataSourceAdapter(type: string, factory: AdapterFactory) {
   if (!type || typeof factory !== "function") return;
   adapterRegistry.set(type, factory);

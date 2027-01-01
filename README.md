@@ -194,11 +194,10 @@ lwDesignAutoPlugins({
 不需要手动注册或把节点写到页面数据中。
 该类组件的单元测试见 [test/ComponentPlugin.test.ts](test/ComponentPlugin.test.ts)。
 
-## 可操作运行时（开源版）
+## 可操作运行时
 
-开源版只包含组态设计、大屏展示与**无实时数据源**的页面运行能力：
-页面配置的组件可以在预览时真正响应操作并互相联动，同时为后续商业版的
-HTTP / WebSocket / MQTT 等实时数据源保留统一接口。
+包含组态设计、大屏展示与页面运行能力：页面配置的组件可以在预览时真正响应操作
+并互相联动。
 
 ### 页面数据与交互
 
@@ -208,7 +207,7 @@ HTTP / WebSocket / MQTT 等实时数据源保留统一接口。
   （`page` 切页重置 / `global` / `session` 跨页保留）；
 - **页面事件**：`load`（页面加载）、`leave`（页面离开）；
 - **变量监听**：监听某个变量，满足条件表达式时执行动作，可用于级联联动；
-- **数据源（开源内置）**：
+- **数据源**：
   - `simulate`：按正弦波 / 斜坡 / 随机 / 阶梯 / 交替 / 常量生成模拟数据并写入变量；
   - `local`：不主动产生数据，可由调试面板或 `callSource` 动作写入；
 - **大屏设置**：主题（`dark` / `light` / `industrial`）、缩放适配（`contain` / `stretch`）、
@@ -236,29 +235,6 @@ HTTP / WebSocket / MQTT 等实时数据源保留统一接口。
 ### 图表组件
 
 `chart` 分组内置 14 种 ECharts 图表（折线、柱状、饼图、雷达、漏斗、仪表盘，以及散点气泡、象形柱、主题河流、热力、矩形树、旭日、桑基、K 线）。全部图表统一以文本或 JSON 字段录入数据并自带默认示例，支持运行时绑定；带坐标轴的图表共用 X / Y 轴显示、轴线与文字颜色配置；所有图表均提供数据项颜色、字体颜色、字号与字体配置（含雷达图指标文字），多数据项图表还支持在属性面板按数据项单独设置颜色（`itemColors`，覆盖 `itemColor` 色板与数据内联颜色）；热力图固定分类轴留白避免色块空白；图例编辑器的 `lengendsData` 结构已不再被图表使用。ECharts 已改为按需注册并通过动态 `import()` 加载，不进入首屏主包；组件库构建将 ECharts 外部化，详见 [docs/charts.md](docs/charts.md)。
-
-### 对接实时数据源（预留 SPI）
-
-商业版或第三方无需修改页面配置，只需注册适配器：
-
-```ts
-import { registerDataSourceAdapter } from "lwdesgin";
-
-registerDataSourceAdapter("http", () => ({
-  type: "http",
-  connect(host, source) {
-    // 定时或按需请求接口，把结果写入变量
-    // host.setVariable("temp", value, { sourceId: source.id, quality: "good" });
-  },
-  disconnect() {},
-  write(host, source, sourceKey, value) {
-    // 页面动作 callSource / 双向回写时调用（可选）
-  },
-}));
-```
-
-适配器通过 `host.setVariable / getVariable / evaluate / log` 与运行时交互，
-`host` 即 `RuntimeStore`。内置 `simulate` 与 `local` 适配器使用同一接口。
 
 ## 外观与国际化
 

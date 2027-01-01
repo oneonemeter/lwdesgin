@@ -52,6 +52,8 @@ registerShadowFilters();
 class EditorGraph {
     public static graph: Graph;
     public static appConfig: AppConfig;
+    /** 当前画布加载的页面下标（切换页面时更新） */
+    public static pageIndex = 0;
     public static width: number;
     public static height: number;
     public static stencilEx: StencilEx;
@@ -84,6 +86,7 @@ class EditorGraph {
         if (appConfig.pages.length <= index) {
             index = 0;
         }
+        this.pageIndex = index;
 
         // 页面未单独配置 options 时复用工程配置
         if (appConfig.pages[index].options == null) {

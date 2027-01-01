@@ -36,7 +36,7 @@ const ConfigEdge = memo((props: IProps) => {
     const { id } = props;
     const [attrs, setAttrs] = useState<EdgeAttrs>({
         stroke: edgeDefaultOptions.stroke,
-        strokeWidth: 1,
+        strokeWidth: edgeDefaultOptions.strokeWidth,
         connector: "normal",
         shape: "edge",
         sourceMarker: "straight",

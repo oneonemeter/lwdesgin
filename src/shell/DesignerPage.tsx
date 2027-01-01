@@ -11,6 +11,7 @@ import {
 import {
   CloseOutlined,
   DownloadOutlined,
+  FileImageOutlined,
   MoonOutlined,
   SunOutlined,
   TranslationOutlined,
@@ -51,6 +52,7 @@ import styles from "./designer.module.less";
 import { translate } from "/@/utils/translate";
 import { normalizePageRuntime } from "/@/runtime";
 import { downloadProjectFile, parseProjectFile } from "/@/utils/projectFile";
+import { readProjectTextFromImageFile } from "/@/utils/imageProject";
 
 
 const { Content, Sider } = Layout;
@@ -121,11 +123,27 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
     event.target.value = "";
     if (!file) return;
     let text: string;
-    try {
-      text = await file.text();
-    } catch {
-      message.error(translate("project.error.json"));
-      return;
+    const isImageFile =
+      file.type.startsWith("image/") || /\.png$/i.test(file.name);
+    if (isImageFile) {
+      let embedded: string | null;
+      try {
+        embedded = await readProjectTextFromImageFile(file);
+      } catch {
+        embedded = null;
+      }
+      if (!embedded) {
+        message.error(translate("project.error.image"));
+        return;
+      }
+      text = embedded;
+    } else {
+      try {
+        text = await file.text();
+      } catch {
+        message.error(translate("project.error.json"));
+        return;
+      }
     }
     const result = parseProjectFile(text);
     if ("error" in result) {
@@ -143,6 +161,7 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
     const graph = EditorGraph.graph;
     const appConfig = EditorGraph.appConfig;
     if (!graph || !appConfig?.pages?.[index]) return;
+    EditorGraph.pageIndex = index;
     graph.fromJSON(appConfig.pages[index].pageData || { cells: [] });
     graph.cleanSelection?.();
   };
@@ -471,10 +490,17 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
                     >
                       {translate("shell.project.export")}
                     </Button>
+                    <Button
+                      size="small"
+                      icon={<FileImageOutlined />}
+                      onClick={() => handleClick(Command.SavePng)}
+                    >
+                      {translate("shell.project.exportImage")}
+                    </Button>
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".json,application/json"
+                      accept=".json,.png,application/json,image/png"
                       style={{ display: "none" }}
                       onChange={importProjectFile}
                     />

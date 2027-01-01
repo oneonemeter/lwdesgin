@@ -62,6 +62,7 @@ const ToolBarEx = memo((props: IProps) => {
             attrs: {
                 line: {
                     stroke: edgeColor,
+                    strokeWidth: edgeDefaultOptions.strokeWidth,
                     sourceMarker:
                         startArrowType === "straight" ? "" : startArrowType,
                     targetMarker: {
@@ -270,6 +271,7 @@ const ToolBarEx = memo((props: IProps) => {
             attrs: {
                 line: {
                     stroke: edgeColor,
+                    strokeWidth: edgeDefaultOptions.strokeWidth,
                     sourceMarker: val === "straight" ? "" : val,
                     targetMarker: {
                         name: endArrowType === "straight" ? "" : endArrowType,
@@ -284,6 +286,7 @@ const ToolBarEx = memo((props: IProps) => {
             attrs: {
                 line: {
                     stroke: edgeColor,
+                    strokeWidth: edgeDefaultOptions.strokeWidth,
                     sourceMarker:
                         startArrowType === "straight" ? "" : startArrowType,
                     targetMarker: {
@@ -299,6 +302,7 @@ const ToolBarEx = memo((props: IProps) => {
             attrs: {
                 line: {
                     stroke: val,
+                    strokeWidth: edgeDefaultOptions.strokeWidth,
                     sourceMarker:
                         startArrowType === "straight" ? "" : startArrowType,
                     targetMarker: {

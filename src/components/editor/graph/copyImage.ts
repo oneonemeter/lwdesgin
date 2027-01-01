@@ -248,6 +248,11 @@ function getCellViewBBox(graph: Graph, cell: Cell): ImageRect | null {
     return normalizeImageRect(cell.getBBox());
 }
 
+export interface CreateCopyImagePlanOptions {
+    /** 为 true 时忽略当前选区，始终导出页面有效范围内全部组件（用于导出图片） */
+    ignoreSelection?: boolean;
+}
+
 /**
  * 生成复制图像计划：
  * - 有选区（单选/多选/框选）时只导出选中的组件（含分组子节点）
@@ -256,9 +261,12 @@ function getCellViewBBox(graph: Graph, cell: Cell): ImageRect | null {
 export function createCopyImagePlan(
     graph: Graph,
     pageBounds?: ImageRect | null,
-    backgroundColor?: string
+    backgroundColor?: string,
+    options: CreateCopyImagePlanOptions = {}
 ): CopyImagePlan | null {
-    const selected = (graph.getSelectedCells?.() ?? []) as Cell[];
+    const selected = options.ignoreSelection
+        ? []
+        : ((graph.getSelectedCells?.() ?? []) as Cell[]);
     const selectionOnly = selected.length > 0;
     const page = normalizeImageRect(pageBounds);
     let cells: Cell[];
@@ -439,7 +447,7 @@ export async function renderCopyImageBlob(
     return await canvasToPngBlob(canvas);
 }
 
-function downloadBlob(blob: Blob, fileName = "lwdesgin.png"): void {
+export function downloadBlob(blob: Blob, fileName = "lwdesgin.png"): void {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;

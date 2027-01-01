@@ -3,6 +3,7 @@ import type { Graph } from "@antv/x6";
 import {
     collectSelectionCells,
     computeCopyImageArea,
+    createCopyImagePlan,
     expandImageRect,
     filterCellsInPage,
     intersectImageRects,
@@ -182,5 +183,39 @@ describe("copy image output", () => {
         expect(readGraphBackgroundColor(fallback)).toBe("#123456");
         const empty = { options: {}, getPlugin: () => null } as unknown as Graph;
         expect(readGraphBackgroundColor(empty)).toBe("#ffffff");
+    });
+});
+
+describe("copy image plan", () => {
+    const page = { x: 0, y: 0, width: 100, height: 100 };
+    const createGraph = (selectedIds: string[]) => {
+        const cells = [
+            cell("a", { x: 0, y: 0, width: 10, height: 10 }),
+            cell("b", { x: 20, y: 20, width: 10, height: 10 }),
+        ];
+        return {
+            getSelectedCells: () =>
+                cells.filter((item) => selectedIds.includes(item.id)),
+            getCells: () => cells,
+            findViewByCell: () => null,
+        } as unknown as Graph;
+    };
+
+    it("有选区时只导出选中组件", () => {
+        const plan = createCopyImagePlan(createGraph(["a"]), page);
+        expect(plan).not.toBeNull();
+        expect(plan!.selectionOnly).toBe(true);
+        expect(plan!.cells.map((item) => item.id)).toEqual(["a"]);
+        expect(plan!.area).toEqual({ x: -8, y: -8, width: 26, height: 26 });
+    });
+
+    it("导出图片忽略选区并裁剪到页面有效范围", () => {
+        const plan = createCopyImagePlan(createGraph(["a"]), page, undefined, {
+            ignoreSelection: true,
+        });
+        expect(plan).not.toBeNull();
+        expect(plan!.selectionOnly).toBe(false);
+        expect(plan!.cells.map((item) => item.id)).toEqual(["a", "b"]);
+        expect(plan!.area).toEqual({ x: 0, y: 0, width: 38, height: 38 });
     });
 });

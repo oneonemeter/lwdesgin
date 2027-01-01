@@ -1,5 +1,5 @@
 import EditorGraph from ".";
-import { DataUri, Node, EdgeView, Edge, Cell, Graph } from "@antv/x6";
+import { Node, EdgeView, Edge, Cell, Graph } from "@antv/x6";
 import { Command } from "/@/common/constants";
 import dayjs from "dayjs";
 import { wrapGroupComponentChild } from "/@/utils";
@@ -20,6 +20,8 @@ import {
     createCopyImagePlan,
     normalizePageBounds,
 } from "./copyImage";
+import { exportGraphImagePng } from "/@/utils/imageProject";
+import { edgeDefaultOptions } from "/@/options/edgeOptions";
 export const aligns: unknown[][] = [
     ["align-left", "editor.align.left", BorderLeftOutlined],
     ["align-right", "editor.align.right", BorderRightOutlined],
@@ -85,6 +87,53 @@ class Operate {
                 console.error("Copy image failed:", error);
                 message.error({
                     content: translate("editor.copyImage.failed"),
+                    key,
+                    duration: 3,
+                });
+            });
+        return false;
+    };
+    exportImage = () => {
+        const graph = EditorGraph.graph;
+        const appConfig = EditorGraph.appConfig;
+        if (!graph || !appConfig) return false;
+        const page = appConfig.pages?.[EditorGraph.pageIndex ?? 0];
+        if (page) {
+            page.pageData = graph.toJSON();
+        }
+        const resolution = appConfig.resolution;
+        const pageBounds = normalizePageBounds(
+            Number(resolution?.width),
+            Number(resolution?.height)
+        );
+        // 导出图片始终输出整页组件，不受当前选区影响
+        const plan = createCopyImagePlan(graph, pageBounds, undefined, {
+            ignoreSelection: true,
+        });
+        if (!plan) {
+            message.warning(translate("editor.exportImage.empty"));
+            return false;
+        }
+        const key = "lw-export-image";
+        message.loading({
+            content: translate("editor.exportImage.exporting"),
+            key,
+            duration: 0,
+        });
+        exportGraphImagePng(graph, plan, appConfig)
+            .then((fileName) => {
+                message.success({
+                    content: translate("shell.project.exportImageSuccess", {
+                        name: fileName,
+                    }),
+                    key,
+                    duration: 2.5,
+                });
+            })
+            .catch((error) => {
+                console.error("Export image failed:", error);
+                message.error({
+                    content: translate("editor.exportImage.failed"),
                     key,
                     duration: 3,
                 });
@@ -273,7 +322,7 @@ class Operate {
                     line: {
                         targetMarker: "",
                         stroke: color,
-                        strokeWidth: 2,
+                        strokeWidth: edgeDefaultOptions.strokeWidth,
                     },
                     custom: true,
                 },
@@ -872,9 +921,7 @@ class Operate {
                 this.clear();
                 break;
             case Command.SavePng:
-                EditorGraph.graph.toPNG((datauri: string) => {
-                    DataUri.downloadDataUri(datauri, this.getFileName(".png"));
-                });
+                this.exportImage();
                 break;
             case Command.Save:
                 this.save();

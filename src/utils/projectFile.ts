@@ -206,15 +206,25 @@ export function parseProjectFile(input: string): ParseProjectResult {
   return { ok: true, config };
 }
 
-/** 根据工程标题生成安全的导出文件名 */
-export function projectFileName(title: string): string {
+/** 根据工程标题生成安全的文件名主体 */
+function projectBaseName(title: string): string {
   const base = (title || "lwdesgin")
     .trim()
     .replace(/[\\/:*?"<>|]+/g, "-")
     .replace(/\s+/g, " ")
     .slice(0, 60)
     .trim();
-  return `${base || "lwdesgin"}.json`;
+  return base || "lwdesgin";
+}
+
+/** 根据工程标题生成安全的导出文件名 */
+export function projectFileName(title: string): string {
+  return `${projectBaseName(title)}.json`;
+}
+
+/** 根据工程标题生成安全的导出图片文件名 */
+export function projectImageFileName(title: string): string {
+  return `${projectBaseName(title)}.png`;
 }
 
 /** 在浏览器中下载工程文件，返回实际文件名 */

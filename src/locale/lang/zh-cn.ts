@@ -324,7 +324,7 @@ const zh = {
     "general.error.viwer": "无法显示内容：当前编码无对应应用",
     "general.facade": "基础属性",
     "general.font": "字体",
-    "general.frequency": "频率",
+    "general.frequency": "运动点间隔",
     "general.grid": "背景网格",
     "general.grid.size": "网格大小",
     "general.image": "图片",

@@ -324,7 +324,7 @@ const en = {
     "general.error.viwer": "Unable to display content: no application for the current encoding",
     "general.facade": "Basic properties",
     "general.font": "Font",
-    "general.frequency": "Frequency",
+    "general.frequency": "Dot interval",
     "general.grid": "Background grid",
     "general.grid.size": "Grid size",
     "general.image": "Image",

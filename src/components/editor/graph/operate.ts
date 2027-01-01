@@ -12,9 +12,9 @@ import {
     BorderHorizontalOutlined,
     BorderInnerOutlined,
 } from "@ant-design/icons";
-import { selfModel } from "../../common/SelfModel";
 import { message } from "antd";
 import { translate } from "/@/utils/translate";
+import { openGridAlignDialog } from "./GridAlignDialog";
 export const aligns: unknown[][] = [
     ["align-left", "editor.align.left", BorderLeftOutlined],
     ["align-right", "editor.align.right", BorderRightOutlined],
@@ -24,7 +24,6 @@ export const aligns: unknown[][] = [
     ["align-vertical-average", "editor.align.verticalAverage", BorderHorizontalOutlined],
     ["align-horizontalAndvertical-average", "editor.align.grid", BorderInnerOutlined],
 ];
-import styles from "./index.module.less";
 
 const arrHas = (arr: unknown[][], name) => {
     for (let i = 0; i < arr.length; i++) {
@@ -735,63 +734,44 @@ class Operate {
         });
         EditorGraph.graph.stopBatch("alignVerticalAverage");
     }
-    alignHorizontalAndVerticalAverage(nodes: Node[]) {
-        const containerHTML = `
-        ${translate("editor.gridRow")}: <input  max="20" min="1" class="${styles.enter}" type="number" id="alignrow"/>
-        <br>
-        ${translate("editor.gridColumn")}: <input max="20" min="1" class="${styles.enter}" type="number" id="aligncol"/>
-        `;
-        let rowMemo: number, colMemo: number;
-        selfModel(translate("editor.gridInfo"), containerHTML, () => {
-            document
-                .getElementById("alignrow")
-                ?.addEventListener("change", (e: LooseObject) => {
-                    rowMemo = e.target?.value;
-                });
-            document
-                .getElementById("aligncol")
-                ?.addEventListener("change", (e: LooseObject) => {
-                    colMemo = e.target?.value;
-                });
-        })
-            .then(() => {
-                EditorGraph.graph.startBatch(
-                    "alignHorizontalAndVerticalAverage"
-                );
-                if (rowMemo == null || colMemo == null) {
-                    return message.error(translate("editor.gridRowColumnRequired"));
-                }
-                const { minx, maxx, miny, maxy } =
-                    this.getNodesMPosition(nodes);
-                const spaceX = colMemo == 1 ? 0 : (maxx - minx) / (colMemo - 1);
-                const spaceY = rowMemo == 1 ? 0 : (maxy - miny) / (rowMemo - 1);
+    async alignHorizontalAndVerticalAverage(nodes: Node[]) {
+        if (nodes.length === 0) return;
+        const result = await openGridAlignDialog();
+        if (!result) return;
+        const { row: rowMemo, col: colMemo } = result;
+        EditorGraph.graph.startBatch(
+            "alignHorizontalAndVerticalAverage"
+        );
+        try {
+            const { minx, maxx, miny, maxy } =
+                this.getNodesMPosition(nodes);
+            const spaceX = colMemo == 1 ? 0 : (maxx - minx) / (colMemo - 1);
+            const spaceY = rowMemo == 1 ? 0 : (maxy - miny) / (rowMemo - 1);
 
-                nodes.forEach((node, index) => {
-                    //计算X
-                    const curCol = index % colMemo;
-                    const curx = curCol * spaceX + minx;
-                    const curRow = Math.floor(index / colMemo);
-                    const cury = curRow * spaceY + miny;
-                    const position = node?.position();
-                    node.position(curx, cury);
-                    if (node?.getChildren()) {
-                        node.getChildren()?.forEach((child: LooseObject, index) => {
-                            const childPosition = child.position();
-                            const childNewX =
-                                curx - (position.x - childPosition.x);
-                            const childNewY =
-                                cury - (position.y - childPosition.y);
-                            child?.position(childNewX, childNewY);
-                        });
-                    }
-                });
-                EditorGraph.graph.stopBatch(
-                    "alignHorizontalAndVerticalAverage"
-                );
-            })
-            .catch((e) => {
-                console.log("reject", e);
+            nodes.forEach((node, index) => {
+                //计算X
+                const curCol = index % colMemo;
+                const curx = curCol * spaceX + minx;
+                const curRow = Math.floor(index / colMemo);
+                const cury = curRow * spaceY + miny;
+                const position = node?.position();
+                node.position(curx, cury);
+                if (node?.getChildren()) {
+                    node.getChildren()?.forEach((child: LooseObject, index) => {
+                        const childPosition = child.position();
+                        const childNewX =
+                            curx - (position.x - childPosition.x);
+                        const childNewY =
+                            cury - (position.y - childPosition.y);
+                        child?.position(childNewX, childNewY);
+                    });
+                }
             });
+        } finally {
+            EditorGraph.graph.stopBatch(
+                "alignHorizontalAndVerticalAverage"
+            );
+        }
     }
     handleAlign(action) {
         const selectedNodes = this.filterChildNode(

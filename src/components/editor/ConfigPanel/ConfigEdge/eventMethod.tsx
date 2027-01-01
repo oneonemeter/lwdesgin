@@ -1,6 +1,12 @@
 import { EdgeView, Vector } from "@antv/x6";
 import EditorGraph from "../../graph";
-import { Animation, EDGE_TOKEN_POINTS } from "./animationOption";
+import {
+    advanceTokenDistance,
+    Animation,
+    distanceToRatio,
+    EDGE_TOKEN_POINTS,
+    flowDashOffset,
+} from "./animationOption";
 
 const changeEdgeDataEvent = (graph) => {
     graph?.on("edge:change:data", function ({ edge, current }) {
@@ -27,7 +33,6 @@ export const closeInterval = (edgeView: EdgeView) => {
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DASH_CYCLE = 14; // 水流虚线周期（dash 8 + gap 6）
 const MAX_TOKENS = 12; // 防止频率过小导致运动点堆积
 
 /** 水珠：上尖下圆的水滴形 */
@@ -84,13 +89,46 @@ const createToken = (animation: Animation): Element => {
     }
 };
 
+const getEdgeLinePath = (edgeView: EdgeView): SVGPathElement | null => {
+    if (typeof edgeView.container?.querySelector !== "function") return null;
+    const container = edgeView.container as Element;
+    return (
+        container.querySelector<SVGPathElement>('path[data-selector="line"]') ||
+        container.querySelector<SVGPathElement>("path")
+    );
+};
+
 /** 取连线渲染路径的 d，用于水流/呼吸的叠加线 */
 const getEdgePathD = (edgeView: EdgeView): string | null => {
-    const container = edgeView.container as Element;
-    const linePath =
-        container.querySelector<SVGPathElement>('path[data-selector="line"]') ||
-        container.querySelector<SVGPathElement>("path");
-    return linePath?.getAttribute("d") ?? null;
+    return getEdgeLinePath(edgeView)?.getAttribute("d") ?? null;
+};
+
+/** 连线实际长度（px）；路径尚未渲染时按比例采样估算 */
+const getEdgeLength = (edgeView: EdgeView): number => {
+    const path = getEdgeLinePath(edgeView);
+    const d = path?.getAttribute("d");
+    if (path && d && typeof path.getTotalLength === "function") {
+        try {
+            const length = path.getTotalLength();
+            if (length > 0) return length;
+        } catch {
+            // 忽略，走采样兜底
+        }
+    }
+    let length = 0;
+    let prev: { x: number; y: number } | null = null;
+    try {
+        for (let i = 0; i <= 64; i++) {
+            const point = edgeView.getPointAtRatio(i / 64);
+            if (prev) {
+                length += Math.hypot(point.x - prev.x, point.y - prev.y);
+            }
+            prev = point;
+        }
+    } catch {
+        return 0;
+    }
+    return length;
 };
 
 const startEdgeAnimation = (edgeView: EdgeView, animation: Animation) => {
@@ -99,11 +137,13 @@ const startEdgeAnimation = (edgeView: EdgeView, animation: Animation) => {
 
     const container = edgeView.container as Element;
     const timeLength = Math.max(100, animation.timeLength || 4000);
-    const tokens: { el: Element; start: number }[] = [];
+    const tokens: { el: Element; distance: number }[] = [];
     const overlays: Element[] = [];
     let spawnTimer: ReturnType<typeof setInterval> | undefined;
     let rafId = 0;
     let stopped = false;
+    let lastNow = 0;
+    const startTime = performance.now();
 
     const isToken = EDGE_TOKEN_POINTS.includes(animation.point);
     if (isToken) {
@@ -114,7 +154,7 @@ const startEdgeAnimation = (edgeView: EdgeView, animation: Animation) => {
             const el = createToken(animation);
             el.setAttribute("pointer-events", "none");
             container.appendChild(el);
-            tokens.push({ el, start: performance.now() });
+            tokens.push({ el, distance: 0 });
         };
         spawn();
         spawnTimer = setInterval(spawn, Math.max(100, animation.frequency || 500));
@@ -136,36 +176,54 @@ const startEdgeAnimation = (edgeView: EdgeView, animation: Animation) => {
             stop();
             return;
         }
-        // 运动点沿路径推进
-        for (let i = tokens.length - 1; i >= 0; i--) {
-            const token = tokens[i];
-            const progress = (now - token.start) / timeLength;
-            if (progress >= 1) {
-                token.el.remove();
-                tokens.splice(i, 1);
-                continue;
-            }
-            try {
-                const point = edgeView.getPointAtRatio(Math.min(1, progress));
-                if (animation.point === "arrow" || animation.point === "waterDrop") {
-                    const ahead = edgeView.getPointAtRatio(
-                        Math.min(1, progress + 0.01)
-                    );
-                    const angle =
-                        (Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180) /
-                        Math.PI;
-                    token.el.setAttribute(
-                        "transform",
-                        `translate(${point.x}, ${point.y}) rotate(${angle})`
-                    );
-                } else {
-                    token.el.setAttribute(
-                        "transform",
-                        `translate(${point.x}, ${point.y})`
-                    );
+        const dt = lastNow ? now - lastNow : 16;
+        lastNow = now;
+        // 运动点沿路径按恒定线速度推进（与边长度无关）
+        if (tokens.length > 0) {
+            const edgeLength = getEdgeLength(edgeView);
+            for (let i = tokens.length - 1; i >= 0; i--) {
+                const token = tokens[i];
+                token.distance = advanceTokenDistance(
+                    token.distance,
+                    animation.speed,
+                    dt
+                );
+                if (edgeLength <= 0) continue; // 连线尚未渲染，等下一帧
+                if (token.distance >= edgeLength) {
+                    token.el.remove();
+                    tokens.splice(i, 1);
+                    continue;
                 }
-            } catch {
-                // 连线渲染中暂不可取点，跳过本帧
+                try {
+                    const ratio = distanceToRatio(token.distance, edgeLength);
+                    const point = edgeView.getPointAtRatio(ratio);
+                    if (
+                        animation.point === "arrow" ||
+                        animation.point === "waterDrop"
+                    ) {
+                        const eps = Math.min(0.5, 2 / edgeLength);
+                        const from = edgeView.getPointAtRatio(
+                            Math.max(0, ratio - eps)
+                        );
+                        const to = edgeView.getPointAtRatio(
+                            Math.min(1, ratio + eps)
+                        );
+                        const angle =
+                            (Math.atan2(to.y - from.y, to.x - from.x) * 180) /
+                            Math.PI;
+                        token.el.setAttribute(
+                            "transform",
+                            `translate(${point.x}, ${point.y}) rotate(${angle})`
+                        );
+                    } else {
+                        token.el.setAttribute(
+                            "transform",
+                            `translate(${point.x}, ${point.y})`
+                        );
+                    }
+                } catch {
+                    // 连线渲染中暂不可取点，跳过本帧
+                }
             }
         }
         // 水流 / 呼吸叠加线：连线渲染完成后惰性创建（导入初期路径可能尚未就绪）
@@ -194,12 +252,14 @@ const startEdgeAnimation = (edgeView: EdgeView, animation: Animation) => {
             if (animation.point === "flow") {
                 const d = getEdgePathD(edgeView);
                 if (d) overlay.setAttribute("d", d);
-                const offset =
-                    (now / timeLength) * DASH_CYCLE - DASH_CYCLE * Math.floor((now / timeLength));
-                overlay.setAttribute("stroke-dashoffset", String(-offset));
+                overlay.setAttribute(
+                    "stroke-dashoffset",
+                    String(flowDashOffset(now - startTime, animation.speed))
+                );
             } else if (animation.point === "breath") {
                 const phase = (now % timeLength) / timeLength;
-                const opacity = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
+                const opacity =
+                    0.2 + 0.8 * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
                 overlay.setAttribute("opacity", String(opacity));
             }
         });

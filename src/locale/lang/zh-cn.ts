@@ -347,6 +347,7 @@ const zh = {
     "general.resolution.custom": "自定义",
     "general.resolution.ratio": "页面分辨率（修改后保存并刷新当前页）",
     "general.size_position": "尺寸和位置",
+    "general.speed": "速度 (px/s)",
     "general.solidArrow": "实心箭头",
     "general.sound": "音频",
     "general.soundSwitch": "音频开关",

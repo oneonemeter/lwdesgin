@@ -347,6 +347,7 @@ const en = {
     "general.resolution.custom": "Custom",
     "general.resolution.ratio": "Page resolution (save and refresh this page after changing)",
     "general.size_position": "Size and position",
+    "general.speed": "Speed (px/s)",
     "general.solidArrow": "Solid arrow",
     "general.sound": "Audio",
     "general.soundSwitch": "Audio switch",

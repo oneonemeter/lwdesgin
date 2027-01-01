@@ -140,17 +140,34 @@ export const AnimationEdge = (props) => {
                     />
                 </Col>
             </Row>
-            <Row align="middle" justify="center">
-                <Col span={8}>{intl.get("general.timeLength")}</Col>
-                <Col span={12}>
-                    <InputNumber
-                        min={1000}
-                        value={animation?.timeLength}
-                        style={{ width: "100%" }}
-                        onChange={(val) => setAnimation("timeLength", val)}
-                    />
-                </Col>
-            </Row>
+            {animation.point === "breath" ? (
+                <Row align="middle" justify="center">
+                    <Col span={8}>{intl.get("general.timeLength")}</Col>
+                    <Col span={12}>
+                        <InputNumber
+                            min={1000}
+                            step={100}
+                            value={animation?.timeLength}
+                            style={{ width: "100%" }}
+                            onChange={(val) => setAnimation("timeLength", val)}
+                        />
+                    </Col>
+                </Row>
+            ) : (
+                <Row align="middle" justify="center">
+                    <Col span={8}>{intl.get("general.speed")}</Col>
+                    <Col span={12}>
+                        <InputNumber
+                            min={1}
+                            max={2000}
+                            step={10}
+                            value={animation?.speed}
+                            style={{ width: "100%" }}
+                            onChange={(val) => setAnimation("speed", val)}
+                        />
+                    </Col>
+                </Row>
+            )}
             {isToken && (
                 <Row align="middle" justify="center">
                     <Col span={8}>{intl.get("general.frequency")}</Col>

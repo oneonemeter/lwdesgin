@@ -16,16 +16,11 @@ export default function TextboxAttr(props) {
         textValue,
         fontSize,
         color,
-        border,
-        fill,
-        background,
         content,
         fontFamily,
         fontWeight,
         align,
     } = values;
-    const hasBorder = border ? "1px solid black" : "none";
-    const hasFill = fill ? "transparent" : background;
     const position = node.position();
     useEffect(() => {
         const thisInput = document.getElementById(node.id);
@@ -57,6 +52,7 @@ export default function TextboxAttr(props) {
                 style={{
                     width: "100%",
                     height: "100%",
+                    position: "relative",
                     textAlign: "center",
                     opacity: opacityValue,
                     zIndex: 2,
@@ -80,17 +76,15 @@ export default function TextboxAttr(props) {
                         // bold : 粗体。相当于number为700。也相当于b对象的作用
                         width: "100%",
                         height: "100%",
-                        position: "fixed",
-                        left: "0",
-                        right: "0",
-                        top: "0",
-                        bottom: "0",
+                        position: "absolute",
+                        inset: 0,
                         fontSize: `${fontSize ? fontSize : 18}px`,
-                        backgroundColor: hasFill,
+                        // 背景与边框统一由基础样式控制，组件自身保持透明
+                        backgroundColor: "transparent",
                         color: color ? color : "black",
                         pointerEvents: editable ? "auto" : "none",
                         cursor: editable ? "text" : "default",
-                        border: hasBorder,
+                        border: "none",
                         // marginTop: `${margin_Top}px`,
                         fontFamily: getFontFamily(fontFamily), //hasFontFamily,
                         textAlign:

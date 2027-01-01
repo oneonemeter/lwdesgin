@@ -7,7 +7,6 @@ import {
   select,
   text,
   toggle,
-  when,
 } from "/@/components/attrs/schema";
 import TextboxAttr from "./textbox";
 import textIcon from "./text.svg";
@@ -23,11 +22,6 @@ class TextBox extends CommonComponentPlugin {
   runtime = { valuePath: ["textValue"], valueType: "string" as const };
   fields = [
     toggle("disabled", translate("form.textbox.visible"), true),
-    toggle("border", translate("digital.textBoxBorder"), false),
-    toggle("fill", translate("digital.textBoxIsFill"), true),
-    color("background", translate("digital.textBoxFill"), "#ffffff", {
-      visibleWhen: when((values) => values.fill !== true),
-    }),
     number("fontSize", translate("digital.textsize"), 18, {
       min: 12,
       max: 200,

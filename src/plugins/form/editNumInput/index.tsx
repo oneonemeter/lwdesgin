@@ -34,7 +34,6 @@ class EditNumInput extends CommonComponentPlugin {
       ""
     ),
     color("color", translate("digital.textcolor"), "#000000"),
-    color("background", translate("digital.textBoxFill"), "#ffffff"),
     number("maxinput", translate("common.input.max"), 50),
     number("mininput", translate("common.input.min"), 0),
   ];

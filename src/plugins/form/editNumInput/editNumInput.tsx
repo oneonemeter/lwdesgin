@@ -12,7 +12,6 @@ export default function EditNumInputAttr(props) {
         numValue,
         fontSize,
         color,
-        background,
         disabled,
         confirm,
         mininput,
@@ -125,17 +124,18 @@ export default function EditNumInputAttr(props) {
                         tabIndex={editable ? 0 : -1}
                         max={maxinput}
                         min={mininput}
-                        style={{
-                            width: "100%",
-                            height: "100%",
-                            fontSize: `${fontSize}px`,
-                            backgroundColor: background,
-                            color: color,
-                            border: "none",
-                            borderRadius: 0,
-                            pointerEvents: editable ? "auto" : "none",
-                            cursor: editable ? "text" : "default",
-                        }}
+                    style={{
+                        width: "100%",
+                        height: "100%",
+                        fontSize: `${fontSize}px`,
+                        // 背景与边框统一由基础样式控制，组件自身保持透明
+                        backgroundColor: "transparent",
+                        color: color,
+                        border: "none",
+                        borderRadius: 0,
+                        pointerEvents: editable ? "auto" : "none",
+                        cursor: editable ? "text" : "default",
+                    }}
                     />
                 </Popconfirm>
             </div>

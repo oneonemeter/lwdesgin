@@ -15,7 +15,19 @@ describe("数字输入组件", () => {
     const values = createComponentValues(fields);
     expect(values.baseStroke).toBe("#000000");
     expect(values.baseRadius).toBe(6);
-    expect(values.background).toBe("#ffffff");
     expect(values.numValue).toBe("");
+  });
+
+  it("移除自带填充色字段，填充统一由基础样式 baseFill 控制", () => {
+    const plugin = new EditNumInput();
+    const fields = plugin.getResolvedFields();
+    const keys = fields.map((field) => field.key);
+    // 旧 background 字段（默认 #ffffff）铺满节点会遮住基础填充色，已移除
+    expect(keys).not.toContain("background");
+
+    const values = createComponentValues(fields);
+    expect(values.background).toBeUndefined();
+    // 基础填充色默认透明，不改变组件原有外观
+    expect(values.baseFill).toBe("transparent");
   });
 });

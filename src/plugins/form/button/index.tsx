@@ -93,7 +93,7 @@ class Buttons extends CommonComponentPlugin {
             alignItems: "center",
             justifyContent: "center",
             border: "1px solid transparent",
-            position: "fixed",
+            position: "relative",
           }}
           id={node.id}
         >

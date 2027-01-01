@@ -180,15 +180,14 @@ class EditorGraph {
                 strict: false,
                 movable: true,
                 showNodeSelectionBox: true,
-                showEdgeSelectionBox: true,
+                // 选中边时用端点箭头工具重连（draw.io 风格），不显示会遮挡交互的整边选中框
+                showEdgeSelectionBox: false,
                 // 拖动多个节点时临时将连线降级为直线路由，松手后恢复，降低大量连线重算开销
                 movingRouterFallback: "normal",
                 // 单选节点时选中框不拦截事件，保证节点内容可直接点击/输入；
                 // 多选时由选中框接管拖拽，走 Selection 的 rAF 合批位移，拖动大量组件更顺滑
                 pointerEvents: (cells) =>
-                    cells.length > 1 || cells.some((cell) => cell.isEdge())
-                        ? "auto"
-                        : "none",
+                    cells.length > 1 ? "auto" : "none",
             })
         );
         //开启自定义组件大小框
@@ -376,16 +375,6 @@ class EditorGraph {
             groupNodeChangeSize(this.graph);
             groupNodeChangeRotate(this.graph);
         }
-
-        this.graph.on("edge:dblclick", ({ cell, e }) => {
-            cell.addTools("vertices", "onhover");
-        });
-
-        this.graph.on("edge:mouseleave", ({ cell }) => {
-            if (cell.hasTools("onhover")) {
-                cell.removeTools();
-            }
-        });
 
         this.graph.bindKey(BindKey.Up, (e) => {
             operate.handleClick(Command.UpMove);

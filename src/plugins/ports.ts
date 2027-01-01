@@ -11,6 +11,7 @@ export const defaultPorts = {
           fill: "#fff",
           style: {
             visibility: "hidden",
+            cursor: "crosshair",
           },
         },
       },
@@ -26,6 +27,7 @@ export const defaultPorts = {
           fill: "#fff",
           style: {
             visibility: "hidden",
+            cursor: "crosshair",
           },
         },
       },
@@ -41,6 +43,7 @@ export const defaultPorts = {
           fill: "#fff",
           style: {
             visibility: "hidden",
+            cursor: "crosshair",
           },
         },
       },
@@ -56,6 +59,7 @@ export const defaultPorts = {
           fill: "#fff",
           style: {
             visibility: "hidden",
+            cursor: "crosshair",
           },
         },
       },

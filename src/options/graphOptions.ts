@@ -68,6 +68,30 @@ export const defaulOptions: LooseObject = {
                 },
             },
         },
+        // 拖线接近目标节点/端口时的吸附高亮
+        magnetAdsorbed: {
+            name: "stroke",
+            args: {
+                padding: 4,
+                attrs: {
+                    stroke: "#5F95FF",
+                    strokeWidth: 2,
+                },
+            },
+        },
+    },
+    connecting: {
+        // 拖线接近节点（bbox 外扩一定距离或进入节点内部）即吸附到最近端口
+        snap: {
+            radius: 28,
+            anchor: "bbox",
+        },
+        allowLoop: true,
+        allowNode: true,
+        allowEdge: false,
+        allowPort: true,
+        allowBlank: true,
+        allowMulti: true,
     },
     translating: {
         restrict: true,

@@ -81,6 +81,35 @@ describe("connection ports", () => {
     });
   });
 
+  it("落点在节点中部时按连线来向选择朝向对方的端口", () => {
+    const node = createFakeNode({ x: 0, y: 0, width: 100, height: 60 });
+    const center = { x: 50, y: 30 };
+    expect(findNearestPort(node, center, { x: -100, y: 30 })).toEqual({
+      id: "port-left",
+    });
+    expect(findNearestPort(node, center, { x: 200, y: 30 })).toEqual({
+      id: "port-right",
+    });
+    expect(findNearestPort(node, center, { x: 50, y: -100 })).toEqual({
+      id: "port-top",
+    });
+    expect(findNearestPort(node, center, { x: 50, y: 200 })).toEqual({
+      id: "port-bottom",
+    });
+  });
+
+  it("落点靠近节点边缘时仍优先选择离落点最近的端口", () => {
+    const node = createFakeNode({ x: 0, y: 0, width: 100, height: 60 });
+    // 靠近上边但来向来自左侧，应吸附到上端口而不是左端口
+    expect(findNearestPort(node, { x: 50, y: 5 }, { x: -200, y: 30 })).toEqual({
+      id: "port-top",
+    });
+    // 节点外的落点按距离选择最近端口
+    expect(findNearestPort(node, { x: 120, y: 30 }, { x: 50, y: 30 })).toEqual({
+      id: "port-right",
+    });
+  });
+
   it("节点没有连接端口时返回 null", () => {
     const node = {
       getPorts: () => [],

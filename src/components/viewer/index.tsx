@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, CSSProperties, useCallback } from "react";
+import { useState, useEffect, useRef, CSSProperties } from "react";
 import { Graph, Cell } from "@antv/x6";
 import { DeploymentUnitOutlined } from "@ant-design/icons";
 import { AppConfig, Page } from "/@/options/appOptions";
@@ -55,6 +55,38 @@ const VIEWER_THEME = {
 
 const RUNTIME_VIEWER_BODY_CLASS = "lw-runtime-viewer";
 let runtimeViewerCount = 0;
+
+/** 按页面分辨率自适应画布内容 */
+const adjustNormal = (
+    graph: Graph | null | undefined,
+    config: AppConfig,
+    pageIndex: number
+) => {
+    if (!config) return;
+    //重要，PC端监控页面自适应代码
+    if (config.resolution.type == 1) {
+        //按照内容自适应
+        graph?.scaleContentToFit({
+            padding: 10,
+            useCellGeometry: true,
+        });
+    } else {
+        const pageRuntime = normalizePageRuntime(
+            config.pages?.[pageIndex]?.runtime
+        );
+        //按照分辨率自适应：等比适配（contain）或拉伸铺满（stretch）
+        graph?.scaleContentToFit({
+            contentArea: {
+                x: 0,
+                y: 0,
+                width: config.resolution.width,
+                height: config.resolution.height,
+            },
+            useCellGeometry: true,
+            preserveAspectRatio: pageRuntime.fit !== "stretch",
+        });
+    }
+};
 
 /** 预览期间给 body 加标记类，用于抬高节点内 antd 弹层（下拉、气泡等）的层级 */
 function acquireRuntimeViewerBodyClass() {
@@ -257,7 +289,7 @@ const Viewer = (props) => {
 
             const handleWindowResize = () => {
                 resizeFn(graph!.current);
-                adjustNormal(config);
+                adjustNormal(graph!.current, config, currentPageIndex);
                 setFullScreenEnabled(document.fullscreenElement != null);
             };
             window.addEventListener("resize", handleWindowResize);
@@ -287,7 +319,7 @@ const Viewer = (props) => {
             });
 
             if (!isMobile()) {
-                adjustNormal(config);
+                adjustNormal(graph!.current, config, currentPageIndex);
             }
 
             let store: RuntimeStore | null = null;
@@ -453,33 +485,6 @@ const Viewer = (props) => {
         }
     }
 
-    const adjustNormal = (config: AppConfig) => {
-        if (!config) return;
-        //重要，PC端监控页面自适应代码
-        if (config.resolution.type == 1) {
-            //按照内容自适应
-            (graph!.current as Graph)?.scaleContentToFit({
-                padding: 10,
-                useCellGeometry: true,
-            });
-        } else {
-            const pageRuntime = normalizePageRuntime(
-                config.pages?.[currentPageIndex]?.runtime
-            );
-            //按照分辨率自适应：等比适配（contain）或拉伸铺满（stretch）
-            (graph!.current as Graph)?.scaleContentToFit({
-                contentArea: {
-                    x: 0,
-                    y: 0,
-                    width: config.resolution.width,
-                    height: config.resolution.height,
-                },
-                useCellGeometry: true,
-                preserveAspectRatio: pageRuntime.fit !== "stretch",
-            });
-        }
-    };
-
     const toggleFullscreen = () => {
         if (document.fullscreenElement) {
             document.exitFullscreen?.();
@@ -627,7 +632,11 @@ const Viewer = (props) => {
                             position: "fixed",
                         }}
                         onClick={() => {
-                            adjustNormal(appConfig);
+                            adjustNormal(
+                                graph.current,
+                                appConfig,
+                                currentPageIndex
+                            );
                         }}
                         icon={<InteractionOutlined />}
                     ></Button>

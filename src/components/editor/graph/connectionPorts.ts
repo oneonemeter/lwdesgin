@@ -5,6 +5,17 @@ const ARROW_TOOL_SELECTOR =
     '[data-tool-name="source-arrowhead"], [data-tool-name="target-arrowhead"]';
 /** 选中边时展示的端点手柄工具组名（与双击边添加的折点工具共用） */
 const EDGE_TOOL_GROUP = "lw-edge-tools";
+/**
+ * 选中边时端点手柄的圆形路径（替代 X6 默认的三角形箭头，避免无箭头的边选中后看起来长出箭头）。
+ * 工具名仍用 source-arrowhead / target-arrowhead 以复用 X6 自带的端点拖动重连逻辑。
+ */
+const EDGE_HANDLE_PATH = "M 0 -5 A 5 5 0 1 1 0 5 A 5 5 0 1 1 0 -5 Z";
+const EDGE_HANDLE_ATTRS = {
+    d: EDGE_HANDLE_PATH,
+    fill: "#ffffff",
+    stroke: "#5F95FF",
+    "stroke-width": 2,
+};
 /** 可见端口周围额外可点击半径（px），避免 8px 小圆点难以点中 / 被连线挡住 */
 const PORT_HIT_PADDING = 8;
 
@@ -210,23 +221,11 @@ export function setupConnectionPorts(graph: Graph): () => void {
                 items.push(
                     {
                         name: "source-arrowhead",
-                        args: {
-                            attrs: {
-                                fill: "#5F95FF",
-                                stroke: "#ffffff",
-                                "stroke-width": 2,
-                            },
-                        },
+                        args: { attrs: EDGE_HANDLE_ATTRS },
                     },
                     {
                         name: "target-arrowhead",
-                        args: {
-                            attrs: {
-                                fill: "#5F95FF",
-                                stroke: "#ffffff",
-                                "stroke-width": 2,
-                            },
-                        },
+                        args: { attrs: EDGE_HANDLE_ATTRS },
                     }
                 );
             }

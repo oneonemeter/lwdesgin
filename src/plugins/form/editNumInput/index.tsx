@@ -1,12 +1,14 @@
 import { translate } from "/@/utils/translate";
 import { CommonComponentPlugin } from "/@/plugin/CommonComponentPlugin";
 import { defaultPorts } from "/@/plugins/ports";
-import { AttributeType } from "/@/components/attrs/core";
+import {
+  AttributeType,
+  type AttributeFieldDefinition,
+} from "/@/components/attrs/core";
 import {
   color,
   custom,
   number,
-  toggle,
 } from "/@/components/attrs/schema";
 import EditNumInputAttr from "./editNumInput";
 import editNumIcon from "./editNum.svg";
@@ -21,8 +23,6 @@ class EditNumInput extends CommonComponentPlugin {
   ports = defaultPorts;
   runtime = { valuePath: ["numValue"], valueType: "number" as const };
   fields = [
-    toggle("border", translate("digital.textBoxBorder"), true),
-    toggle("fill", translate("digital.textBoxIsFill"), false),
     number("fontSize", translate("digital.textsize"), 18, {
       min: 12,
       max: 200,
@@ -38,6 +38,24 @@ class EditNumInput extends CommonComponentPlugin {
     number("maxinput", translate("common.input.max"), 50),
     number("mininput", translate("common.input.min"), 0),
   ];
+
+  private _resolvedNumFields?: AttributeFieldDefinition[];
+
+  /** 边框与圆角统一由基础样式控制，默认保留黑色描边与圆角外观 */
+  getResolvedFields(): AttributeFieldDefinition[] {
+    if (!this._resolvedNumFields) {
+      this._resolvedNumFields = super.getResolvedFields().map((field) => {
+        if (field.key === "baseStroke") {
+          return { ...field, defaultValue: "#000000" };
+        }
+        if (field.key === "baseRadius") {
+          return { ...field, defaultValue: 6 };
+        }
+        return field;
+      });
+    }
+    return this._resolvedNumFields;
+  }
 
   render({ node, values }) {
     return <EditNumInputAttr node={node} values={values as LooseObject} />;

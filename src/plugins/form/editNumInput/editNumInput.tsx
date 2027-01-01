@@ -12,16 +12,12 @@ export default function EditNumInputAttr(props) {
         numValue,
         fontSize,
         color,
-        border,
-        fill,
         background,
         disabled,
         confirm,
         mininput,
         maxinput,
     } = values;
-    const hasBorder = border ? "1px solid black" : "none";
-    const hasFill = fill ? "transparent" : background;
     const [open, setOpen] = useState(false);
     const [lastValue, setLastValue] = useState(numValue);
     const [focus, setFocus] = useState(false);
@@ -90,16 +86,19 @@ export default function EditNumInputAttr(props) {
         e.target.blur();
     };
     return (
-        <div>
+        <div
+            style={{
+                width: "100%",
+                height: "100%",
+                position: "relative",
+            }}
+        >
             <div
                 onDoubleClick={() => setEditing(true)}
                 style={{
-                    width: "100%",
-                    height: "100%",
-                    //alignItems: "center",
+                    position: "absolute",
+                    inset: 0,
                     textAlign: "center",
-                    // verticalAlign: "middle",
-                    position: "fixed",
                     cursor: editable ? "text" : "default",
                 }}
             >
@@ -130,14 +129,13 @@ export default function EditNumInputAttr(props) {
                             width: "100%",
                             height: "100%",
                             fontSize: `${fontSize}px`,
-                            backgroundColor: hasFill,
+                            backgroundColor: background,
                             color: color,
-                            border: hasBorder,
+                            border: "none",
+                            borderRadius: 0,
                             pointerEvents: editable ? "auto" : "none",
                             cursor: editable ? "text" : "default",
-                            // marginTop: `${margin_Top}px`,
                         }}
-                        // autoFocus
                     />
                 </Popconfirm>
             </div>

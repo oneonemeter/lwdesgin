@@ -344,40 +344,28 @@ function nativeShadowFilter(values: AttributeValues) {
   };
 }
 
-/**
- * React 组件阴影专用滤镜名：只输出阴影（不合并源图形），
- * 供 body 垫底矩形使用——矩形本身被滤镜输出替换，仅显示阴影。
- * 滤镜实现在 shadowFilters.ts（编辑器画布与 viewer 启动时注册）。
- */
-export const REACT_SHADOW_FILTER = "lwShadow";
-
 /** 原生图形阴影滤镜：输出阴影并合并源图形。 */
 export const NATIVE_SHADOW_FILTER = "lwDropShadow";
 
-/** React 组件的阴影滤镜参数，与 nativeShadowFilter 数值口径一致。 */
-export function reactShadowFilter(values: AttributeValues) {
-  return {
-    name: REACT_SHADOW_FILTER,
-    args: nativeShadowFilter(values).args,
-  };
-}
-
 /**
- * 将 React 组件（shape-*）的基础阴影映射到 SVG 滤镜层：
- * CSS box-shadow 会被 foreignObject 的 overflow: hidden 裁剪，
- * 阴影必须画在 foreignObject 之外的 body 垫底矩形上才可见。
+ * React 组件阴影滤镜的 SVG 标记（只输出阴影、不合并源图形）：
+ * 供 body 垫底矩形提供 SourceAlpha，滤镜输出替换矩形本身，仅显示阴影。
+ * 不经过 X6 attrs（改 attrs 会让 react-shape 整体卸载重建 React 树），
+ * 由 RuntimeComponentShell 直接写进节点 SVG（见 runtime/reactShadowDom.ts）。
  */
-export function applyReactBaseShadow(cell: Cell, values: AttributeValues): void {
-  if (!cell || typeof cell.attr !== "function") return;
-  const current = cell.attr("body/filter") as { name?: string } | null | undefined;
-  if (values.baseShadow === true) {
-    cell.attr("body/filter", reactShadowFilter(values) as never);
-    // 垫底矩形的填充仅用于提供滤镜的 SourceAlpha，滤镜输出会替换矩形本身
-    cell.attr("body/fill", "#000000");
-  } else if (current && current.name === REACT_SHADOW_FILTER) {
-    cell.attr("body/filter", null);
-    cell.attr("body/fill", null);
-  }
+export function buildReactShadowFilterXml(
+  id: string,
+  values: AttributeValues
+): string {
+  const { dx, dy, blur, color, opacity } = nativeShadowFilter(values).args;
+  return (
+    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%">` +
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="${blur}" />` +
+    `<feOffset dx="${dx}" dy="${dy}" result="offset" />` +
+    `<feFlood flood-color="${color}" flood-opacity="${opacity}" />` +
+    `<feComposite in2="offset" operator="in" />` +
+    `</filter>`
+  );
 }
 
 export interface ApplyNativeBaseStyleOptions {

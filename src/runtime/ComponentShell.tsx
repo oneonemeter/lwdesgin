@@ -6,7 +6,8 @@ import {
 } from "./activeStore";
 import { normalizeNodeRuntime } from "./normalize";
 import type { ComponentRuntimeSpec } from "./types";
-import { resolveBaseStyle, applyReactBaseShadow } from "/@/components/attrs/schema/baseStyle";
+import { resolveBaseStyle } from "/@/components/attrs/schema/baseStyle";
+import { syncNodeShadowDom } from "./reactShadowDom";
 
 export interface RuntimeComponentShellProps {
   node?: Node;
@@ -68,12 +69,13 @@ export function RuntimeComponentShell({
     };
   }, [store, active]);
 
-  // 阴影画在 SVG 滤镜层（body 垫底矩形），CSS box-shadow 会被
-  // foreignObject 的 overflow: hidden 裁剪；参数变化时同步滤镜
+  // 阴影画在 SVG 层（body 垫底矩形 + <filter>），CSS box-shadow 会被
+  // foreignObject 的 overflow: hidden 裁剪；直接写 DOM（不经 X6 attrs，
+  // 避免 attrs 变化触发 react-shape 卸载重建 React 树）
   const shadowEnabled = baseValues.baseShadow === true;
   useEffect(() => {
     if (!node) return;
-    applyReactBaseShadow(node, baseValues as never);
+    syncNodeShadowDom(node, baseValues as LooseObject);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅阴影相关字段变化时同步
   }, [
     node,

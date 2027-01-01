@@ -1,5 +1,5 @@
 import { Graph } from "@antv/x6";
-import { NATIVE_SHADOW_FILTER, REACT_SHADOW_FILTER } from "./baseStyle";
+import { NATIVE_SHADOW_FILTER } from "./baseStyle";
 
 type ShadowArgs = {
   dx?: number;
@@ -23,12 +23,11 @@ let registered = false;
 
 /**
  * 注册基础阴影滤镜（幂等）：
- * - lwDropShadow：原生图形用，输出阴影并合并源图形；
- * - lwShadow：React 组件用，只输出阴影——供 body 垫底矩形提供
- *   SourceAlpha，滤镜输出替换矩形本身，因此阴影画在 SVG 层，
- *   不会被 foreignObject 的 overflow: hidden 裁剪。
- * 两者都扩大 filter region（内置 dropShadow 默认只有 bbox 的 120%，
- * 大模糊时阴影边缘会被裁掉）。
+ * - lwDropShadow：原生图形用（attrs.body/filter），输出阴影并合并源图形；
+ *   内置 dropShadow 默认 filter region 只有 bbox 的 120%，大模糊时阴影
+ *   边缘会被裁掉，这里换成扩大作用域的版本。
+ * - lwShadow：仅用于兼容曾保存过 attrs.body/filter=lwShadow 的工程数据，
+ *   新版本 React 组件的阴影直接写 SVG DOM（runtime/reactShadowDom.ts）。
  *
  * 本模块带副作用，仅在编辑器画布与 viewer 的入口处导入，
  * 不进入单测导入链（node 环境无法 value-import @antv/x6）。
@@ -47,7 +46,7 @@ export function registerShadowFilters(): void {
     true
   );
   Graph.registerFilter(
-    REACT_SHADOW_FILTER,
+    "lwShadow",
     (args: ShadowArgs = {}) => {
       const { dx, dy, blur, color, opacity } = shadowArgs(args);
       return `<filter ${SHADOW_REGION}>

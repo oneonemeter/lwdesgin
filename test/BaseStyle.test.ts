@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { Cell } from "@antv/x6";
 import {
   applyNativeBaseStyle,
-  applyReactBaseShadow,
   baseFillField,
   baseStyleFields,
   BASE_FILL_KEY,
@@ -17,9 +16,9 @@ import {
   BASE_STROKE_WIDTH_KEY,
   BASE_STYLE_DEFAULTS,
   BASE_STYLE_KEYS,
+  buildReactShadowFilterXml,
   isBaseStyleKey,
   isVisibleBaseColor,
-  reactShadowFilter,
   resolveBaseStyle,
 } from "/@/components/attrs/schema";
 import { translate } from "/@/utils/translate";
@@ -392,61 +391,35 @@ describe("原生图形基础样式映射", () => {
 });
 
 describe("React 组件阴影滤镜", () => {
-  it("开启阴影写入垫底矩形填充与阴影-only 滤镜", () => {
-    const { cell, calls } = createMockCell("shape-textbox");
-    applyReactBaseShadow(cell, {
-      ...BASE_STYLE_DEFAULTS,
-      baseShadow: true,
-      baseShadowColor: "#00000080",
-      baseShadowBlur: 10,
-      baseShadowX: 2,
-      baseShadowY: 4,
-    });
-    const attrs = attrMap(calls);
-    expect(attrs["body/fill"]).toBe("#000000");
-    expect(attrs["body/filter"]).toMatchObject({
-      name: "lwShadow",
-      args: { dx: 2, dy: 4, blur: 5, color: "rgb(0, 0, 0)", opacity: 128 / 255 },
-    });
-  });
-
-  it("未开启阴影时不写入任何 attrs", () => {
-    const { cell, calls } = createMockCell("shape-textbox");
-    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS });
-    expect(calls).toEqual([]);
-  });
-
-  it("关闭阴影后清除滤镜与垫底填充，重复关闭不再写入", () => {
-    const { cell, calls } = createMockCell("shape-textbox");
-    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS, baseShadow: true });
-    expect(calls.length).toBe(2);
-    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS });
-    const attrs = attrMap(calls);
-    expect(attrs["body/filter"]).toBeNull();
-    expect(attrs["body/fill"]).toBeNull();
-    const count = calls.length;
-    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS });
-    expect(calls.length).toBe(count);
-  });
-
-  it("reactShadowFilter 与原生滤镜参数口径一致", () => {
-    const values = {
+  it("生成阴影-only 滤镜标记：参数与原生滤镜口径一致且不合并源图形", () => {
+    const xml = buildReactShadowFilterXml("lw-node-shadow-sw-1", {
       ...BASE_STYLE_DEFAULTS,
       baseShadow: true,
       baseShadowColor: "#ff000080",
       baseShadowBlur: 8,
       baseShadowX: -3,
       baseShadowY: 6,
-    };
-    expect(reactShadowFilter(values)).toMatchObject({
-      name: "lwShadow",
-      args: {
-        dx: -3,
-        dy: 6,
-        blur: 4,
-        color: "rgb(255, 0, 0)",
-        opacity: 128 / 255,
-      },
+    });
+    expect(xml).toContain('id="lw-node-shadow-sw-1"');
+    expect(xml).toContain('stdDeviation="4"');
+    expect(xml).toContain('dx="-3"');
+    expect(xml).toContain('dy="6"');
+    expect(xml).toContain('flood-color="rgb(255, 0, 0)"');
+    expect(xml).toContain("flood-opacity=");
+    // 阴影-only：不合并 SourceGraphic，矩形本身不会被画出来
+    expect(xml).not.toContain("SourceGraphic");
+    expect(xml).not.toContain("feMerge");
+    // 扩大作用域防止大模糊被默认区域裁剪
+    expect(xml).toContain('width="200%"');
+  });
+
+  it("React 组件阴影不再通过 X6 attrs 下发", () => {
+    const { cell, calls } = createMockCell("shape-textbox");
+    // applyNativeBaseStyle 的 body/filter 仍只服务原生图形；
+    // React 组件在 RuntimeComponentShell 里直接写 SVG DOM
+    applyNativeBaseStyle(cell, { ...BASE_STYLE_DEFAULTS, baseShadow: true });
+    expect(attrMap(calls)["body/filter"]).toMatchObject({
+      name: "lwDropShadow",
     });
   });
 });

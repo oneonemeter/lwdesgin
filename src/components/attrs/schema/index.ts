@@ -35,6 +35,8 @@ export {
   isVisibleBaseColor,
   resolveBaseStyle,
   applyNativeBaseStyle,
+  applyReactBaseShadow,
+  reactShadowFilter,
 } from "./baseStyle";
 export type {
   BaseStyleFieldOptions,

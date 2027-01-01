@@ -40,6 +40,9 @@ import { CLOUDCOMPONENT_GROUPCHILD } from "/@/common/constants";
 import { setupConnectionPorts } from "./connectionPorts";
 import { applyCssGrid } from "./gridBackground";
 import { setupSelectionBehavior } from "./selectionBehavior";
+import { registerShadowFilters } from "/@/components/attrs/schema/shadowFilters";
+
+registerShadowFilters();
 
 /**
  * 设计器画布门面：创建 X6 Graph、绑定快捷键与节点事件。

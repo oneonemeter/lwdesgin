@@ -201,6 +201,17 @@ export abstract class ComponentPlugin<
       // 位置/尺寸/角度变化由画布 SVG 通过 transform 处理，不需要重建 React 子树；
       // 只有内容数据与样式属性变化时才触发组件重新渲染，拖动节点不再重渲染 React。
       effect: ["data", "attrs"],
+      // primer: 提供 body 垫底矩形，基础阴影通过 SVG 滤镜画在该矩形上
+      //（CSS box-shadow 会被 foreignObject 的 overflow: hidden 裁剪）
+      primer: "rect",
+      attrs: {
+        body: {
+          fill: "none",
+          stroke: "none",
+          refWidth: "100%",
+          refHeight: "100%",
+        },
+      },
       component: ({ node, graph }) =>
         createElement(RuntimeShapeHost, { plugin: this, node, graph }),
     });

@@ -6,7 +6,7 @@ import {
 } from "./activeStore";
 import { normalizeNodeRuntime } from "./normalize";
 import type { ComponentRuntimeSpec } from "./types";
-import { resolveBaseStyle } from "/@/components/attrs/schema/baseStyle";
+import { resolveBaseStyle, applyReactBaseShadow } from "/@/components/attrs/schema/baseStyle";
 
 export interface RuntimeComponentShellProps {
   node?: Node;
@@ -67,6 +67,22 @@ export function RuntimeComponentShell({
       unsubscribe();
     };
   }, [store, active]);
+
+  // 阴影画在 SVG 滤镜层（body 垫底矩形），CSS box-shadow 会被
+  // foreignObject 的 overflow: hidden 裁剪；参数变化时同步滤镜
+  const shadowEnabled = baseValues.baseShadow === true;
+  useEffect(() => {
+    if (!node) return;
+    applyReactBaseShadow(node, baseValues as never);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅阴影相关字段变化时同步
+  }, [
+    node,
+    shadowEnabled,
+    baseValues.baseShadowColor,
+    baseValues.baseShadowBlur,
+    baseValues.baseShadowX,
+    baseValues.baseShadowY,
+  ]);
 
   const state = active && store
     ? store.resolveNodeState(node, baseValues, spec)

@@ -256,30 +256,11 @@ export interface ResolvedBaseStyle {
   opacity: number;
 }
 
-function resolveShadowCss(values: AttributeValues): string {
-  const color =
-    parseColor(values.baseShadowColor) ?? tinycolor(BASE_STYLE_DEFAULTS.baseShadowColor);
-  const x = clamp(
-    finiteNumber(values.baseShadowX, BASE_STYLE_DEFAULTS.baseShadowX),
-    BASE_SHADOW_OFFSET_RANGE.min,
-    BASE_SHADOW_OFFSET_RANGE.max
-  );
-  const y = clamp(
-    finiteNumber(values.baseShadowY, BASE_STYLE_DEFAULTS.baseShadowY),
-    BASE_SHADOW_OFFSET_RANGE.min,
-    BASE_SHADOW_OFFSET_RANGE.max
-  );
-  const blur = clamp(
-    finiteNumber(values.baseShadowBlur, BASE_STYLE_DEFAULTS.baseShadowBlur),
-    BASE_SHADOW_BLUR_RANGE.min,
-    BASE_SHADOW_BLUR_RANGE.max
-  );
-  return `${x}px ${y}px ${blur}px ${color.toRgbString()}`;
-}
-
 /**
  * 把基础样式字段值解析为外壳表面层样式。
- * React 组件外壳直接用 CSS 渲染，原生 X6 图形由 applyNativeBaseStyle 映射到 SVG attrs。
+ * React 组件外壳用 CSS 渲染填充/边框/圆角；阴影画在 SVG 滤镜层
+ * （applyReactBaseShadow），因为 foreignObject 的 overflow: hidden
+ * 会裁剪组件边界外的 box-shadow。
  */
 export function resolveBaseStyle(
   values: AttributeValues,
@@ -308,14 +289,11 @@ export function resolveBaseStyle(
     BASE_RADIUS_RANGE.min,
     BASE_RADIUS_RANGE.max
   );
-  const shadow =
-    values.baseShadow === true ? resolveShadowCss(values) : undefined;
   const opacity =
     clamp(finiteNumber(values.baseOpacity, BASE_STYLE_DEFAULTS.baseOpacity), 0, 100) / 100;
 
   const backdrop: CSSProperties = {};
   if (backgroundColor) backdrop.backgroundColor = backgroundColor;
-  if (shadow) backdrop.boxShadow = shadow;
   const hasBackdrop = Object.keys(backdrop).length > 0;
   if (hasBackdrop && radius > 0) {
     backdrop.borderRadius = `${radius}px`;
@@ -342,7 +320,7 @@ function nativeShadowFilter(values: AttributeValues) {
     parseColor(values.baseShadowColor) ?? tinycolor(BASE_STYLE_DEFAULTS.baseShadowColor);
   const rgb = color.toRgb();
   return {
-    name: "dropShadow",
+    name: NATIVE_SHADOW_FILTER,
     args: {
       dx: clamp(
         finiteNumber(values.baseShadowX, BASE_STYLE_DEFAULTS.baseShadowX),
@@ -364,6 +342,42 @@ function nativeShadowFilter(values: AttributeValues) {
       opacity: rgb.a,
     },
   };
+}
+
+/**
+ * React 组件阴影专用滤镜名：只输出阴影（不合并源图形），
+ * 供 body 垫底矩形使用——矩形本身被滤镜输出替换，仅显示阴影。
+ * 滤镜实现在 shadowFilters.ts（编辑器画布与 viewer 启动时注册）。
+ */
+export const REACT_SHADOW_FILTER = "lwShadow";
+
+/** 原生图形阴影滤镜：输出阴影并合并源图形。 */
+export const NATIVE_SHADOW_FILTER = "lwDropShadow";
+
+/** React 组件的阴影滤镜参数，与 nativeShadowFilter 数值口径一致。 */
+export function reactShadowFilter(values: AttributeValues) {
+  return {
+    name: REACT_SHADOW_FILTER,
+    args: nativeShadowFilter(values).args,
+  };
+}
+
+/**
+ * 将 React 组件（shape-*）的基础阴影映射到 SVG 滤镜层：
+ * CSS box-shadow 会被 foreignObject 的 overflow: hidden 裁剪，
+ * 阴影必须画在 foreignObject 之外的 body 垫底矩形上才可见。
+ */
+export function applyReactBaseShadow(cell: Cell, values: AttributeValues): void {
+  if (!cell || typeof cell.attr !== "function") return;
+  const current = cell.attr("body/filter") as { name?: string } | null | undefined;
+  if (values.baseShadow === true) {
+    cell.attr("body/filter", reactShadowFilter(values) as never);
+    // 垫底矩形的填充仅用于提供滤镜的 SourceAlpha，滤镜输出会替换矩形本身
+    cell.attr("body/fill", "#000000");
+  } else if (current && current.name === REACT_SHADOW_FILTER) {
+    cell.attr("body/filter", null);
+    cell.attr("body/fill", null);
+  }
 }
 
 export interface ApplyNativeBaseStyleOptions {

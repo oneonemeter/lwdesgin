@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Cell } from "@antv/x6";
 import {
   applyNativeBaseStyle,
+  applyReactBaseShadow,
   baseFillField,
   baseStyleFields,
   BASE_FILL_KEY,
@@ -18,6 +19,7 @@ import {
   BASE_STYLE_KEYS,
   isBaseStyleKey,
   isVisibleBaseColor,
+  reactShadowFilter,
   resolveBaseStyle,
 } from "/@/components/attrs/schema";
 import { translate } from "/@/utils/translate";
@@ -167,7 +169,8 @@ describe("基础样式解析", () => {
       backgroundColor: "#112233",
       borderRadius: "8px",
     });
-    expect(String(resolved.backdrop?.boxShadow)).toContain("2px 4px 10px");
+    // 阴影已迁移到 SVG 滤镜层（foreignObject 会裁剪 CSS box-shadow）
+    expect(resolved.backdrop?.boxShadow).toBeUndefined();
     expect(resolved.border).toMatchObject({
       border: "2px dashed #ff0000",
       borderRadius: "8px",
@@ -236,10 +239,16 @@ describe("基础样式解析", () => {
 
 function createMockCell(shape: string) {
   const calls: Array<[string, unknown]> = [];
+  const attrs: Record<string, unknown> = {};
   const cell = {
     shape,
-    attr: (path: string, value: unknown) => {
-      calls.push([path, value]);
+    attr: function (path: string, value?: unknown) {
+      if (arguments.length >= 2) {
+        calls.push([path, value]);
+        attrs[path] = value;
+        return;
+      }
+      return attrs[path];
     },
   };
   return { cell: cell as unknown as Cell, calls };
@@ -281,7 +290,7 @@ describe("原生图形基础样式映射", () => {
     expect(attrs["body/style"]).toEqual({ opacity: 0.5 });
     expect(attrs["text/style"]).toEqual({ opacity: 0.5 });
     expect(attrs["body/filter"]).toMatchObject({
-      name: "dropShadow",
+      name: "lwDropShadow",
       args: { dx: 2, dy: 4, blur: 5, color: "rgb(0, 0, 0)", opacity: 128 / 255 },
     });
   });
@@ -379,5 +388,65 @@ describe("原生图形基础样式映射", () => {
     );
     expect(attrMap(stroke.calls)["body/stroke"]).toBe("transparent");
     expect(attrMap(stroke.calls)["body/strokeDasharray"]).toBeNull();
+  });
+});
+
+describe("React 组件阴影滤镜", () => {
+  it("开启阴影写入垫底矩形填充与阴影-only 滤镜", () => {
+    const { cell, calls } = createMockCell("shape-textbox");
+    applyReactBaseShadow(cell, {
+      ...BASE_STYLE_DEFAULTS,
+      baseShadow: true,
+      baseShadowColor: "#00000080",
+      baseShadowBlur: 10,
+      baseShadowX: 2,
+      baseShadowY: 4,
+    });
+    const attrs = attrMap(calls);
+    expect(attrs["body/fill"]).toBe("#000000");
+    expect(attrs["body/filter"]).toMatchObject({
+      name: "lwShadow",
+      args: { dx: 2, dy: 4, blur: 5, color: "rgb(0, 0, 0)", opacity: 128 / 255 },
+    });
+  });
+
+  it("未开启阴影时不写入任何 attrs", () => {
+    const { cell, calls } = createMockCell("shape-textbox");
+    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS });
+    expect(calls).toEqual([]);
+  });
+
+  it("关闭阴影后清除滤镜与垫底填充，重复关闭不再写入", () => {
+    const { cell, calls } = createMockCell("shape-textbox");
+    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS, baseShadow: true });
+    expect(calls.length).toBe(2);
+    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS });
+    const attrs = attrMap(calls);
+    expect(attrs["body/filter"]).toBeNull();
+    expect(attrs["body/fill"]).toBeNull();
+    const count = calls.length;
+    applyReactBaseShadow(cell, { ...BASE_STYLE_DEFAULTS });
+    expect(calls.length).toBe(count);
+  });
+
+  it("reactShadowFilter 与原生滤镜参数口径一致", () => {
+    const values = {
+      ...BASE_STYLE_DEFAULTS,
+      baseShadow: true,
+      baseShadowColor: "#ff000080",
+      baseShadowBlur: 8,
+      baseShadowX: -3,
+      baseShadowY: 6,
+    };
+    expect(reactShadowFilter(values)).toMatchObject({
+      name: "lwShadow",
+      args: {
+        dx: -3,
+        dy: 6,
+        blur: 4,
+        color: "rgb(255, 0, 0)",
+        opacity: 128 / 255,
+      },
+    });
   });
 });

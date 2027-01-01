@@ -47,12 +47,22 @@ export function ItemColorsAttrEditor({
     });
   }
 
+  const knownKeys = new Set(items.map((item) => item.key ?? item.name));
+  const prune = (source: Record<string, string>) => {
+    if (!knownKeys.size) return source;
+    const next: Record<string, string> = {};
+    Object.keys(source).forEach((key) => {
+      if (knownKeys.has(key)) next[key] = source[key];
+    });
+    return next;
+  };
+
   const updateAt = (key: string, color: string) => {
-    onChange({ ...overrides, [key]: color });
+    onChange(prune({ ...overrides, [key]: color }));
   };
 
   const resetAt = (key: string) => {
-    const next = { ...overrides };
+    const next = prune({ ...overrides });
     delete next[key];
     onChange(next);
   };
@@ -67,6 +77,7 @@ export function ItemColorsAttrEditor({
             gap: 4,
             maxHeight: 220,
             overflowY: "auto",
+            scrollbarGutter: "stable",
           }}
         >
           {items.map((item, index) => {
@@ -76,12 +87,16 @@ export function ItemColorsAttrEditor({
             return (
               <div
                 key={`${key}-${index}`}
-                style={{ display: "flex", alignItems: "center", gap: 6 }}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0, 1fr) 56px 24px",
+                  alignItems: "center",
+                  columnGap: 6,
+                }}
               >
                 <span
                   title={item.name}
                   style={{
-                    flex: 1,
                     minWidth: 0,
                     overflow: "hidden",
                     textOverflow: "ellipsis",
@@ -104,7 +119,9 @@ export function ItemColorsAttrEditor({
                     icon={<UndoOutlined />}
                     onClick={() => resetAt(key)}
                   />
-                ) : null}
+                ) : (
+                  <span aria-hidden style={{ width: 24, height: 24 }} />
+                )}
               </div>
             );
           })}

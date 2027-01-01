@@ -40,6 +40,7 @@ import { CLOUDCOMPONENT_GROUPCHILD } from "/@/common/constants";
 import { setupConnectionPorts } from "./connectionPorts";
 import { applyCssGrid } from "./gridBackground";
 import { setupSelectionBehavior } from "./selectionBehavior";
+import { setupEdgeDrag } from "./edgeDrag";
 import { registerShadowFilters } from "/@/components/attrs/schema/shadowFilters";
 
 registerShadowFilters();
@@ -57,6 +58,7 @@ class EditorGraph {
     public static minimap: MiniMap;
     private static connectionPortsCleanup: (() => void) | null = null;
     private static selectionBehaviorCleanup: (() => void) | null = null;
+    private static edgeDragCleanup: (() => void) | null = null;
 
     /**
      * 根据工程配置创建画布并加载指定页。
@@ -253,6 +255,8 @@ class EditorGraph {
         this.connectionPortsCleanup = setupConnectionPorts(this.graph);
         this.selectionBehaviorCleanup?.();
         this.selectionBehaviorCleanup = setupSelectionBehavior(this.graph);
+        this.edgeDragCleanup?.();
+        this.edgeDragCleanup = setupEdgeDrag(this.graph);
 
         document.onmousedown = (e) => {
             this.hidenMenu();
@@ -512,6 +516,8 @@ class EditorGraph {
         this.connectionPortsCleanup = null;
         this.selectionBehaviorCleanup?.();
         this.selectionBehaviorCleanup = null;
+        this.edgeDragCleanup?.();
+        this.edgeDragCleanup = null;
         if (!this.graph) {
             return;
         }

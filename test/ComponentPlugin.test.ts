@@ -46,9 +46,19 @@ describe("ComponentPlugin", () => {
 
     expect(plugin.shape).toBe("shape-demo");
     expect(plugin.realMetaData.width).toBe(160);
-    // 所有组件统一注入基础填充色 baseFill，默认透明
+    // 所有组件统一注入基础样式字段，默认值不改变组件原有外观
     expect(plugin.realMetaData.data?.values).toEqual({
       baseFill: "transparent",
+      baseStroke: "transparent",
+      baseStrokeWidth: 1,
+      baseStrokeStyle: "solid",
+      baseRadius: 0,
+      baseOpacity: 100,
+      baseShadow: false,
+      baseShadowColor: "#00000059",
+      baseShadowBlur: 12,
+      baseShadowX: 0,
+      baseShadowY: 4,
       title: "Hello",
     });
 
@@ -113,6 +123,16 @@ describe("ComponentPlugin", () => {
     expect(values.title).toBe("Hello");
     expect(plugin.getResolvedFields().map((field) => field.key)).toEqual([
       "baseFill",
+      "baseStroke",
+      "baseStrokeWidth",
+      "baseStrokeStyle",
+      "baseRadius",
+      "baseOpacity",
+      "baseShadow",
+      "baseShadowColor",
+      "baseShadowBlur",
+      "baseShadowX",
+      "baseShadowY",
       "title",
     ]);
   });

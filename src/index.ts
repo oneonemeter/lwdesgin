@@ -151,7 +151,17 @@ export type {
   LooseFn,
 } from "./types/loose";
 export { isLooseObject, asLooseObject } from "./types/loose";
-export { textArea, baseFillField, BASE_FILL_KEY } from "./components/attrs/schema";
+export {
+  textArea,
+  baseFillField,
+  baseStyleFields,
+  BASE_FILL_KEY,
+  BASE_STYLE_KEYS,
+  BASE_STYLE_DEFAULTS,
+  isBaseStyleKey,
+  resolveBaseStyle,
+  applyNativeBaseStyle,
+} from "./components/attrs/schema";
 export {
   RuntimeStore,
   RuntimeSession,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Cell } from "@antv/x6";
 import {
   AttributePanel,
@@ -22,6 +22,11 @@ import {
   ensureComponentValues,
 } from "../schema/values";
 import { X6CellContext } from "./X6CellContext";
+import {
+  BASE_RADIUS_KEY,
+  applyNativeBaseStyle,
+  isBaseStyleKey,
+} from "../schema/baseStyle";
 
 export interface X6AttributePanelProps {
   /** 当前选中的 X6 节点/边 */
@@ -60,6 +65,19 @@ export function X6AttributePanel({
     };
   }, [cell, fields]);
 
+  // 原生 X6 图形没有 React 外壳，挂载时把已保存的非默认基础样式写入 SVG attrs
+  const appliedCellRef = useRef<Cell | null>(null);
+  useEffect(() => {
+    if (cell.shape.startsWith("shape-")) return;
+    if (appliedCellRef.current === cell) return;
+    appliedCellRef.current = cell;
+    const current = {
+      ...createComponentValues(fields),
+      ...((cell.data?.values as AttributeValues | undefined) ?? {}),
+    };
+    applyNativeBaseStyle(cell, current, { onlyNonDefault: true });
+  }, [cell, fields]);
+
   const handleChange = (
     key: string,
     value: unknown,
@@ -75,14 +93,9 @@ export function X6AttributePanel({
     } else if (cell.setData) {
       cell.setData({ values });
     }
-    // 原生 X6 图形没有 React 外壳，基础填充色直接写入 body.fill
-    if (
-      key === "baseFill" &&
-      typeof value === "string" &&
-      typeof cell.attr === "function" &&
-      !cell.shape.startsWith("shape-")
-    ) {
-      cell.attr("body/fill", value);
+    // 原生 X6 图形没有 React 外壳，基础样式直接映射到 SVG attrs
+    if (isBaseStyleKey(key) && !cell.shape.startsWith("shape-")) {
+      applyNativeBaseStyle(cell, values, { onlyNonDefault: true, forceKeys: [key] });
     }
     ensureComponentValues(fields, cell.data);
     setValues(values);
@@ -103,10 +116,16 @@ export function X6AttributePanel({
     [renderers]
   );
 
+  // 原生非矩形图形不支持圆角，面板不展示该字段
+  const visibleFields = useMemo(() => {
+    if (cell.shape.startsWith("shape-") || cell.shape === "rect") return fields;
+    return fields.filter((field) => field.key !== BASE_RADIUS_KEY);
+  }, [cell.shape, fields]);
+
   return (
     <X6CellContext.Provider value={cell}>
       <AttributePanel
-        fields={fields}
+        fields={visibleFields}
         values={values}
         onChange={handleChange}
         renderers={mergedRenderers}

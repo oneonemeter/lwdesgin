@@ -1,17 +1,20 @@
-import { translate } from "/@/utils/translate";
-import type { AttributeField } from "../core/types";
-import { color } from "./factories";
-
-export const BASE_FILL_KEY = "baseFill";
-
 /**
- * 所有组件共用的「基础填充色」字段。
- * 默认 transparent，旧页面样式保持不变；组件显式填充/运行时绑定优先。
+ * 兼容旧引用：基础填充色字段的实现已迁移到 baseStyle.ts。
  */
-export function baseFillField(): AttributeField {
-  return color(BASE_FILL_KEY, translate("attr.baseFill"), "transparent", {
-    group: translate("attr.group.basicStyle"),
-    order: -100,
-    description: translate("attr.baseFillDesc"),
-  });
-}
+export {
+  BASE_FILL_KEY,
+  baseFillField,
+  baseStyleFields,
+  BASE_STYLE_KEYS,
+  BASE_STYLE_DEFAULTS,
+  isBaseStyleKey,
+  isVisibleBaseColor,
+  resolveBaseStyle,
+  applyNativeBaseStyle,
+} from "./baseStyle";
+export type {
+  BaseStyleFieldOptions,
+  ResolveBaseStyleOptions,
+  ResolvedBaseStyle,
+  ApplyNativeBaseStyleOptions,
+} from "./baseStyle";

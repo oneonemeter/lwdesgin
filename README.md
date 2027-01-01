@@ -225,8 +225,7 @@ HTTP / WebSocket / MQTT 等实时数据源保留统一接口。
 - **事件**：`click`、`dblclick`、`change`，动作支持设置变量、取反变量、切换页面、
   打开链接、消息提示、重置变量、写入数据源（`callSource`）。
 
-所有内置组件都统一注入「基础填充色」`baseFill`（默认透明）。优先级为：
-运行时样式绑定 > 组件显式填充 > `baseFill` > 默认样式。
+所有内置组件都统一注入「基础样式」字段：`baseFill` 基础填充色、边框（`baseStroke` 颜色、`baseStrokeWidth` 宽度、`baseStrokeStyle` 实线/虚线/点线）、`baseRadius` 圆角、`baseOpacity` 不透明度，以及阴影（`baseShadow` 开关 + 颜色/模糊/水平与垂直偏移）。默认值保持透明、无边框、无圆角、无阴影，不改变旧工程外观；运行时 `fill` 绑定优先于 `baseFill`。React 组件由外壳统一样式层渲染，原生 X6 图形映射到 SVG attrs，详见 [docs/base-style.md](docs/base-style.md)。
 
 ### 大屏组件
 

@@ -6,6 +6,7 @@ import {
 } from "./activeStore";
 import { normalizeNodeRuntime } from "./normalize";
 import type { ComponentRuntimeSpec } from "./types";
+import { resolveBaseStyle } from "/@/components/attrs/schema/baseStyle";
 
 export interface RuntimeComponentShellProps {
   node?: Node;
@@ -28,7 +29,7 @@ function nodeData(node: Node | undefined): LooseObject {
 
 /**
  * 所有 React 组件的统一运行时外壳：
- * - 应用公共字段 baseFill 作为背景色；
+ * - 应用基础样式字段：填充色、边框、圆角、阴影与整体不透明度；
  * - 运行时模式下按节点绑定计算最终 values / 显隐 / 禁用 / 填充色；
  * - 只对属于当前预览画布且配置了绑定的节点订阅变量变化。
  */
@@ -67,31 +68,75 @@ export function RuntimeComponentShell({
     };
   }, [store, active]);
 
-  const baseFill =
-    typeof baseValues.baseFill === "string" ? baseValues.baseFill : "";
   const state = active && store
     ? store.resolveNodeState(node, baseValues, spec)
     : null;
-  const backgroundColor =
-    state?.fill ??
-    (baseFill && baseFill !== "transparent" ? baseFill : undefined);
+  const baseStyle = resolveBaseStyle(baseValues, {
+    fill: typeof state?.fill === "string" ? state.fill : undefined,
+  });
+  const opacity = baseStyle.opacity * (state?.disabled ? 0.6 : 1);
+  const hasBackdrop = Boolean(baseStyle.backdrop);
+  const hasBorder = Boolean(baseStyle.border);
+  const hasClip = baseStyle.radius > 0;
+  const hasBaseShell = hasBackdrop || hasBorder || hasClip;
+
   const style: CSSProperties = {
+    position: hasBaseShell ? "relative" : undefined,
     width: "100%",
     height: "100%",
-    backgroundColor,
     visibility: state && !state.visible ? "hidden" : undefined,
     pointerEvents: state?.disabled ? "none" : undefined,
-    opacity: state?.disabled ? 0.6 : undefined,
+    opacity: opacity < 1 ? opacity : undefined,
     color: state?.color,
   };
 
+  const content = children(state ? state.values : baseValues);
+
+  // 保持外壳 DOM 结构稳定（始终带内容包裹层），切换基础样式时不重建组件内容，
+  // 避免图表、表格等内部状态被重置。
   return (
     <div
       style={style}
       data-lw-node={node?.id}
       data-lw-runtime={active ? "active" : undefined}
     >
-      {children(state ? state.values : baseValues)}
+      {hasBackdrop ? (
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            boxSizing: "border-box",
+            ...baseStyle.backdrop,
+          }}
+        />
+      ) : null}
+      <div
+        style={{
+          position: "relative",
+          zIndex: hasBaseShell ? 1 : undefined,
+          width: "100%",
+          height: "100%",
+          overflow: hasClip ? "hidden" : undefined,
+          borderRadius: hasClip ? `${baseStyle.radius}px` : undefined,
+        }}
+      >
+        {content}
+      </div>
+      {hasBorder ? (
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 2,
+            pointerEvents: "none",
+            boxSizing: "border-box",
+            ...baseStyle.border,
+          }}
+        />
+      ) : null}
     </div>
   );
 }

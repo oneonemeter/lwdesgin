@@ -12,7 +12,7 @@ import { defaultPorts } from "/@/plugins/ports";
 import type { IPlugin, IPluginInfo, PluginContext } from "./types";
 import { translate } from "/@/utils/translate";
 import type { ComponentRuntimeSpec } from "/@/runtime/types";
-import { baseFillField } from "/@/components/attrs/schema/baseFill";
+import { baseStyleFields, isBaseStyleKey } from "/@/components/attrs/schema/baseStyle";
 import { RuntimeShapeHost } from "/@/runtime/RuntimeShapeHost";
 
 
@@ -117,13 +117,17 @@ export abstract class ComponentPlugin<
 
   /**
    * 最终交给属性面板与默认值生成的字段列表。
-   * 所有组件统一注入「基础填充色」baseFill，默认透明，不影响旧页面。
+   * 所有组件统一注入基础样式字段（填充、边框、圆角、不透明度、阴影），
+   * 默认值不改变旧页面外观；组件自定义的同名字段会被基础样式覆盖。
    */
   getResolvedFields(): AttributeField[] {
     if (!this._resolvedFields) {
       const own = this.resolveFields() ?? [];
-      const base = baseFillField();
-      this._resolvedFields = [base, ...own.filter((field) => field.key !== base.key)];
+      const base = baseStyleFields();
+      this._resolvedFields = [
+        ...base,
+        ...own.filter((field) => !isBaseStyleKey(field.key)),
+      ];
     }
     return this._resolvedFields;
   }

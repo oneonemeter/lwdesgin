@@ -13,6 +13,7 @@ import { DebouncedColor } from "../../../common/inputColor";
 import { AnimationEdge } from "./animation";
 import { RuntimeNodeEditor } from "../ConfigNode/RuntimeNodeEditor";
 import { translate } from "/@/utils/translate";
+import { edgeDefaultOptions } from "/@/options/edgeOptions";
 import { useLocale } from "/@/locale/useLocale";
 interface IProps {
     id: string;
@@ -34,7 +35,7 @@ const ConfigEdge = memo((props: IProps) => {
     useLocale();
     const { id } = props;
     const [attrs, setAttrs] = useState<EdgeAttrs>({
-        stroke: "#5F95FF",
+        stroke: edgeDefaultOptions.stroke,
         strokeWidth: 1,
         connector: "normal",
         shape: "edge",

@@ -13,6 +13,7 @@ export const Command = {
     Undo: "undo",
     Redo: "redo",
     Copy: "copy",
+    CopyImage: "copyImage",
     Cut: "cut",
     Paste: "paste",
     Remove: "remove",

@@ -42,7 +42,8 @@ const ConfigPanel = memo((props: IndexProps) => {
         const handleCellContextMenu = ({ cell }) => {
             showCell(cell);
             if (graph.isSelected(cell) == false) {
-                graph.select(cell);
+                // 与 draw.io 一致：右键未选中的组件时只选中它，避免把原选区一起带入菜单命令
+                graph.resetSelection(cell);
             }
         };
         graph.on(GraphCellEvent.onMouseDown, handleCellMouseDown);

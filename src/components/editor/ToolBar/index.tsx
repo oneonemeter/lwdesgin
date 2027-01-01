@@ -31,6 +31,7 @@ import style from "./index.module.less";
 import { aligns, Operate } from "../graph/operate";
 import EditorGraph from "../graph";
 import { DebouncedColor } from "../../common/inputColor";
+import { edgeDefaultOptions } from "/@/options/edgeOptions";
 import type { MenuProps } from 'antd';
 import { useLocale } from "/@/locale/useLocale";
 
@@ -50,7 +51,7 @@ const ToolBarEx = memo((props: IProps) => {
     const [edgeType, setEdgeType] = useState("normal");
     const [startArrowType, setStartArrowType] = useState("straight");
     const [endArrowType, setEndArrowType] = useState("classic");
-    const [edgeColor, setEdgeColor] = useState("#5F95FF");
+    const [edgeColor, setEdgeColor] = useState(edgeDefaultOptions.stroke);
     const [edgeRouter, setEdgeRouter] = useState("manhattan");
     const [onOff, setOnOff] = useState(false); //开关
     const customSessionRef = useRef<{ stop: () => void } | null>(null);

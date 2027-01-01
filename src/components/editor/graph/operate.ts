@@ -15,6 +15,11 @@ import {
 import { message } from "antd";
 import { translate } from "/@/utils/translate";
 import { openGridAlignDialog } from "./GridAlignDialog";
+import {
+    copyGraphImage,
+    createCopyImagePlan,
+    normalizePageBounds,
+} from "./copyImage";
 export const aligns: unknown[][] = [
     ["align-left", "editor.align.left", BorderLeftOutlined],
     ["align-right", "editor.align.right", BorderRightOutlined],
@@ -45,6 +50,47 @@ class Operate {
         return this.instance;
     }
 
+    copyImage = () => {
+        const graph = EditorGraph.graph;
+        if (!graph) return false;
+        const resolution = EditorGraph.appConfig?.resolution;
+        const pageBounds = normalizePageBounds(
+            Number(resolution?.width),
+            Number(resolution?.height)
+        );
+        const plan = createCopyImagePlan(graph, pageBounds);
+        if (!plan) {
+            message.warning(translate("editor.copyImage.empty"));
+            return false;
+        }
+        const key = "lw-copy-image";
+        message.loading({
+            content: translate("editor.copyImage.copying"),
+            key,
+            duration: 0,
+        });
+        copyGraphImage(graph, plan)
+            .then((result) => {
+                message.success({
+                    content: translate(
+                        result === "copied"
+                            ? "editor.copyImage.copied"
+                            : "editor.copyImage.downloaded"
+                    ),
+                    key,
+                    duration: 2.5,
+                });
+            })
+            .catch((error) => {
+                console.error("Copy image failed:", error);
+                message.error({
+                    content: translate("editor.copyImage.failed"),
+                    key,
+                    duration: 3,
+                });
+            });
+        return false;
+    };
     copy = () => {
         const cells = EditorGraph.graph.getSelectedCells();
         const childIds = new Set();
@@ -838,6 +884,9 @@ class Operate {
             //     break;
             case Command.Copy:
                 this.copy();
+                break;
+            case Command.CopyImage:
+                this.copyImage();
                 break;
             case Command.Cut:
                 this.cut();

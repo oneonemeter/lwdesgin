@@ -17,6 +17,7 @@ import {
     UngroupOutlined,
     LockOutlined,
     UnlockOutlined,
+    PictureOutlined,
 } from "@ant-design/icons";
 import intl from "react-intl-universal";
 import EditorGraph from "../graph";
@@ -119,6 +120,11 @@ const MenuEx = memo((props: IProps) => {
                         label: intl.get("general.tool.paste"),
                         disabled: !props.canPaste,
                         icon: <SnippetsOutlined />,
+                    },
+                    {
+                        key: Command.CopyImage,
+                        label: intl.get("general.tool.copyImage"),
+                        icon: <PictureOutlined />,
                     },
                     {
                         type: "divider",

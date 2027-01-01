@@ -21,6 +21,8 @@ const TARGETS: RuntimeBindingTarget[] = [
   "disabled",
   "fill",
   "color",
+  "animation",
+  "sound",
 ];
 
 function readRuntime(cell: Cell | undefined): NodeRuntime {

@@ -30,6 +30,8 @@ const BINDING_TARGETS: RuntimeBindingTarget[] = [
   "disabled",
   "fill",
   "color",
+  "animation",
+  "sound",
 ];
 const EVENT_TYPES: RuntimeEventType[] = [
   "click",

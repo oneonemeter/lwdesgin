@@ -5,6 +5,7 @@ import type {
   RuntimeDataSourceAdapter,
   RuntimeEvent,
   RuntimeEventType,
+  RuntimeBinding,
   RuntimeLogEntry,
   RuntimeNodeState,
   RuntimeSnapshot,
@@ -266,6 +267,46 @@ export class RuntimeStore implements RuntimeSourceHost {
     this.listeners.forEach((listener) => listener());
   }
 
+  /** 应用动效/音乐绑定：表达式结果直接写入节点开关值，触发动画与音频 */
+  private applyMediaBindings(
+    node: RuntimeNodeLike & { setData?: (data: LooseObject) => void },
+    runtime: { bindings?: RuntimeBinding[] }
+  ): boolean {
+    const bindings = (runtime.bindings ?? []).filter(
+      (binding) =>
+        binding.enabled !== false &&
+        (binding.target === "animation" || binding.target === "sound")
+    );
+    if (!bindings.length) return false;
+    const data = getNodeData(node);
+    const values: Record<string, unknown> = { ...(data.values ?? {}) };
+    let changed = false;
+    bindings.forEach((binding) => {
+      const expression = binding.expression?.trim();
+      if (!expression) return;
+      const result = tryEvaluateExpression(expression, this.getScope());
+      if (!result.ok) return;
+      const bool = toBoolean(result.value);
+      if (binding.target === "animation") {
+        const animation = values.animation as Record<string, unknown> | undefined;
+        if (animation && animation.value !== bool) {
+          values.animation = { ...animation, value: bool };
+          changed = true;
+        }
+      } else {
+        const soundData = values.soundData as Record<string, unknown> | undefined;
+        if (soundData && soundData.value !== bool) {
+          values.soundData = { ...soundData, value: bool };
+          changed = true;
+        }
+      }
+    });
+    if (changed && typeof node.setData === "function") {
+      node.setData({ values });
+    }
+    return changed;
+  }
+
   private syncNativeNodes() {
     const graph = this.graph;
     if (!graph) return;
@@ -279,14 +320,17 @@ export class RuntimeStore implements RuntimeSourceHost {
       const node = cell as RuntimeNodeLike & {
         isNode?: () => boolean;
         attr?: (path: string, value: unknown) => void;
+        setData?: (data: LooseObject) => void;
       };
       if (typeof node?.isNode === "function" && !node.isNode()) return;
-      const shape = node?.shape ?? "";
-      // React 组件由 ComponentShell 应用绑定样式
-      if (shape.startsWith("shape-")) return;
       const data = getNodeData(node);
       if (!data.runtime) return;
       const runtime = normalizeNodeRuntime(data.runtime);
+      // 动效/音乐绑定对所有节点生效（含 React 组件节点）
+      if (this.applyMediaBindings(node, runtime)) return;
+      const shape = node?.shape ?? "";
+      // React 组件由 ComponentShell 应用绑定样式
+      if (shape.startsWith("shape-")) return;
       const hasStyleBinding = runtime.bindings?.some(
         (binding) =>
           binding.enabled !== false &&

@@ -731,6 +731,52 @@ describe("RuntimeStore 数据源与原生图形同步", () => {
     store.stop();
   });
 
+  it("animation / sound 绑定：变量表达式驱动节点动效与音乐开关", () => {
+    const node = createNode(
+      "pump-1",
+      "rect",
+      {
+        animation: { value: false, effect: "upDown" },
+        soundData: { value: false, soundUrl: "alarm.mp3" },
+      },
+      {
+        bindings: [
+          { id: "m1", target: "animation", expression: "running" },
+          { id: "m2", target: "sound", expression: "temp > 50" },
+        ],
+      }
+    );
+    const setData = vi.fn();
+    (node as unknown as { setData: unknown }).setData = setData;
+    const store = new RuntimeStore({
+      graph: createGraph([node]),
+      pageRuntime: {
+        variables: [
+          { key: "running", type: "boolean", initial: false },
+          { key: "temp", type: "number", initial: 20 },
+        ],
+      },
+    });
+    store.setVariable("running", true);
+    expect(setData).toHaveBeenCalledTimes(1);
+    const first = setData.mock.calls[0][0] as {
+      values: { animation: { value: unknown }; soundData: { value: unknown } };
+    };
+    expect(first.values.animation.value).toBe(true);
+    // temp 未超阈值，音乐开关保持不变
+    expect(first.values.soundData.value).toBe(false);
+
+    store.setVariable("temp", 60);
+    const last = setData.mock.calls.at(-1)![0] as typeof first;
+    expect(last.values.soundData.value).toBe(true);
+
+    // 值未变化时不重复写入
+    const calls = setData.mock.calls.length;
+    store.setVariable("running", true);
+    expect(setData.mock.calls.length).toBe(calls);
+    store.stop();
+  });
+
   it("切换激活 store 时通知订阅者，重复设置同一 store 不重复通知", () => {
     const listener = vi.fn();
     const off = subscribeActiveRuntimeStore(listener);

@@ -22,7 +22,11 @@ export type RuntimeBindingTarget =
   | "visible"
   | "disabled"
   | "fill"
-  | "color";
+  | "color"
+  /** 动效属性：表达式为真时播放节点动画 */
+  | "animation"
+  /** 音乐开关：表达式为真时播放节点音频 */
+  | "sound";
 
 export interface RuntimeBinding {
   id: string;

@@ -14,8 +14,6 @@ import {
     weakPosition,
 } from "./animationOption";
 import tinycolor from "tinycolor2";
-import { commonConfig } from "/@/interface/bindConfig";
-import BindOption from "/@/components/common/bindOption";
 type IAnimationEffects = "upDown" | "leftRight" | "color" | "flashing";
 
 export interface IAnimations {
@@ -28,7 +26,8 @@ export interface IAnimations {
     soundUrl: string;
     soundSwitch: boolean;
     dataType: "boolean" | "number";
-    config?: commonConfig;
+    /** 兼容旧工程的条件配置；新配置不再生成，开关值直接由 value 控制 */
+    config?: Record<string, unknown>;
 }
 
 export interface SoundData {
@@ -36,7 +35,8 @@ export interface SoundData {
     loopFor: boolean;
     soundUrl: string;
     dataType: "boolean" | "number";
-    config?: commonConfig;
+    /** 兼容旧工程的条件配置；新配置不再生成，开关值直接由 value 控制 */
+    config?: Record<string, unknown>;
 }
 
 const defaultOption: IAnimations = {
@@ -128,8 +128,15 @@ export const AnimationNode = (props) => {
     }, [fillColorDisabled, animation.effect]);
     useEffect(() => {
         if (!animation || !soundData) return;
-        nodeRef.current?.setData(
-            { values: { animation, soundData } },
+        const cell = nodeRef.current;
+        if (!cell) return;
+        // replaceData 整体写入，确保旧工程的 config 条件字段被真正移除
+        const data = cell.getData() ?? {};
+        cell.replaceData(
+            {
+                ...data,
+                values: { ...(data.values ?? {}), animation, soundData },
+            },
             { silent: true }
         );
     }, [animation, animation.value, soundData, soundData?.value]);
@@ -144,6 +151,23 @@ export const AnimationNode = (props) => {
         setSoundDatas((prev) => ({
             ...prev,
             [keyName]: value,
+        }));
+    };
+    /** 开关直接控制播放，同时清掉旧工程的条件配置 */
+    const toggleAnimation = (checked: boolean) => {
+        setAnimations((prev) => ({
+            ...prev,
+            value: checked,
+            dataType: "boolean",
+            config: undefined,
+        }));
+    };
+    const toggleSound = (checked: boolean) => {
+        setSoundDatas((prev) => ({
+            ...prev,
+            value: checked,
+            dataType: "boolean",
+            config: undefined,
         }));
     };
     const animationEffectsList = animationEffectsArr.map((effect) => {
@@ -167,41 +191,10 @@ export const AnimationNode = (props) => {
             </Divider>
             <Row align="middle" justify="center" gutter={[0, 5]}>
                 <Col span={8}>{translate("general.playAnimation")}</Col>
-                <Col span={12} style={{ display: "flex" }}>
-                    {/* {animation.dataType == "boolean" && <Switch
-                        style={{ margin: "5px 10px 0 0" }}
-                        checked={typeof animation.value == "boolean"
-                            ? animation.value
-                            : Boolean(animation.value)}
-                        onClick={(checked) => {
-                            setAnimation('value',checked);
-                        }}
-                    />} */}
-                    <BindOption
-                        value={animation.value}
-                        dataType={animation.dataType}
-                        config={animation.config!}
-                        onValueChange={(value) => {
-                            setAnimation("value", value);
-                        }}
-                        onChange={(config, dataType) => {
-                            if (dataType == "boolean") {
-                                setAnimations({
-                                    ...animation,
-                                    value: Boolean(animation.value),
-                                    config,
-                                    dataType,
-                                });
-                            }
-                            if (dataType == "number") {
-                                setAnimations({
-                                    ...animation,
-                                    value: Number(animation.value),
-                                    config,
-                                    dataType,
-                                });
-                            }
-                        }}
+                <Col span={12}>
+                    <Switch
+                        checked={Boolean(animation.value)}
+                        onClick={(checked) => toggleAnimation(checked)}
                     />
                 </Col>
                 {needLoop.includes(animation.effect) && (
@@ -289,41 +282,10 @@ export const AnimationNode = (props) => {
             <Divider titlePlacement="start">{translate("general.sound")}</Divider>
             <Row align="middle" justify="center" gutter={[0, 5]}>
                 <Col span={8}>{translate("general.soundSwitch")}</Col>
-                <Col span={12} style={{ display: "flex" }}>
-                    {/* {soundData.dataType == "boolean" && <Switch
-                        style={{ margin: "5px 10px 0 0" }}
-                        checked={typeof soundData.value == "boolean"
-                            ? soundData.value
-                            : Boolean(soundData.value)}
-                        onClick={(checked) => {
-                            setSoundData('value',checked);
-                        }}
-                    />} */}
-                    <BindOption
-                        value={soundData.value}
-                        dataType={soundData.dataType}
-                        config={soundData.config!}
-                        onValueChange={(value) => {
-                            setSoundData("value", value);
-                        }}
-                        onChange={(config, dataType) => {
-                            if (dataType == "boolean") {
-                                setSoundDatas({
-                                    ...soundData,
-                                    value: Boolean(soundData.value),
-                                    config,
-                                    dataType,
-                                });
-                            }
-                            if (dataType == "number") {
-                                setSoundDatas({
-                                    ...soundData,
-                                    value: Number(soundData.value),
-                                    config,
-                                    dataType,
-                                });
-                            }
-                        }}
+                <Col span={12}>
+                    <Switch
+                        checked={Boolean(soundData.value)}
+                        onClick={(checked) => toggleSound(checked)}
                     />
                 </Col>
                 <Col span={8}>{translate("general.soundUrl")}</Col>

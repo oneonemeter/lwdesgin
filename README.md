@@ -3,6 +3,37 @@
 轻量组态设计器，基于 React、TypeScript、Ant Design 与 AntV X6。
 组件库、画布、属性面板、3D 舞台和运行时 Viewer 都从同一个组件协议出发。
 
+## 安装与使用
+
+```bash
+npm install lwdesgin
+# 或 pnpm add lwdesgin
+```
+
+`lwdesgin` 为 ESM 包，使用方需要自行安装 peer 依赖：`react`、`react-dom`、
+`antd`、`@ant-design/icons`、`@antv/x6`。
+
+```tsx
+import { DesignerPage } from "lwdesgin";
+import "lwdesgin/style.css";
+
+export default function App() {
+  return <DesignerPage />;
+}
+```
+
+设计器会撑满父容器，宿主页面需要给根节点设置高度（例如
+`html, body, #root { width: 100%; height: 100%; margin: 0; }`）。
+挂载后会自动加载内置组件，空白工程可以直接从左侧组件栏拖入组件。
+
+Vite 项目的插件入口为 `lwdesgin/vite-plugin`：
+
+```ts
+import { lwDesignAutoPlugins } from "lwdesgin/vite-plugin";
+```
+
+在线示例：<https://oneonemeter.github.io/lwdesgin/>。
+
 ## 许可证与贡献
 
 本项目基于 [Apache License 2.0](./LICENSE) 开源。

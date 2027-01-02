@@ -35,10 +35,17 @@ export default defineConfig({
     // 组件库产物不复制 public 下的演示资源
     copyPublicDir: false,
     lib: {
-      entry: path.resolve(import.meta.dirname, "src/index.ts"),
+      // 组件库主入口与 Vite 插件入口分开打包，插件仅依赖 node 内置模块
+      entry: {
+        index: path.resolve(import.meta.dirname, "src/index.ts"),
+        "vite-plugin": path.resolve(
+          import.meta.dirname,
+          "src/plugin/vitePluginScan.ts"
+        ),
+      },
       name: "LWDesign",
       formats: ["es"],
-      fileName: () => "index.js",
+      fileName: (_format, entryName) => `${entryName}.js`,
       cssFileName: "lwdesgin",
     },
     rollupOptions: {
@@ -50,6 +57,8 @@ export default defineConfig({
         "@ant-design/icons",
         "@antv/x6",
         "@antv/x6-react-shape",
+        // Vite 插件入口使用的 Node 内置模块不参与打包
+        /^node:/,
         // Babylon.js 由使用方按需安装，避免打进组件库主包
         /^@babylonjs\//,
         // ECharts 作为依赖由使用方安装；组件库只保留按需注册代码，不在 dist 内重复打包

@@ -22,7 +22,10 @@
       "types": "./dist/src/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./vite-plugin": "./src/plugin/vitePluginScan.ts",
+    "./vite-plugin": {
+      "types": "./dist/src/plugin/vitePluginScan.d.ts",
+      "import": "./dist/vite-plugin.js"
+    },
     "./style.css": "./dist/lwdesgin.css"
   },
   "files": [

@@ -21,6 +21,7 @@ import {
     normalizePageBounds,
 } from "./copyImage";
 import { exportGraphImagePng } from "/@/utils/imageProject";
+import { openExportImageDialog } from "./ExportImageDialog";
 import { edgeDefaultOptions } from "/@/options/edgeOptions";
 export const aligns: unknown[][] = [
     ["align-left", "editor.align.left", BorderLeftOutlined],
@@ -93,7 +94,7 @@ class Operate {
             });
         return false;
     };
-    exportImage = () => {
+    exportImage = async () => {
         const graph = EditorGraph.graph;
         const appConfig = EditorGraph.appConfig;
         if (!graph || !appConfig) return false;
@@ -114,13 +115,19 @@ class Operate {
             message.warning(translate("editor.exportImage.empty"));
             return false;
         }
+        const options = await openExportImageDialog({
+            name: appConfig.title || "lwdesgin",
+            baseWidth: plan.area.width,
+            baseHeight: plan.area.height,
+        });
+        if (!options) return false;
         const key = "lw-export-image";
         message.loading({
             content: translate("editor.exportImage.exporting"),
             key,
             duration: 0,
         });
-        exportGraphImagePng(graph, plan, appConfig)
+        exportGraphImagePng(graph, plan, appConfig, options)
             .then((fileName) => {
                 message.success({
                     content: translate("shell.project.exportImageSuccess", {

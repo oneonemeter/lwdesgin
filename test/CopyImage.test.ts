@@ -11,7 +11,11 @@ import {
     normalizePageBounds,
     readGraphBackgroundColor,
     rectsIntersect,
+    COPY_IMAGE_MAX_PIXELS,
+    COPY_IMAGE_MAX_SIDE,
+    clampRenderPixels,
     resolveCopyImagePixels,
+    resolveRenderPixels,
     unionImageRects,
     type CopyImageCell,
     type ImageRect,
@@ -217,5 +221,38 @@ describe("copy image plan", () => {
         expect(plan!.selectionOnly).toBe(false);
         expect(plan!.cells.map((item) => item.id)).toEqual(["a", "b"]);
         expect(plan!.area).toEqual({ x: 0, y: 0, width: 38, height: 38 });
+    });
+});
+
+describe("export image render pixels", () => {
+    const area = { x: 0, y: 0, width: 500, height: 250 };
+
+    it("按倍率计算像素尺寸，默认 2x", () => {
+        expect(resolveRenderPixels(area)).toEqual({ width: 1000, height: 500 });
+        expect(resolveRenderPixels(area, { scale: 1 })).toEqual({ width: 500, height: 250 });
+        expect(resolveRenderPixels(area, { scale: 4 })).toEqual({ width: 2000, height: 1000 });
+    });
+
+    it("自定义宽高优先于倍率，非法值回退倍率", () => {
+        expect(resolveRenderPixels(area, { width: 800, height: 400, scale: 3 })).toEqual({
+            width: 800,
+            height: 400,
+        });
+        expect(resolveRenderPixels(area, { width: 0, height: 400, scale: 1 })).toEqual({
+            width: 500,
+            height: 250,
+        });
+        expect(resolveRenderPixels(area, { scale: 0 })).toEqual({ width: 1000, height: 500 });
+    });
+
+    it("自定义尺寸超过单边或总像素上限时等比缩小", () => {
+        const wide = clampRenderPixels(COPY_IMAGE_MAX_SIDE * 2, 100);
+        expect(wide.width).toBe(COPY_IMAGE_MAX_SIDE);
+        expect(wide.height).toBe(50);
+        const huge = clampRenderPixels(8192, 8192);
+        expect(huge.width).toBeLessThanOrEqual(COPY_IMAGE_MAX_SIDE);
+        expect(huge.height).toBeLessThanOrEqual(COPY_IMAGE_MAX_SIDE);
+        expect(huge.width * huge.height).toBeLessThanOrEqual(COPY_IMAGE_MAX_PIXELS);
+        expect(huge.width / huge.height).toBeCloseTo(1, 1);
     });
 });

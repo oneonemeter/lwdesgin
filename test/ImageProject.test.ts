@@ -142,5 +142,8 @@ describe("image project embedding", () => {
         );
         expect(projectImageFileName('a/b:c*?"<>|d')).toBe("a-b-c-d.png");
         expect(projectImageFileName("   ")).toBe("lwdesgin.png");
+        expect(projectImageFileName("大屏.png")).toBe("大屏.png");
+        expect(projectImageFileName("大屏.PNG")).toBe("大屏.png");
+        expect(projectImageFileName(".png")).toBe("lwdesgin.png");
     });
 });

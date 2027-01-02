@@ -375,9 +375,10 @@ export function projectFileName(title: string): string {
   return `${projectBaseName(title)}${LWD_FILE_EXTENSION}`;
 }
 
-/** 根据工程标题生成安全的导出图片文件名 */
+/** 根据工程标题生成安全的导出图片文件名（已带 .png 后缀时不重复追加） */
 export function projectImageFileName(title: string): string {
-  return `${projectBaseName(title)}.png`;
+  const base = projectBaseName(title).replace(/\.png$/i, "").trim();
+  return `${base || "lwdesgin"}.png`;
 }
 
 /** 在浏览器中下载 .lwd 工程文件，返回实际文件名 */

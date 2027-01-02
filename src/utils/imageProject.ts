@@ -26,23 +26,48 @@ export function extractProjectFromPng(png: Uint8Array): string | null {
     return extractPngText(png, PROJECT_IMAGE_KEYWORD);
 }
 
+/** 导出图片参数（名称、分辨率、透明度、是否内嵌工程数据） */
+export interface ExportImageOptions {
+    /** 文件名（不含扩展名或带 .png 均可；缺省使用工程标题） */
+    fileName?: string;
+    /** 输出倍率（相对画布坐标），默认 2x */
+    scale?: number;
+    /** 自定义输出宽度（px），与 height 同时有效时优先于 scale */
+    width?: number;
+    /** 自定义输出高度（px） */
+    height?: number;
+    /** 透明背景：不填充画布背景色，保留 PNG 透明通道 */
+    transparent?: boolean;
+    /** 是否内嵌工程数据（默认 true，关闭后图片无法再导入还原组件） */
+    embedProject?: boolean;
+}
+
 /**
- * 导出图片：渲染整页组件为 PNG（已在 renderCopyImageBlob 中做无损压缩），
- * 内嵌当前完整工程数据（.lwd 容器经 Base64 文本写入 iTXt）后下载。
+ * 导出图片：按参数渲染整页组件为 PNG（已在 renderCopyImageBlob 中做无损压缩），
+ * 默认内嵌当前完整工程数据（.lwd 容器经 Base64 文本写入 iTXt）后下载。
  * 返回下载的文件名。
  */
 export async function exportGraphImagePng(
     graph: Graph,
     plan: CopyImagePlan,
-    appConfig: AppConfig
+    appConfig: AppConfig,
+    options: ExportImageOptions = {}
 ): Promise<string> {
-    const png = await renderCopyImageBlob(graph, plan);
+    const png = await renderCopyImageBlob(graph, plan, {
+        scale: options.scale,
+        width: options.width,
+        height: options.height,
+        transparent: options.transparent,
+    });
     const bytes = new Uint8Array(await png.arrayBuffer());
-    const embedded = await embedProjectInPng(bytes, appConfig);
-    const blob = new Blob([embedded.buffer as ArrayBuffer], {
+    const output =
+        options.embedProject === false
+            ? bytes
+            : await embedProjectInPng(bytes, appConfig);
+    const blob = new Blob([output.buffer as ArrayBuffer], {
         type: "image/png",
     });
-    const fileName = projectImageFileName(appConfig.title);
+    const fileName = projectImageFileName(options.fileName ?? appConfig.title);
     downloadBlob(blob, fileName);
     return fileName;
 }

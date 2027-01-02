@@ -6,9 +6,10 @@ export const COPY_IMAGE_PADDING = 8;
 /** 页面没有配置背景色时的图像底色 */
 export const COPY_IMAGE_DEFAULT_BACKGROUND = "#ffffff";
 /** 复制图像默认按 2 倍像素输出，保证粘贴到文档/聊天中清晰 */
-const COPY_IMAGE_PREFERRED_RATIO = 2;
-const COPY_IMAGE_MAX_SIDE = 8192;
-const COPY_IMAGE_MAX_PIXELS = 16_000_000;
+export const COPY_IMAGE_DEFAULT_SCALE = 2;
+/** 导出图像允许的最大单边像素与总像素数（浏览器 canvas 限制内） */
+export const COPY_IMAGE_MAX_SIDE = 8192;
+export const COPY_IMAGE_MAX_PIXELS = 16_000_000;
 
 export interface ImageRect {
     x: number;
@@ -174,7 +175,7 @@ export function normalizePageBounds(
 /** 导出画布像素尺寸：默认 2x，超大页面自动降倍避免超过浏览器 canvas 限制 */
 export function resolveCopyImagePixels(
     area: ImageRect,
-    preferredRatio: number = COPY_IMAGE_PREFERRED_RATIO
+    preferredRatio: number = COPY_IMAGE_DEFAULT_SCALE
 ): { width: number; height: number; ratio: number } {
     const baseWidth = Math.max(1, Math.abs(area.width));
     const baseHeight = Math.max(1, Math.abs(area.height));
@@ -191,6 +192,59 @@ export function resolveCopyImagePixels(
         height: Math.max(1, Math.round(baseHeight * ratio)),
         ratio,
     };
+}
+
+export interface CopyImageRenderOptions {
+    /** 输出倍率（相对于画布坐标），默认 2x */
+    scale?: number;
+    /** 自定义输出像素尺寸；宽高同时有效时优先于 scale，超出限制会自动等比缩小 */
+    width?: number;
+    height?: number;
+    /** 为 true 时不填充画布背景色，导出透明背景 PNG */
+    transparent?: boolean;
+}
+
+/** 限制自定义像素尺寸在 canvas 可承受范围内（保持宽高比等比缩小） */
+export function clampRenderPixels(
+    width: number,
+    height: number
+): { width: number; height: number } {
+    let w = Math.max(1, Math.round(width));
+    let h = Math.max(1, Math.round(height));
+    const sideRatio = Math.min(1, COPY_IMAGE_MAX_SIDE / Math.max(w, h));
+    const pixelRatio = Math.min(
+        1,
+        Math.sqrt(COPY_IMAGE_MAX_PIXELS / (w * h))
+    );
+    const ratio = Math.min(sideRatio, pixelRatio);
+    if (ratio < 1) {
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+    }
+    return { width: w, height: h };
+}
+
+/** 解析导出渲染像素尺寸：优先使用合法的自定义宽高，否则按倍率计算 */
+export function resolveRenderPixels(
+    area: ImageRect,
+    options: CopyImageRenderOptions = {}
+): { width: number; height: number } {
+    const width = Number(options.width);
+    const height = Number(options.height);
+    if (
+        Number.isFinite(width) &&
+        Number.isFinite(height) &&
+        width >= 1 &&
+        height >= 1
+    ) {
+        return clampRenderPixels(width, height);
+    }
+    const scale =
+        Number.isFinite(Number(options.scale)) && Number(options.scale) > 0
+            ? Number(options.scale)
+            : COPY_IMAGE_DEFAULT_SCALE;
+    const { width: w, height: h } = resolveCopyImagePixels(area, scale);
+    return { width: w, height: h };
 }
 
 /** 读取当前设计画布实际绘制的页面背景色（无背景时用白色） */
@@ -429,9 +483,10 @@ function exportPlanSvg(
 
 export async function renderCopyImageBlob(
     graph: Graph,
-    plan: CopyImagePlan
+    plan: CopyImagePlan,
+    options: CopyImageRenderOptions = {}
 ): Promise<Blob> {
-    const { width, height } = resolveCopyImagePixels(plan.area);
+    const { width, height } = resolveRenderPixels(plan.area, options);
     const svg = await exportPlanSvg(graph, plan, width, height);
     // 必须使用 data URI：blob URL 的 SVG（含 foreignObject）会污染 canvas，无法 toBlob
     const img = await loadHtmlImage(
@@ -442,8 +497,10 @@ export async function renderCopyImageBlob(
     canvas.height = height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas 2D context is not available");
-    context.fillStyle = plan.backgroundColor;
-    context.fillRect(0, 0, width, height);
+    if (!options.transparent) {
+        context.fillStyle = plan.backgroundColor;
+        context.fillRect(0, 0, width, height);
+    }
     context.drawImage(img, 0, 0, width, height);
     const blob = await canvasToPngBlob(canvas);
     // 无损重压缩 PNG 像素数据，减小复制/导出体积；失败时回退原始结果

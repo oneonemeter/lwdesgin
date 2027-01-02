@@ -64,6 +64,25 @@ git config --global format.signoff true
 - 新增的纯函数逻辑尽量补充对应单元测试（`test/*.test.ts`）；
 - 文档与代码保持一致：修改插件行为时同步更新相关 `README.md`。
 
+## 发布流程（维护者）
+
+npm 包 `lwdesgin` 由 GitHub Actions 自动发布（`.github/workflows/publish-npm.yml`）：
+
+1. 修改 `package.json` 的 `version` 并提交；
+2. 推送匹配的版本标签，例如 `v0.2.1`：
+
+   ```bash
+   git tag v0.2.1
+   git push origin v0.2.1
+   ```
+
+3. 工作流会校验标签与 `package.json` 版本一致，依次执行测试、构建并执行 `npm publish --access public --provenance`。
+
+说明：
+
+- 仓库需配置 Actions Secret `NPM_TOKEN`（npm granular access token，具备 Publish 权限）；若改为在 npmjs.com 配置 Trusted Publisher，则可省略该 Secret；
+- 也可以在 Actions 页面手动触发该工作流，默认只做 `--dry-run` 预演。
+
 ## 提交信息
 
 提交信息建议遵循 Conventional Commits：

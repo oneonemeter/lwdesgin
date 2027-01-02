@@ -1,0 +1,55 @@
+name: Deploy demo to AtomGit Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  repository: write
+
+concurrency:
+  enable: true
+  max: 1
+  exceed-action: QUEUE
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: [ubuntu-latest, x64, small]
+    steps:
+      - name: Checkout
+        uses: checkout
+
+      - name: Setup Node.js
+        uses: setup-node
+        with:
+          node-version: "22"
+
+      - name: Install pnpm
+        run: npm install -g pnpm@10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build playground
+        env:
+          VITE_BASE: /lwdesgin/
+        run: pnpm build:playground
+
+      - name: Publish to pages branch
+        env:
+          ATOMGIT_TOKEN: ${{ atomgit.token }}
+        run: |
+          cd dist-demo
+          touch .nojekyll
+          git init -b pages
+          git config user.name "atomgit-actions"
+          git config user.email "atomgit-actions@users.noreply.atomgit.com"
+          git add -A
+          git commit -m "deploy: publish demo site"
+          export OWNER="${ATOMGIT_REPOSITORY%%/*}"
+          git -c credential.helper= \
+              -c credential.helper='!f() { echo username="$OWNER"; echo "password=$ATOMGIT_TOKEN"; }; f' \
+              push --force "https://atomgit.com/${ATOMGIT_REPOSITORY}.git" pages

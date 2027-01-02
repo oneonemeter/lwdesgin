@@ -1,0 +1,69 @@
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only run npm publish --dry-run (do not publish)"
+        type: boolean
+        default: true
+
+permissions:
+  repository: read
+
+concurrency:
+  enable: true
+  max: 1
+  exceed-action: QUEUE
+
+jobs:
+  publish:
+    name: Publish package
+    runs-on: [ubuntu-latest, x64, small]
+    steps:
+      - name: Checkout
+        uses: checkout
+
+      - name: Setup Node.js
+        uses: setup-node
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+
+      - name: Install pnpm
+        run: npm install -g pnpm@10
+
+      - name: Install latest npm CLI
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check tag matches package version
+        if: ${{ startsWith(atomgit.ref, 'refs/tags/v') }}
+        run: |
+          EXPECTED="v$(node -p "require('./package.json').version")"
+          REF_NAME="${ATOMGIT_REF#refs/tags/}"
+          if [ "$EXPECTED" != "$REF_NAME" ]; then
+            echo "::error::Tag ${REF_NAME} does not match package.json version ${EXPECTED}"
+            exit 1
+          fi
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build library
+        run: pnpm build
+
+      - name: Publish (dry run)
+        if: ${{ atomgit.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+        run: npm publish --access public --dry-run
+
+      - name: Publish
+        if: ${{ atomgit.event_name == 'push' || inputs.dry_run == false }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public

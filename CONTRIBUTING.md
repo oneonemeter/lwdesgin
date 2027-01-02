@@ -48,7 +48,7 @@ git config --global format.signoff true
 - `Signed-off-by` 中的姓名、邮箱需与提交作者的 `user.name` / `user.email` 一致；
 - 如果 PR 中某个提交漏签，使用 `git commit --amend -s` 修复（多个提交可用 `git rebase --signoff`）；
 - 如果代表雇主或其他组织贡献代码，请先确认你已获得提交该代码的授权；
-- PR 会通过 `.github/workflows/dco.yml` 自动检查所有提交的签署情况；
+- PR 会通过 `.github/workflows/dco.yml`（GitHub）与 `.atomgit/workflows/dco.yml`（AtomGit）自动检查所有提交的签署情况；
 - 本地可用同一脚本检查：
 
   ```bash
@@ -66,7 +66,17 @@ git config --global format.signoff true
 
 ## 发布流程（维护者）
 
-npm 包 `lwdesgin` 由 GitHub Actions 自动发布（`.github/workflows/publish-npm.yml`）：
+仓库镜像托管在 GitHub（`oneonemeter/lwdesgin`）与 AtomGit（`onemeter2027/lwdesgin`），本地 `origin` 配置了两条 push 地址，推送一次会同时更新两个平台。两边的流水线保持同等标准：
+
+| 能力 | GitHub | AtomGit |
+| --- | --- | --- |
+| DCO 检查 | `.github/workflows/dco.yml` | `.atomgit/workflows/dco.yml` |
+| 演示站点部署 | `.github/workflows/deploy-pages.yml` → GitHub Pages | `.atomgit/workflows/deploy-pages.yml` → `pages` 分支（AtomGit Pages） |
+| npm 发布 | `.github/workflows/publish-npm.yml` | `.atomgit/workflows/publish-npm.yml` |
+
+演示站点：推送到 `main` 后自动构建 playground，GitHub 部署到 GitHub Pages（`https://oneonemeter.github.io/lwdesgin/`），AtomGit 将 `dist-demo` 推送到 `pages` 分支，由 AtomGit Pages 托管（`https://onemeter2027.atomgit.net/lwdesgin/`）。
+
+npm 包 `lwdesgin` 由两边的流水线自动发布：
 
 1. 修改 `package.json` 的 `version` 并提交；
 2. 推送匹配的版本标签，例如 `v0.2.1`：
@@ -76,12 +86,13 @@ npm 包 `lwdesgin` 由 GitHub Actions 自动发布（`.github/workflows/publish-
    git push origin v0.2.1
    ```
 
-3. 工作流会校验标签与 `package.json` 版本一致，依次执行测试、构建并执行 `npm publish --access public --provenance`。
+3. 工作流会校验标签与 `package.json` 版本一致，依次执行测试、构建并执行 `npm publish --access public`（GitHub 额外带 `--provenance`；AtomGit 暂不支持 npm provenance，因此不带该参数）。
 
 说明：
 
-- 仓库需配置 Actions Secret `NPM_TOKEN`（npm granular access token，具备 Publish 权限）；若改为在 npmjs.com 配置 Trusted Publisher，则可省略该 Secret；
-- 也可以在 Actions 页面手动触发该工作流，默认只做 `--dry-run` 预演。
+- 两个仓库都需配置 Actions Secret `NPM_TOKEN`（npm granular access token，具备 Publish 权限）；若改为在 npmjs.com 配置 Trusted Publisher，则可省略 GitHub 的 Secret；
+- AtomGit 需在仓库「设置 → Pages」中安装 Pages 应用并选择 `pages` 分支作为发布源；
+- 也可以在两个平台的 Actions / 流水线页面手动触发发布工作流，默认只做 `--dry-run` 预演。
 
 ## 提交信息
 

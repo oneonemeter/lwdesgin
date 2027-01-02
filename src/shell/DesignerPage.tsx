@@ -108,21 +108,26 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const exportProject = () => {
+  const exportProject = async () => {
     const appConfig = EditorGraph.appConfig;
     if (!appConfig) return;
     savePageData(pageIndex);
-    const fileName = downloadProjectFile(appConfig);
-    message.success(
-      translate("shell.project.exportSuccess", { name: fileName })
-    );
+    try {
+      const fileName = await downloadProjectFile(appConfig);
+      message.success(
+        translate("shell.project.exportSuccess", { name: fileName })
+      );
+    } catch (error) {
+      console.error("Export project failed:", error);
+      message.error(translate("shell.project.exportFailed"));
+    }
   };
 
   const importProjectFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    let text: string;
+    let input: string | Uint8Array;
     const isImageFile =
       file.type.startsWith("image/") || /\.png$/i.test(file.name);
     if (isImageFile) {
@@ -136,16 +141,16 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
         message.error(translate("project.error.image"));
         return;
       }
-      text = embedded;
+      input = embedded;
     } else {
       try {
-        text = await file.text();
+        input = new Uint8Array(await file.arrayBuffer());
       } catch {
-        message.error(translate("project.error.json"));
+        message.error(translate("project.error.format"));
         return;
       }
     }
-    const result = parseProjectFile(text);
+    const result = await parseProjectFile(input);
     if ("error" in result) {
       message.error(translate(result.error));
       return;
@@ -500,7 +505,7 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".json,.png,application/json,image/png"
+                      accept=".lwd,.json,.png,application/json,image/png"
                       style={{ display: "none" }}
                       onChange={importProjectFile}
                     />

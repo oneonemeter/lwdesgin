@@ -1,15 +1,22 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { defaultConfig, type AppConfig } from "/@/options/appOptions";
 import {
+  LWD_COMPRESSION_GZIP,
+  LWD_CONTAINER_VERSION,
+  LWD_FILE_EXTENSION,
+  LWD_MAGIC,
+  LWD_TEXT_PREFIX,
   PROJECT_FILE_FORMAT,
   PROJECT_FILE_VERSION,
   createProjectFile,
+  isLwdBytes,
   normalizeProjectConfig,
   parseProjectFile,
   projectFileName,
   serializeProjectFile,
+  serializeProjectLwd,
 } from "/@/utils/projectFile";
 import { validateExpression } from "/@/runtime/expression";
 import { normalizePageRuntime } from "/@/runtime/normalize";
@@ -47,7 +54,7 @@ function buildSampleConfig(): AppConfig {
 }
 
 describe("工程文件导入导出", () => {
-  it("导出为带格式标识的 JSON，并可原样解析回来", () => {
+  it("导出为带标识的 JSON，并可原样解析回来", async () => {
     const config = buildSampleConfig();
     const text = serializeProjectFile(config, new Date("2026-01-02T03:04:05.000Z"));
     const raw = JSON.parse(text);
@@ -55,7 +62,7 @@ describe("工程文件导入导出", () => {
     expect(raw.version).toBe(PROJECT_FILE_VERSION);
     expect(raw.exportedAt).toBe("2026-01-02T03:04:05.000Z");
 
-    const result = parseProjectFile(text);
+    const result = await parseProjectFile(text);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.config.title).toBe("测试工程");
@@ -77,7 +84,52 @@ describe("工程文件导入导出", () => {
     expect(file.appConfig.title).toBe("测试工程");
   });
 
-  it("兼容裸 AppConfig JSON，并补齐缺失的选项与分辨率", () => {
+  it("导出 .lwd：带 LWDESIGN 标识与 gzip 压缩，体积小于 JSON 且可还原", async () => {
+    const config = buildSampleConfig();
+    const now = new Date("2026-01-02T03:04:05.000Z");
+    const json = serializeProjectFile(config, now);
+    const bytes = await serializeProjectLwd(config, now);
+    expect(new TextDecoder("ascii").decode(bytes.subarray(0, 8))).toBe(LWD_MAGIC);
+    expect(bytes[8]).toBe(LWD_CONTAINER_VERSION);
+    expect(bytes[9]).toBe(LWD_COMPRESSION_GZIP);
+    expect(bytes[16]).toBe(0x1f);
+    expect(bytes[17]).toBe(0x8b);
+    expect(isLwdBytes(bytes)).toBe(true);
+    expect(bytes.length).toBeLessThan(new TextEncoder().encode(json).length);
+    // 载荷已压缩，不应出现明文工程标题
+    const encoded = new TextDecoder("latin1").decode(bytes.subarray(16));
+    expect(encoded.includes("测试工程")).toBe(false);
+
+    const result = await parseProjectFile(bytes);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.config.title).toBe("测试工程");
+    expect(result.config.pages[0].title).toBe("首页");
+    expect(result.config.pages[0].runtime?.theme).toBe("dark");
+    const fromJson = await parseProjectFile(json);
+    expect(fromJson.ok).toBe(true);
+    if (fromJson.ok) expect(result.config).toEqual(fromJson.config);
+  });
+
+  it("兼容带 format 标识的旧版 JSON 文本与图片内嵌文本", async () => {
+    const config = buildSampleConfig();
+    const json = serializeProjectFile(config, new Date("2026-01-02T03:04:05.000Z"));
+    expect((await parseProjectFile(json)).ok).toBe(true);
+
+    const bytes = await serializeProjectLwd(config);
+    const base64 = Buffer.from(bytes).toString("base64");
+    const fromEmbedded = await parseProjectFile(`${LWD_TEXT_PREFIX}${base64}`);
+    expect(fromEmbedded.ok).toBe(true);
+    if (fromEmbedded.ok) expect(fromEmbedded.config.title).toBe("测试工程");
+
+    const fromBuffer = await parseProjectFile(bytes.buffer as ArrayBuffer);
+    expect(fromBuffer.ok).toBe(true);
+    // 旧版文本以字节形式传入也可以解析
+    const fromJsonBytes = await parseProjectFile(new TextEncoder().encode(json));
+    expect(fromJsonBytes.ok).toBe(true);
+  });
+
+  it("拒绝没有标识的任意 JSON", async () => {
     const minimal = {
       title: "裸配置",
       pages: [
@@ -87,18 +139,20 @@ describe("工程文件导入导出", () => {
         },
       ],
     };
-    const result = parseProjectFile(JSON.stringify(minimal));
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    const { config } = result;
-    expect(config.title).toBe("裸配置");
-    expect(config.resolution.width).toBeGreaterThan(0);
-    expect(config.options.grid).toBeTruthy();
-    expect(config.options.scroller?.background).toBeTruthy();
-    expect(config.pages[0].pageData).toEqual({
-      cells: [{ id: "a", shape: "shape-rect" }],
+    expect(await parseProjectFile(JSON.stringify(minimal))).toEqual({
+      ok: false,
+      error: "project.error.format",
     });
-    expect(config.pages[0].options?.grid).toBeTruthy();
+    expect(await parseProjectFile(JSON.stringify({ ...minimal, format: "other" }))).toEqual({
+      ok: false,
+      error: "project.error.format",
+    });
+    // 只有 format 标识但缺少 appConfig 也拒绝
+    expect(
+      await parseProjectFile(
+        JSON.stringify({ format: PROJECT_FILE_FORMAT, version: 1, ...minimal })
+      )
+    ).toEqual({ ok: false, error: "project.error.format" });
   });
 
   it("缺少页面数据时也可导入为空画布并归一化运行时", () => {
@@ -110,31 +164,83 @@ describe("工程文件导入导出", () => {
     expect(config?.pages[0].runtime?.theme).toBe("light");
   });
 
-  it("无效文件返回可翻译的错误键", () => {
-    expect(parseProjectFile("   ")).toEqual({ ok: false, error: "project.error.empty" });
-    expect(parseProjectFile("{bad")).toEqual({ ok: false, error: "project.error.json" });
-    expect(parseProjectFile("[]")).toEqual({ ok: false, error: "project.error.format" });
+  it("无效内容返回可翻译的错误键", async () => {
+    expect(await parseProjectFile("   ")).toEqual({ ok: false, error: "project.error.empty" });
+    expect(await parseProjectFile("")).toEqual({ ok: false, error: "project.error.empty" });
+    expect(await parseProjectFile(new Uint8Array())).toEqual({
+      ok: false,
+      error: "project.error.empty",
+    });
+    expect(await parseProjectFile("{bad")).toEqual({ ok: false, error: "project.error.json" });
+    expect(await parseProjectFile("[]")).toEqual({ ok: false, error: "project.error.format" });
     expect(
-      parseProjectFile(JSON.stringify({ format: "other-tool", appConfig: {} }))
+      await parseProjectFile(JSON.stringify({ format: "other-tool", appConfig: {} }))
     ).toEqual({ ok: false, error: "project.error.format" });
-    expect(parseProjectFile(JSON.stringify({ title: "无页面" }))).toEqual({
+    expect(
+      await parseProjectFile(JSON.stringify({ pages: [{ pageData: null }] }))
+    ).toEqual({ ok: false, error: "project.error.format" });
+    const withMarker = (appConfig: unknown, version = PROJECT_FILE_VERSION) =>
+      JSON.stringify({ format: PROJECT_FILE_FORMAT, version, appConfig });
+    expect(await parseProjectFile(withMarker({ title: "无页面" }))).toEqual({
       ok: false,
       error: "project.error.pages",
     });
     expect(
-      parseProjectFile(JSON.stringify({ pages: [{ pageData: { cells: "bad" } }] }))
+      await parseProjectFile(withMarker({ pages: [{ pageData: { cells: "bad" } }] }))
     ).toEqual({ ok: false, error: "project.error.pages" });
+    expect(
+      await parseProjectFile(withMarker({ pages: [{ pageData: { cells: [] } }] }, 999))
+    ).toEqual({ ok: false, error: "project.error.version" });
   });
 
-  it("导出文件名按标题生成并清理非法字符", () => {
-    expect(projectFileName("智慧供热监控大屏")).toBe("智慧供热监控大屏.json");
-    expect(projectFileName('a/b:c*?"<>|d')).toBe("a-b-c-d.json");
-    expect(projectFileName("   ")).toBe("lwdesgin.json");
+  it("损坏或非 LWD 的字节数据返回对应错误", async () => {
+    const bytes = await serializeProjectLwd(buildSampleConfig());
+    // 非 UTF-8 二进制不是有效工程
+    expect(await parseProjectFile(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toEqual({
+      ok: false,
+      error: "project.error.format",
+    });
+    // 纯文本但不是 JSON
+    expect(await parseProjectFile(new Uint8Array([1, 2, 3, 4, 5]))).toEqual({
+      ok: false,
+      error: "project.error.json",
+    });
+    expect(await parseProjectFile(bytes.subarray(0, bytes.length - 12))).toEqual({
+      ok: false,
+      error: "project.error.corrupt",
+    });
+    const badVersion = bytes.slice();
+    badVersion[8] = 99;
+    expect(await parseProjectFile(badVersion)).toEqual({
+      ok: false,
+      error: "project.error.version",
+    });
+    const badMethod = bytes.slice();
+    badMethod[9] = 7;
+    expect(await parseProjectFile(badMethod)).toEqual({
+      ok: false,
+      error: "project.error.format",
+    });
+    expect(await parseProjectFile(`${LWD_TEXT_PREFIX}@@@`)).toEqual({
+      ok: false,
+      error: "project.error.corrupt",
+    });
+  });
+
+  it("导出文件名按标题生成 .lwd 后缀并清理非法字符", () => {
+    expect(LWD_FILE_EXTENSION).toBe(".lwd");
+    expect(projectFileName("智慧供热监控大屏")).toBe("智慧供热监控大屏.lwd");
+    expect(projectFileName('a/b:c*?"<>|d')).toBe("a-b-c-d.lwd");
+    expect(projectFileName("   ")).toBe("lwdesgin.lwd");
   });
 });
 
 describe("随仓库提供的示例工程文件", () => {
-  const result = parseProjectFile(readFileSync(DEMO_PATH, "utf8"));
+  let result: Awaited<ReturnType<typeof parseProjectFile>>;
+
+  beforeAll(async () => {
+    result = await parseProjectFile(readFileSync(DEMO_PATH, "utf8"));
+  });
 
   it("是合法工程文件，包含 1920×1080 深色大屏与全部示例组件", () => {
     expect(result.ok).toBe(true);

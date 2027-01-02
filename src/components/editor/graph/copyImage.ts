@@ -1,4 +1,5 @@
 import type { Cell, Graph } from "@antv/x6";
+import { optimizePngPixels } from "/@/utils/pngOptimize";
 
 /** 复制图像时在内容外保留的空白（画布坐标 px） */
 export const COPY_IMAGE_PADDING = 8;
@@ -444,7 +445,19 @@ export async function renderCopyImageBlob(
     context.fillStyle = plan.backgroundColor;
     context.fillRect(0, 0, width, height);
     context.drawImage(img, 0, 0, width, height);
-    return await canvasToPngBlob(canvas);
+    const blob = await canvasToPngBlob(canvas);
+    // 无损重压缩 PNG 像素数据，减小复制/导出体积；失败时回退原始结果
+    try {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        const optimized = await optimizePngPixels(bytes);
+        if (optimized === bytes) return blob;
+        return new Blob([optimized.buffer as ArrayBuffer], {
+            type: "image/png",
+        });
+    } catch (error) {
+        console.warn("PNG compression skipped:", error);
+        return blob;
+    }
 }
 
 export function downloadBlob(blob: Blob, fileName = "lwdesgin.png"): void {

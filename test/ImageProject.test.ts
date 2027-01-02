@@ -7,12 +7,15 @@ import {
     isPngBytes,
 } from "/@/utils/pngText";
 import {
+    PROJECT_IMAGE_KEYWORD,
     embedProjectInPng,
     extractProjectFromPng,
 } from "/@/utils/imageProject";
 import {
+    LWD_TEXT_PREFIX,
     parseProjectFile,
     projectImageFileName,
+    serializeProjectFile,
 } from "/@/utils/projectFile";
 
 /** 1x1 透明 PNG，用于验证文本块读写不破坏原图 */
@@ -92,16 +95,41 @@ describe("png text chunks", () => {
 });
 
 describe("image project embedding", () => {
-    it("工程数据写入 PNG 后可完整还原", () => {
+    it("工程数据以压缩 LWD 容器写入 PNG 后可完整还原", async () => {
         const config = sampleConfig();
-        const embedded = embedProjectInPng(pngBytes(), config);
+        const embedded = await embedProjectInPng(pngBytes(), config);
         const text = extractProjectFromPng(embedded);
         expect(text).toBeTruthy();
-        const result = parseProjectFile(text!);
+        expect(text!.startsWith(LWD_TEXT_PREFIX)).toBe(true);
+        expect(text!.length).toBeLessThan(serializeProjectFile(config).length);
+        const result = await parseProjectFile(text!);
         expect(result.ok).toBe(true);
         if (!result.ok) return;
         expect(result.config.title).toBe("测试图片工程");
         expect(result.config.pages[0].pageData?.cells[0].id).toBe("node-1");
+    });
+
+    it("兼容旧版明文 JSON 内嵌的图片，无标识文本仍被拒绝", async () => {
+        const config = sampleConfig();
+        const legacy = embedPngText(
+            pngBytes(),
+            PROJECT_IMAGE_KEYWORD,
+            serializeProjectFile(config)
+        );
+        const legacyResult = await parseProjectFile(
+            extractProjectFromPng(legacy)!
+        );
+        expect(legacyResult.ok).toBe(true);
+
+        const forged = embedPngText(
+            pngBytes(),
+            PROJECT_IMAGE_KEYWORD,
+            JSON.stringify({ pages: [{ pageData: { cells: [] } }] })
+        );
+        expect(await parseProjectFile(extractProjectFromPng(forged)!)).toEqual({
+            ok: false,
+            error: "project.error.format",
+        });
     });
 
     it("普通 PNG 不含工程数据", () => {

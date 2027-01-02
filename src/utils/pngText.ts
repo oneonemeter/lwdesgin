@@ -36,7 +36,7 @@ export function crc32(bytes: Uint8Array): number {
     return (crc ^ 0xffffffff) >>> 0;
 }
 
-function readUint32(bytes: Uint8Array, offset: number): number {
+export function readUint32(bytes: Uint8Array, offset: number): number {
     return (
         ((bytes[offset] << 24) |
             (bytes[offset + 1] << 16) |
@@ -80,7 +80,8 @@ function concatBytes(...chunks: Uint8Array[]): Uint8Array {
     return result;
 }
 
-function buildChunk(type: string, data: Uint8Array): Uint8Array {
+/** 构造 PNG 分块（长度 + 类型 + 数据 + CRC） */
+export function buildChunk(type: string, data: Uint8Array): Uint8Array {
     const chunk = new Uint8Array(12 + data.length);
     writeUint32(chunk, 0, data.length);
     const typeBytes = asciiBytes(type);

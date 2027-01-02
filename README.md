@@ -248,14 +248,22 @@ lwDesignAutoPlugins({
 
 ## 工程导入导出与示例工程
 
-页签栏右侧提供「导入」「导出」：
+页签栏右侧提供「导入」「导出」「导出图片」：
 
-- **导出**：把当前工程（全部页面、页面运行时、画布节点与画布设置）保存为 JSON 文件；
-- **导入**：选择 JSON 文件后，确认替换当前工程即可在画布中继续编辑、预览。
+- **导出**：把当前工程（全部页面、页面运行时、画布节点与画布设置）保存为 `.lwd` 文件；
+  文件以 `LWDESIGN` 标识头开始，载荷为 gzip 压缩的工程 JSON（示例大屏 103KB JSON 压缩后约 6KB）。
+- **导出图片**：把整页组件渲染为 PNG 并做无损重压缩（示例大屏约 954KB → 484KB），
+  同时把工程数据（`.lwd` 容器经 Base64 编码）写入 PNG 的 `iTXt` 文本块，可再次导入还原工程。
+- **导入**：选择 `.lwd` 文件或设计器导出的 PNG，确认后替换当前工程。导入只接受带有效标识的
+  工程数据：`.lwd` 容器会校验 `LWDESIGN` 标识头、容器版本、gzip 解压与原始长度；
+  PNG 内嵌数据同样走这套校验。任意无标识的 JSON、裸 `AppConfig`、普通图片都会被拒绝
+  （仍兼容 0.2.1 及更早版本导出的带 `format` 标识的 JSON 与内嵌明文 JSON 的 PNG）。
 
-工程文件格式为 `{ format: "lwdesgin-project", version: 1, exportedAt, appConfig }`，
-其中 `appConfig` 为完整 `AppConfig`（`pages[].pageData` 是 X6 画布 JSON，`runtime`
-为页面运行时配置）；导入时也兼容直接传入裸 `AppConfig` JSON。
+`.lwd` 容器头部 16 字节：`LWDESIGN` 标识、容器版本、压缩方式（1 = gzip）、2 字节保留、
+原始 JSON 字节长度（uint32 小端），其后为 gzip 压缩的载荷
+`{ format: "lwdesgin-project", version: 1, exportedAt, appConfig }`；
+`appConfig` 为完整 `AppConfig`（`pages[].pageData` 是 X6 画布 JSON，`runtime`
+为页面运行时配置）。
 
 示例工程位于 [`examples/heating-station-demo.json`](examples/heating-station-demo.json)，
 为**深色科技风三列监控大屏**（1920×1080：顶部标题与时钟、4 个指标卡、左中右三列面板、

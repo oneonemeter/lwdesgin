@@ -40,7 +40,7 @@ jobs:
 
       - name: Publish to pages branch
         env:
-          ATOMGIT_TOKEN: ${{ atomgit.token }}
+          ATOMGIT_TOKEN: ${{ secrets.ATOMGIT_TOKEN }}
         run: |
           cd dist-demo
           touch .nojekyll

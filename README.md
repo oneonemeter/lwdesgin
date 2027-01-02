@@ -251,15 +251,15 @@ lwDesignAutoPlugins({
 页签栏右侧提供「导入」「导出」「导出图片」：
 
 - **导出**：把当前工程（全部页面、页面运行时、画布节点与画布设置）保存为 `.lwd` 文件；
-  文件以 `LWDESIGN` 标识头开始，载荷为 gzip 压缩的工程 JSON（示例大屏 103KB JSON 压缩后约 6KB）。
+  文件以 `LWDESIGN` 标识头开始，载荷为 gzip 压缩的工程 JSON（示例大屏工程压缩后约 4KB）。
 - **导出图片**：打开导出对话框，可修改文件名、分辨率（1x/2x/3x/4x 倍率或自定义宽高，默认 2x）、
   是否透明背景（PNG 保留透明通道）以及是否内嵌工程数据（默认开启）。图片渲染后做无损重压缩
   （示例大屏 2x 约 954KB → 484KB），内嵌的工程数据以 `.lwd` 容器经 Base64 编码写入 PNG 的
   `iTXt` 文本块，可再次导入还原工程；关闭内嵌后导出的图片仅作普通图片使用。
-- **导入**：选择 `.lwd` 文件或设计器导出的 PNG，确认后替换当前工程。导入只接受带有效标识的
-  工程数据：`.lwd` 容器会校验 `LWDESIGN` 标识头、容器版本、gzip 解压与原始长度；
-  PNG 内嵌数据同样走这套校验。任意无标识的 JSON、裸 `AppConfig`、普通图片都会被拒绝
-  （仍兼容 0.2.1 及更早版本导出的带 `format` 标识的 JSON 与内嵌明文 JSON 的 PNG）。
+- **导入**：选择 `.lwd` 文件或设计器导出的 PNG，确认后替换当前工程。导入只接受 `.lwd` 容器格式：
+  `.lwd` 容器会校验 `LWDESIGN` 标识头、容器版本、gzip 解压与原始长度；PNG 内嵌数据同样走这套校验。
+  旧版 JSON 工程文件（包括带 `format: "lwdesgin-project"` 标识的 JSON）、裸 `AppConfig` 与普通图片
+  一律拒绝。
 
 `.lwd` 容器头部 16 字节：`LWDESIGN` 标识、容器版本、压缩方式（1 = gzip）、2 字节保留、
 原始 JSON 字节长度（uint32 小端），其后为 gzip 压缩的载荷
@@ -267,7 +267,7 @@ lwDesignAutoPlugins({
 `appConfig` 为完整 `AppConfig`（`pages[].pageData` 是 X6 画布 JSON，`runtime`
 为页面运行时配置）。
 
-示例工程位于 [`examples/heating-station-demo.json`](examples/heating-station-demo.json)，
+示例工程位于 [`examples/heating-station-demo.lwd`](examples/heating-station-demo.lwd)（`.lwd` 工程文件，约 4KB），
 为**深色科技风三列监控大屏**（1920×1080：顶部标题与时钟、4 个指标卡、左中右三列面板、
 底部公告），运行时由 `simulate` 数据源、变量绑定与 watcher 驱动。启动 `pnpm dev`
 后在页签栏点击「导入」选择该文件即可查看，点击工具栏「预览」运行数据模拟。

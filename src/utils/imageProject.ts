@@ -73,8 +73,8 @@ export async function exportGraphImagePng(
 }
 
 /**
- * 从导入的图片文件中读取内嵌的工程文本
- * （新版为 "LWD:" 前缀的 Base64，旧版为明文 JSON，统一交给 parseProjectFile 校验标识）。
+ * 从导入的图片文件中读取内嵌的工程文本（"LWD:" 前缀的 Base64 容器，
+ * 统一交给 parseProjectFile 校验；旧版内嵌明文 JSON 的图片不再兼容）。
  */
 export async function readProjectTextFromImageFile(
     file: Blob

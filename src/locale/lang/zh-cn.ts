@@ -879,7 +879,6 @@ const zh = {
     "shell.project.exportFailed": "导出工程失败",
     "shell.project.exportImageSuccess": "已导出图片 {name}",
     "project.error.empty": "工程文件内容为空",
-    "project.error.json": "无法解析工程文件：不是有效的 JSON",
     "project.error.format": "不是有效的 LWD 工程文件（缺少有效标识）",
     "project.error.corrupt": "工程文件已损坏或无法解压",
     "project.error.version": "工程文件版本不受支持，请升级设计器",

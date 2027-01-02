@@ -109,17 +109,16 @@ describe("image project embedding", () => {
         expect(result.config.pages[0].pageData?.cells[0].id).toBe("node-1");
     });
 
-    it("兼容旧版明文 JSON 内嵌的图片，无标识文本仍被拒绝", async () => {
+    it("旧版明文 JSON 内嵌的图片不再兼容，伪造内容被拒绝", async () => {
         const config = sampleConfig();
         const legacy = embedPngText(
             pngBytes(),
             PROJECT_IMAGE_KEYWORD,
             serializeProjectFile(config)
         );
-        const legacyResult = await parseProjectFile(
-            extractProjectFromPng(legacy)!
-        );
-        expect(legacyResult.ok).toBe(true);
+        expect(
+            await parseProjectFile(extractProjectFromPng(legacy)!)
+        ).toEqual({ ok: false, error: "project.error.format" });
 
         const forged = embedPngText(
             pngBytes(),

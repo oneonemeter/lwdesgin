@@ -184,7 +184,7 @@ export function createProjectFile(
 }
 
 /**
- * 序列化为带格式标识的 JSON 文本（.lwd 容器内的载荷，也用于兼容旧版文本导入）。
+ * 序列化为带格式标识的 JSON 文本（仅作为 .lwd 容器内的压缩载荷，不直接对外提供导入）。
  */
 export function serializeProjectFile(
   appConfig: AppConfig,
@@ -299,14 +299,15 @@ function validateProjectFileObject(parsed: unknown): ParseProjectResult {
   return { ok: true, config };
 }
 
+/** 解析 .lwd 解压后的工程 JSON 载荷（载荷内部仍带 format 标识） */
 function parseProjectJsonText(input: string): ParseProjectResult {
   const text = input.replace(/^\uFEFF/, "").trim();
-  if (!text) return { ok: false, error: "project.error.empty" };
+  if (!text) return { ok: false, error: "project.error.corrupt" };
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return { ok: false, error: "project.error.json" };
+    return { ok: false, error: "project.error.corrupt" };
   }
   return validateProjectFileObject(parsed);
 }
@@ -314,10 +315,10 @@ function parseProjectJsonText(input: string): ParseProjectResult {
 export type ProjectFileInput = string | Uint8Array | ArrayBuffer;
 
 /**
- * 解析工程数据，仅接受带标识的内容：
- * - .lwd 容器字节（标识头 + gzip 压缩载荷）；
- * - 以 "LWD:" 开头的 Base64 文本（PNG 内嵌）；
- * - 带 format 标识的旧版 JSON 文本（裸 JSON / 任意 JSON 不再接受）。
+ * 解析工程数据，仅接受 .lwd 容器格式：
+ * - .lwd 容器字节（LWDESIGN 标识头 + gzip 压缩载荷）；
+ * - 以 "LWD:" 开头的 Base64 文本（PNG 内嵌）。
+ * 旧版带 format 标识的 JSON 文本、裸 JSON 与其它任意数据一律拒绝，
  * 失败时返回可直接翻译的错误键。
  */
 export async function parseProjectFile(
@@ -326,28 +327,21 @@ export async function parseProjectFile(
   if (typeof input === "string") {
     const text = input.replace(/^\uFEFF/, "").trim();
     if (!text) return { ok: false, error: "project.error.empty" };
-    if (text.startsWith(LWD_TEXT_PREFIX)) {
-      let bytes: Uint8Array;
-      try {
-        bytes = base64ToBytes(text.slice(LWD_TEXT_PREFIX.length).trim());
-      } catch {
-        return { ok: false, error: "project.error.corrupt" };
-      }
-      return decodeLwdPayload(bytes);
+    if (!text.startsWith(LWD_TEXT_PREFIX)) {
+      return { ok: false, error: "project.error.format" };
     }
-    return parseProjectJsonText(text);
+    let bytes: Uint8Array;
+    try {
+      bytes = base64ToBytes(text.slice(LWD_TEXT_PREFIX.length).trim());
+    } catch {
+      return { ok: false, error: "project.error.corrupt" };
+    }
+    return decodeLwdPayload(bytes);
   }
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.length === 0) return { ok: false, error: "project.error.empty" };
-  if (isLwdBytes(bytes)) return decodeLwdPayload(bytes);
-  // 兼容旧版导出的带标识 JSON 文本；二进制或普通 JSON 在这里会被拒绝
-  let text: string;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).trim();
-  } catch {
-    return { ok: false, error: "project.error.format" };
-  }
-  return parseProjectJsonText(text);
+  if (!isLwdBytes(bytes)) return { ok: false, error: "project.error.format" };
+  return decodeLwdPayload(bytes);
 }
 
 /** 生成可写入 PNG 文本块的工程数据文本（LWD 前缀 + Base64） */

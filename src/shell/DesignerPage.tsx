@@ -505,7 +505,7 @@ function DesignerWorkspace(props: DesignerWorkspaceProps) {
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".lwd,.json,.png,application/json,image/png"
+                      accept=".lwd,.png,application/octet-stream,image/png"
                       style={{ display: "none" }}
                       onChange={importProjectFile}
                     />

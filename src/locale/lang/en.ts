@@ -879,7 +879,6 @@ const en = {
     "shell.project.exportFailed": "Failed to export project",
     "shell.project.exportImageSuccess": "Exported image {name}",
     "project.error.empty": "The project file is empty",
-    "project.error.json": "Cannot parse the project file: invalid JSON",
     "project.error.format": "Not a valid LWD project file (missing valid signature)",
     "project.error.corrupt": "The project file is corrupted or cannot be decompressed",
     "project.error.version": "Unsupported project file version. Please upgrade the designer.",
